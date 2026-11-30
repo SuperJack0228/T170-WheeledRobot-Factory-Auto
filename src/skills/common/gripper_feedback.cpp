@@ -47,9 +47,11 @@ bool gripper_grasp_empty(gripper::Gripper &g, gripper::Side side,
                                                                                : "超时";
         const auto &gc = g_move_cfg.gripper_check;
         const bool known = g.hasSide(side) && g.feedback(side).have_feedback;
-        // 夹零件时 q 约 ≥0.5；空爪/松到 ~0.3 不能算持件 → q < empty_q_rad 空抓。
-        const bool empty = gc.enable && known && fb.position_rad < gc.empty_q_rad;
-        const char *servo_outcome=!known || !gc.enable || fb.result==gripper::GraspResult::Timeout
+        const bool missed_torque = fb.result == gripper::GraspResult::Timeout;
+        // 夹零件时 q 约 ≥0.5；空爪合到底，或合爪超时没到力矩门槛，都按空抓。
+        const bool empty = gc.enable && known &&
+                           (missed_torque || fb.position_rad < gc.empty_q_rad);
+        const char *servo_outcome=!known || !gc.enable
             ? "unknown_gripper_feedback" : (empty?"empty_grasp":"holding_candidate");
         wrist_servo::record_gripper_check(side==gripper::Side::Right?1:0,fb.position_rad,fb.torque,servo_outcome);
         std::cout << std::fixed << std::setprecision(3)
@@ -59,6 +61,8 @@ bool gripper_grasp_empty(gripper::Gripper &g, gripper::Side side,
             std::cout << "，夹爪没配对或无反馈，不判空抓\n";
         else if (!gc.enable)
             std::cout << "，空抓检测已关闭\n";
+        else if (missed_torque)
+            std::cout << "，未到力矩门槛，按空抓\n";
         else if (empty)
             std::cout << " < " << gc.empty_q_rad << "，判为空抓\n";
         else

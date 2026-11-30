@@ -62,6 +62,7 @@ picture_debug/
 belt_picture/
 hand_descent_raw/
 左右手夹取/
+/handpicture/
 /logs/
 /debug_picture/
 /reports/
@@ -70,7 +71,7 @@ hand_descent_raw/
 
 # --- YOLO / vision weights ---
 # best.pt 约 125MB，超过 GitHub 100MB 单文件上限，不能入库。
-# 在用的 best1015.pt、best1027.pt 不忽略。
+# 在用的 best1015.pt、best1130.pt 不忽略。
 assets/models/best.pt
 
 # --- archives / accidental dumps ---

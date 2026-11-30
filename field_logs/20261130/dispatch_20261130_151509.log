@@ -1,0 +1,1002 @@
+== 15:15:09  完整日志 /home/ti5robot/t170-releases/t170-dev/field_logs/20261130/dispatch_20261130_151509.log，终端只显示调度事件和警告
+== 15:15:09  调度前坐标 x=1.9250 y=1.7488 angle=0.3234 站点=AP5
+== 15:15:09  地图检查：上报底盘当前地图名 FINAL_AGV_m_1111_1
+== 15:15:09  正在连接调度并核对地图
+15:15:10   [dispatch] 系统对接模式，调度 192.168.122.120:8080 型号 T170C2.0 编号 TH-T170C-0120。底盘点位由系统下发。无任务时去调度 standby_point，还没有则去 AP14
+15:15:10   [dispatch] 连接调度前记录当前地图位姿 调度前坐标 x=1.9250 y=1.7488 angle=0.3234 站点=AP5
+15:15:10   [dispatch] 连接调度前上报底盘地图名 FINAL_AGV_m_1111_1
+15:15:10   [dispatch] 正在连接调度并核对地图
+== 15:15:10  地图检查：调度下发了新地图，开始载入
+15:15:10 E 地图已更新 2949163 字节
+== 15:15:11  地图更新：已载入 FINAL_AGV_m_1111_1.smap
+== 15:15:11  重定位：用更新前坐标 x=1.9250 y=1.7488 angle=0.3234
+== 15:15:12  重定位成功，进入调度
+== 15:15:12  本机状态 STANDBY（待命）
+== 15:15:12  调度启动，原地回 home
+== 15:15:12  本机状态 WORKING（工作中）
+15:15:18   [dispatch] 地图检查：调度下发了新地图，开始载入
+15:15:18   [dispatch] 已载入调度地图 FINAL_AGV_m_1111_1.smap
+15:15:18   [dispatch] 重定位：用更新前坐标 x=1.9250 y=1.7488 angle=0.3234
+15:15:18   [dispatch] 新地图重定位成功，进入调度
+15:15:18   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+15:15:18   [dispatch] 调度启动 → 原地 home，底盘留在 AP5，不去待命点
+15:15:18   [dispatch] 本机状态 WORKING（站点随 POSE 的 current_point 上报）
+15:15:18   [announce] dispatch
+15:15:20   [orch] home：头部标定姿态，双臂关节轨迹回固定 Home，再腰 yaw=0，先回 x 再升到 layer3_home
+15:15:20   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:15:20   [head] 偏航 id=30 q=0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:15:20   [head] 俯仰 id=31 q=40.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:15:20   [head] 横滚 id=32 q=-0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:15:20   [head] 当前 yaw=0.0 pitch=40.0 roll=-0.0 → 目标 0.0,40.0,0.0 deg
+15:15:20   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:15:20   [head] 已锁位置 yaw=0.0 pitch=40.0 roll=0.0 deg（用手扳不动才算使能）
+15:15:20   [home_joint] fixed targets model_deg right= -2.7 -25.2  28.2 118.7  29.0 -34.9  11.9 left= -2.7  25.2 -28.2 118.7 -28.9 -34.9 -12.1 nominal_s right=0.1 left=0.1
+15:15:20   [motion_timing] hand=0 stage=home_joint requested_tcp_m_s=0.0 planned_peak_tcp_m_s=0.0 limited_by=short_move_or_path
+15:15:20   [retract] hand=0 stage=home_joint target_model_rad=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 duration_s=0.0 limit_scale=1.0
+15:15:20   [retract] hand=0 stage=home_joint duration_s=0.0 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:15:20   [motion_timing] hand=1 stage=home_joint requested_tcp_m_s=0.0 planned_peak_tcp_m_s=0.0 limited_by=short_move_or_path
+15:15:20   [retract] hand=1 stage=home_joint target_model_rad=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 duration_s=0.0 limit_scale=1.0
+15:15:20   [retract] hand=1 stage=home_joint duration_s=0.0 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:15:20   [retract] hand=0 stage=home_joint event=start elapsed_s=0.0 nominal_s=0.0 row=0/1 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+15:15:20   [retract] hand=1 stage=home_joint event=start elapsed_s=0.0 nominal_s=0.0 row=0/1 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+15:15:20   [retract] hand=0 stage=home_joint event=command_complete elapsed_s=0.0 nominal_s=0.0 row=1/1 lag_deg=0.0
+15:15:20   [retract] hand=1 stage=home_joint event=command_complete elapsed_s=0.0 nominal_s=0.0 row=1/1 lag_deg=0.0
+15:15:20   [retract] hand=0 stage=home_joint event=measured_arrival elapsed_s=0.2 nominal_s=0.0 row=1/1 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+15:15:20   [motion_timing] hand=0 stage=home_joint nominal_s=0.0 actual_s=0.2 measured_peak_tcp_m_s=0.0 result=0
+15:15:20   [retract] hand=1 stage=home_joint event=measured_arrival elapsed_s=0.2 nominal_s=0.0 row=1/1 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+15:15:20   [motion_timing] hand=1 stage=home_joint nominal_s=0.0 actual_s=0.2 measured_peak_tcp_m_s=0.0 result=0
+15:15:20   [home_joint] measured_result right=0 left=0
+15:15:20   [orch] home 腰先平移回 x=0.0000，再竖直到 z=0.6000
+15:15:20   [waist] 回腰前 layer3 已按编码器同步 x=0.0014 y=0.0000 z=0.6001（home z=0.6000 偏差=0.0001 m）
+15:15:20   [waist] 回腰前 几何deg 踝/膝/髋/滚/回=[30.8,-50.4,19.6,0.0,-0.0]
+15:15:20   [waist] 回腰前 姿态 pitch=0.02° roll=0.00° yaw=-0.01°
+15:15:20   [waist] 已在 home x=0.0014 m，不回退
+15:15:20   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:15:20   [waist] 竖直升降前 layer3 已按编码器同步 x=0.0014 y=0.0000 z=0.6001（home z=0.6000 偏差=0.0001 m）
+15:15:20   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[30.8,-50.4,19.6,0.0,-0.0]
+15:15:20   [waist] 竖直升降前 姿态 pitch=0.02° roll=0.00° yaw=-0.01°
+15:15:20   [waist] 竖直 Z 已在 0.6001 m，跳过
+15:15:20   [waist] 到位读角度 layer3 已按编码器同步 x=0.0014 y=0.0000 z=0.6001（home z=0.6000 偏差=0.0001 m）
+15:15:20   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[30.8,-50.4,19.6,0.0,-0.0]
+15:15:20   [waist] 到位读角度 姿态 pitch=0.02° roll=0.00° yaw=-0.01°
+15:15:20   [waist] 实时位姿用于基座 xyz=(0.0014,0.0000,0.6001) m pitch=0.02° roll=0.00° yaw=-0.01°
+15:15:20   [dispatch] 原地 home 完成，在 AP5 待命
+15:15:20   [announce] standby
+== 15:15:20  本机状态 STANDBY（待命）
+== 15:15:20  到 AP5，执行缓存任务
+== 15:15:20  收到指令 TASK_TRANSFER（转运）
+== 15:15:20  [转运] ====== 开始任务 转运 ======
+== 15:15:20  [转运] 本机状态 WORKING（工作中）
+== 15:15:20  [转运 1/5] 步骤：去传送带一
+== 15:15:20  [转运 1/5] 底盘前往 AP2
+15:15:23   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+15:15:23   [dispatch] 到 AP5 发现缓存任务 TASK_TRANSFER，立刻执行
+15:15:23   [dispatch] 收到任务 TASK_TRANSFER
+15:15:23   [dispatch] 本机状态 WORKING（站点随 POSE 的 current_point 上报）
+15:15:23   [dispatch] 调度点位 上料架=AP1 工序一口一=AP2 口二= 采用上料点=AP2 工序二口一=AP3 口二= 采用下料点=AP3 下料架=AP4 待命点=AP5 充电点=
+15:15:23   [dispatch] 转运：AP2 不申请，按码系抓取窗口抓；窗口内没料或工件倒放时上报文字说明并等待选择；抓完发 PICK_UP_DONE。有件才去 AP3 放
+15:15:23   [dispatch] 去 AP2，路上同时摆到拍照准备，不先回 home
+15:15:23   [orch] dispatch_transfer_ready：腰/头到位，手臂到准备 tcp
+15:15:23   [orch] dispatch_transfer 腰/头 x/z=(0.1500,0.6300) head=0.0/38.0/0.0 deg
+15:15:23   [orch] 底盘去 AP2
+15:15:23   [waist] 拍照腰前 layer3 已按编码器同步 x=0.0014 y=0.0000 z=0.6001（home z=0.6000 偏差=0.0001 m）
+15:15:23   [waist] 拍照腰前 几何deg 踝/膝/髋/滚/回=[30.8,-50.4,19.6,0.0,-0.0]
+15:15:23   [waist] 拍照腰前 姿态 pitch=0.02° roll=0.00° yaw=-0.01°
+15:15:23   [orch] dispatch_transfer 先升到拍照高度，再平移到前伸
+15:15:23   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:15:23   [waist] 竖直升降前 layer3 已按编码器同步 x=0.0014 y=0.0000 z=0.6001（home z=0.6000 偏差=0.0001 m）
+15:15:23   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[30.8,-50.4,19.6,0.0,-0.0]
+15:15:23   [waist] 竖直升降前 姿态 pitch=0.02° roll=0.00° yaw=-0.01°
+15:15:23   [waist] 竖直 Z 0.6001 → 0.6300 锁 x=0.0014 y=0.0000 m
+15:15:23   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:15:23   [waist] 竖直 Z 锁 x=0.0014 y=0.0000 姿态=直立  0.6001 → 0.6300 m
+15:15:23   [waist] 笛卡尔直线 xyz (0.0014,0.0000,0.6001) → (0.0014,0.0000,0.6300) 目标姿态=直立 Tf=0.2987 s
+15:15:23   [waist] 起点 几何deg 踝/膝/髋/滚/回=[30.8,-50.4,19.6,0.0,-0.0] 电机deg ID4/3/2/5/1=[-30.8,50.4,19.6,0.0,-0.0] pitch=0.0° tcp=(0.0014,0.0000,0.6001)
+15:15:23   [orch] 已通知底盘去 AP2，等待到位
+15:15:23   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[21.5,-35.5,14.0,0.0,0.0] 电机deg ID4/3/2/5/1=[-21.5,35.5,14.0,0.0,0.0] pitch=-0.0° tcp=(0.0014,0.0000,0.6300)
+15:15:23   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[24.3,-40.1,15.7,0.0,-0.0] 电机deg ID4/3/2/5/1=[-24.3,40.1,15.7,0.0,-0.0] pitch=0.1° tcp=(0.0017,0.0000,0.6219)
+15:15:23   [waist] 竖直升降后 layer3 已按编码器同步 x=0.0013 y=0.0000 z=0.6297（home z=0.6000 偏差=0.0297 m）
+15:15:23   [waist] 竖直升降后 几何deg 踝/膝/髋/滚/回=[21.6,-35.7,14.0,0.0,0.0]
+15:15:23   [waist] 竖直升降后 姿态 pitch=0.03° roll=0.00° yaw=0.00°
+15:15:23   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:15:23   [waist] 腰平移前 layer3 已按编码器同步 x=0.0013 y=0.0000 z=0.6297（home z=0.6000 偏差=0.0297 m）
+15:15:23   [waist] 腰平移前 几何deg 踝/膝/髋/滚/回=[21.6,-35.7,14.0,0.0,0.0]
+15:15:23   [waist] 腰平移前 姿态 pitch=0.03° roll=0.00° yaw=0.00°
+15:15:23   [waist] 平移 X 0.0013 → 0.1500 锁 y=0.0000 z=0.6297 m
+15:15:23   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:15:23   [waist] 笛卡尔直线 xyz (0.0013,0.0000,0.6297) → (0.1500,0.0000,0.6297) 目标姿态=直立 Tf=1.4875 s
+15:15:23   [waist] 起点 几何deg 踝/膝/髋/滚/回=[21.6,-35.7,14.0,0.0,0.0] 电机deg ID4/3/2/5/1=[-21.6,35.7,14.0,0.0,0.0] pitch=0.0° tcp=(0.0012,0.0000,0.6297)
+15:15:23   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[0.6,-23.0,22.4,0.0,0.0] 电机deg ID4/3/2/5/1=[-0.6,23.0,22.4,0.0,0.0] pitch=0.0° tcp=(0.1500,0.0000,0.6297)
+15:15:23   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[1.3,-23.7,22.3,0.1,-0.0] 电机deg ID4/3/2/5/1=[-1.3,23.7,22.3,0.1,-0.0] pitch=0.2° tcp=(0.1476,0.0000,0.6295)
+15:15:23   [waist] 腰平移后 layer3 已按编码器同步 x=0.1523 y=0.0000 z=0.6292（home z=0.6000 偏差=0.0292 m）
+15:15:23   [waist] 腰平移后 几何deg 踝/膝/髋/滚/回=[0.5,-23.1,22.3,0.0,-0.0]
+15:15:23   [waist] 腰平移后 姿态 pitch=0.37° roll=0.01° yaw=-0.01°
+15:15:23   [waist] 到位读角度 layer3 已按编码器同步 x=0.1523 y=0.0000 z=0.6292（home z=0.6000 偏差=0.0292 m）
+15:15:24 E [arm_plan] side=right type=joint_approach nominal_s=1.94 peak_tcp_m_s=0.391273 requested_tcp_m_s=0.4 limited_by=tcp_speed xy_margin_m=0.15 peak_v=1.34104 peak_a=2.77519 peak_j=11.4808
+15:15:24 E [arm_plan] side=left type=joint_approach nominal_s=1.94 peak_tcp_m_s=0.391179 requested_tcp_m_s=0.4 limited_by=tcp_speed xy_margin_m=0.15 peak_v=1.34083 peak_a=2.77431 peak_j=11.4754
+15:15:27   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[0.5,-23.1,22.3,0.0,-0.0]
+15:15:27   [waist] 到位读角度 姿态 pitch=0.37° roll=0.01° yaw=-0.01°
+15:15:27   [waist] 实时位姿用于基座 xyz=(0.1523,0.0000,0.6292) m pitch=0.37° roll=0.01° yaw=-0.01°
+15:15:27   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:15:27   [head] 偏航 id=30 q=0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:15:27   [head] 俯仰 id=31 q=40.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:15:27   [head] 横滚 id=32 q=-0.1 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:15:27   [head] 当前 yaw=0.0 pitch=40.0 roll=-0.1 → 目标 0.0,38.0,0.0 deg
+15:15:27   [head] 编码器 yaw=0.0 pitch=38.6 roll=-0.1 deg
+15:15:27   [head] 偏航 id=30 q=0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:15:27   [head] 俯仰 id=31 q=38.6 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:15:27   [head] 横滚 id=32 q=-0.1 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:15:27   [head] 到位
+15:15:27   [head] 已锁位置 yaw=0.0 pitch=38.0 roll=0.0 deg（用手扳不动才算使能）
+15:15:27   [belt] 准备 tcp 右=(0.4500,-0.2500,-0.2000) 左=(0.4500,0.2500,-0.2000) rpy_deg 右=(0.0000,45.0000,30.0000) 左=(0.0000,45.0000,-30.0000)
+15:15:27   [home] 安全抬升/退出料盘 → yaml conveyor.tcp 准备
+15:15:27   [home] 右 起点 xyz=(0.4497,-0.3504,-0.0995) rpy_deg=(-0.1471,-0.0376,-0.0617) col=1 本侧OK q_deg=[-2.8,-25.3,28.2,118.8,28.9,-34.9,11.9]
+15:15:27   [home] 左 起点 xyz=(0.4496,0.3506,-0.0998) rpy_deg=(0.1434,0.0080,0.0962) col=6 本侧OK q_deg=[-2.8,25.3,-28.3,118.8,-28.8,-34.9,-12.0]
+15:15:27   [standby] 已退出低位，位置/姿态一次转场到准备位
+15:15:27   [retract] hand=0 stage=standby_transit duration_s=1.9 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:15:27   [retract] hand=1 stage=standby_transit duration_s=1.9 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:15:27   [retract] hand=0 stage=standby_transit event=start elapsed_s=0.0 nominal_s=1.9 row=0/388 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+15:15:27   [retract] hand=1 stage=standby_transit event=start elapsed_s=0.0 nominal_s=1.9 row=0/388 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+15:15:27   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=0.5 nominal_s=1.9 row=100/388 lag_deg=7.4 actual_q=-0.0  0.5 -0.4  2.1 -0.5 -0.6 -0.2 command_q= 0.1  0.5 -0.3  2.0 -0.6 -0.6 -0.2
+15:15:27   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=0.5 nominal_s=1.9 row=100/388 lag_deg=7.3 actual_q=-0.0 -0.5  0.4  2.1  0.5 -0.6  0.2 command_q= 0.1 -0.5  0.3  2.0  0.6 -0.6  0.2
+15:15:27   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=1.0 nominal_s=1.9 row=200/388 lag_deg=18.8 actual_q= 0.3  0.7  0.0  2.0 -0.8 -0.7 -0.2 command_q= 0.6  0.9  0.3  1.9 -1.0 -0.7 -0.2
+15:15:27   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=1.0 nominal_s=1.9 row=200/388 lag_deg=18.7 actual_q= 0.3 -0.7 -0.0  2.0  0.8 -0.7  0.2 command_q= 0.6 -0.9 -0.3  1.9  1.0 -0.7  0.2
+15:15:27   [orch] 底盘站名已是 AP2，导航状态=2，尚未停稳，继续等
+15:15:27   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=1.5 nominal_s=1.9 row=300/388 lag_deg=18.6 actual_q= 0.8  1.0  0.6  1.9 -1.1 -0.8 -0.1 command_q= 1.0  1.2  1.0  1.8 -1.3 -0.8 -0.1
+15:15:27   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=1.5 nominal_s=1.9 row=300/388 lag_deg=18.6 actual_q= 0.8 -1.0 -0.6  1.9  1.1 -0.8  0.1 command_q= 1.0 -1.2 -1.0  1.8  1.3 -0.8  0.1
+15:15:27   [retract] hand=0 stage=standby_transit event=command_complete elapsed_s=2.0 nominal_s=1.9 row=388/388 lag_deg=0.0
+15:15:27   [retract] hand=1 stage=standby_transit event=command_complete elapsed_s=2.0 nominal_s=1.9 row=388/388 lag_deg=0.0
+15:15:27   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=2.5 nominal_s=1.9 row=388/388 lag_deg=1.1 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:15:27   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=2.5 nominal_s=1.9 row=388/388 lag_deg=1.1 actual_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1 command_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1
+15:15:27   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=3.0 nominal_s=1.9 row=388/388 lag_deg=0.2 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:15:27   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=3.0 nominal_s=1.9 row=388/388 lag_deg=0.2 actual_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1 command_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1
+15:15:27   [retract] hand=1 stage=standby_transit event=measured_arrival elapsed_s=3.1 nominal_s=1.9 row=388/388 lag_deg=0.1 actual_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1 command_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1
+15:15:27   [motion_timing] hand=1 stage=standby_transit nominal_s=1.9 actual_s=3.1 measured_peak_tcp_m_s=0.3 result=0
+15:15:27   [retract] hand=0 stage=standby_transit event=measured_arrival elapsed_s=3.1 nominal_s=1.9 row=388/388 lag_deg=0.1 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:15:27   [motion_timing] hand=0 stage=standby_transit nominal_s=1.9 actual_s=3.1 measured_peak_tcp_m_s=0.3 result=0
+15:15:27   [arm] 到位 右 准备位转场 目标xyz=(0.4500,-0.2500,-0.2000) 实际xyz=(0.4502,-0.2490,-0.2000) 误差xyz=(0.0002,0.0010,-0.0000) |err|=0.0011m 停稳
+15:15:27   [arm] 到位 左 准备位转场 目标xyz=(0.4500,0.2500,-0.2000) 实际xyz=(0.4503,0.2492,-0.1995) 误差xyz=(0.0003,-0.0008,0.0005) |err|=0.0010m 停稳
+== 15:15:31  [转运 1/5] 底盘已到 AP2
+== 15:15:31  [转运 2/5] 步骤：检测框抓取
+== 15:15:33  [转运 2/5] 抓取窗口 x[-0.08,0.10] y[0.09,0.14] 内 0 个
+15:15:33   [home] 右 关节回standby后 xyz=(0.4502,-0.2490,-0.2000) rpy_deg=(0.0320,44.9220,30.1477) col=1 本侧OK q_deg=[63.9,-74.4,-62.4,102.4,79.5,-48.4,5.9]
+15:15:33   [home] 左 关节回standby后 xyz=(0.4503,0.2492,-0.1995) rpy_deg=(0.0522,44.8729,-30.0729) col=6 本侧OK q_deg=[63.9,74.5,62.4,102.4,-79.3,-48.4,-6.2]
+15:15:33   [home] 右 完成 xyz=(0.4502,-0.2490,-0.2001) rpy_deg=(0.0357,44.9291,30.1480) col=1 本侧OK q_deg=[63.9,-74.4,-62.4,102.4,79.5,-48.4,5.9]
+15:15:33   [home] 左 完成 xyz=(0.4502,0.2492,-0.1995) rpy_deg=(0.0415,44.8782,-30.0791) col=6 本侧OK q_deg=[63.9,74.5,62.4,102.4,-79.3,-48.4,-6.2]
+15:15:33   [orch] 底盘导航完成并停稳 target=AP2 x=3.475 y=1.894
+15:15:33   [dispatch] 本次抓取不申请，按码系抓取窗口直接抓
+15:15:33   [orch] belt_grasp：放置后已在准备 tcp，不转腰，直接拍照 → 抓取
+15:15:33   [orch] belt_grasp 不转腰，停稳 1.000s 再拍照；grasp_offset 按码坐标系，允许过中轴
+15:15:33   [head_ext] 已加载 head_transform T_head_cam  link=162.0 mm
+15:15:33   [head_ext] head_transform 编码器 rpy_deg=(0.00,38.05,-0.03) t_m=(0.1428,0.0325,0.1996)
+15:15:33   [vision] 传送带 YOLO∥二维码 320 ms
+15:15:33   [orch] belt_grasp 识别 OK name=YF-0001 ids=500,550 reproj=0.6153px 原点基座=(0.5332,-0.0352,-0.2903) 左抓=(0.5488,0.0940,-0.2827) 右抓=(0.4708,0.0718,-0.2974) 板+Y基座=(-0.2746,0.9615,0.0071) ok
+15:15:33   [orch] belt_grasp 标注图 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151533_072_belt_aruco.jpg
+15:15:33   [conveyor_height] task=belt_grasp machine=1.2 business=YF-0001 info_id=550 qr_plane_height_cm=123.6000 reference=1.2 delta_m=0.0000 waist_z_m=0.6300 plane_z_m=-0.2900
+15:15:33   [orch] belt_grasp 码平面 Z 不用相机：相机=-0.2903m 固定=-0.2900m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0003m
+15:15:33   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151533_391_yolo.jpg 框数=2
+15:15:33   [orch] belt_grasp 夹取 检测框0 立件 conf=0.921 像素框=(766,312)-(814,370) 像素中心=(790,341) 码系 x=-4.8cm y=-1.8cm z=-1.7cm 在抓取窗口外
+15:15:33   [orch] belt_grasp 夹取 检测框1 立件 conf=0.883 像素框=(735,249)-(780,305) 像素中心=(757,277) 码系 x=-0.5cm y=-0.9cm z=0.5cm 在抓取窗口外
+15:15:33   [orch] belt_grasp 抓取窗口 x[-0.08,0.10] y[0.09,0.14] 内 0 个
+== 15:15:33  [转运 2/5] 下料点没有料可以抓
+15:15:33 E [orch] belt_grasp 码系抓取窗口内没有零件，两手都不抓
+== 15:15:33  [转运 2/5] 异常等待处理：下料点没有料可以抓
+== 15:16:50  [转运 2/5] 汇报 RETRY（下料点没有料可以抓）已发送
+== 15:16:52  [转运 2/5] 抓取窗口 x[-0.08,0.10] y[0.09,0.14] 内 2 个
+15:16:52 E [arm_stroke] side=right candidates=3 feasible=3
+15:16:52 E [arm_plan] side=right type=joint_approach fallback=checked_line
+15:16:52 E [arm_path] side=right reference=continuous stride=16 requested_tcp_m_s=0.4 peak_tcp_m_s=0.318052 limited_by=joint_jerk peak_v=0.972596 peak_a=3.13477 peak_j=37.8462
+15:16:52 E [arm_plan] side=right type=line planning_ms=18.9761 rows=335 nominal_s=1.67 result=planned
+15:16:52 E [arm_stroke] side=right score=0.713038 selected_model_deg=  92.329 -21.1889 -92.2935  84.7876  106.908 -46.6802 -20.0978
+15:16:55   [dispatch] 抓取窗口内没有料
+15:16:55   [dispatch] 上报「下料点没有料可以抓」，结果=RETRY（重试）
+15:16:55   [orch] belt_grasp：放置后已在准备 tcp，不转腰，直接拍照 → 抓取
+15:16:55   [orch] belt_grasp 不转腰，停稳 1.0s 再拍照；grasp_offset 按码坐标系，允许过中轴
+15:16:55   [head_ext] head_transform 编码器 rpy_deg=(0.00,38.05,-0.03) t_m=(0.1428,0.0325,0.1996)
+15:16:55   [vision] 传送带 YOLO∥二维码 294 ms
+15:16:55   [orch] belt_grasp 识别 OK name=YF-0001 ids=500,550 reproj=0.6538px 原点基座=(0.5339,-0.0353,-0.2913) 左抓=(0.5499,0.0939,-0.2840) 右抓=(0.4718,0.0718,-0.2990) 板+Y基座=(-0.2725,0.9621,0.0036) ok
+15:16:55   [orch] belt_grasp 标注图 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151652_311_belt_aruco.jpg
+15:16:55   [conveyor_height] task=belt_grasp machine=1.2 business=YF-0001 info_id=550 qr_plane_height_cm=123.6000 reference=1.2 delta_m=0.0000 waist_z_m=0.6300 plane_z_m=-0.2900
+15:16:55   [orch] belt_grasp 码平面 Z 不用相机：相机=-0.2913m 固定=-0.2900m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0013m
+15:16:55   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151652_606_yolo.jpg 框数=4
+15:16:55   [orch] belt_grasp 夹取 检测框0 立件 conf=0.967 像素框=(570,321)-(617,375) 像素中心=(593,348) 码系 x=-3.2cm y=11.3cm z=0.5cm 在抓取窗口内
+15:16:55   [orch] belt_grasp 夹取 检测框1 立件 conf=0.965 像素框=(539,232)-(583,283) 像素中心=(561,258) 码系 x=4.8cm y=11.5cm z=0.8cm 在抓取窗口内
+15:16:55   [orch] belt_grasp 夹取 检测框2 立件 conf=0.866 像素框=(766,312)-(814,369) 像素中心=(790,341) 码系 x=-4.9cm y=-1.7cm z=-1.5cm 在抓取窗口外
+15:16:55   [orch] belt_grasp 夹取 检测框3 立件 conf=0.742 像素框=(734,249)-(780,304) 像素中心=(757,276) 码系 x=-0.3cm y=-1.0cm z=0.3cm 在抓取窗口外
+15:16:55   [orch] belt_grasp 抓取窗口 x[-0.08,0.10] y[0.09,0.14] 内 2 个
+15:16:55   [orch] belt_grasp 抓取窗口 右=有 左=有，双手先右后左
+15:16:55   [orch] belt_grasp 认码完成，手臂已在放置后的准备 tcp，直接抓
+15:16:55   [orch] belt_grasp 不转腰拍照，抓取点按码坐标系，左右可过中轴
+15:16:55   [orch] belt_grasp 码原点=(0.5339,-0.0353,-0.2900) 左抓=(0.5499,0.0939,-0.2827) offset_左=(0.0500,0.1200,0.0100) 右抓=(0.4718,0.0718,-0.2977) offset_右=(-0.0300,0.1200,-0.0100) hover=0.1000 rpy_deg 左=(0.0000,50.0000,-40.0000) 右=(0.0000,50.0000,50.0000)
+15:16:55   [orch] belt_grasp 准备姿态夹爪收到 0.40（0全开 1全合），下发后核对编码器
+15:16:55   [gripper] belt_grasp准备夹爪前 右q=4.38 cmd=4.38 io=ok err=0 左q=4.39 cmd=4.39 io=ok err=0  (全开≈5.5 全合≈0)
+15:16:55   [gripper] 左手准备开度 目标q=3.300 实际q=3.232 到位
+15:16:55   [gripper] 右手准备开度 目标q=3.300 实际q=3.248 到位
+15:16:55   [gripper] belt_grasp准备夹爪后 右q=3.25 cmd=3.30 io=ok err=0 左q=3.35 cmd=3.30 io=ok err=0  (全开≈5.5 全合≈0)
+15:16:55   [belt] 叠加本机示教 XY 右手抓取 dx=-0.0004 dy=-0.0079
+15:16:55   [waist_frame] 姿态误差 pitch=0.37° roll=0.01° yaw=-0.01°，基座修正 Δxyz_mm=(1.2,0.0,3.0)
+15:16:55   [orch] belt_grasp 右手 0.40m/s 先到正上方 10.00 cm，再竖直 0.18 m/s 下降。下降段使用双轴闭环、延迟补偿与预测制动
+15:16:55   [servo] 传送带抓取共用料盘参考点 (591.02,461.15)，名义目标已含示教XY，伺服只修正残差
+15:16:55   [servo] hand=1 session=1 map=geometry kp=1.50 kd=0.20 双轴闭环；失败禁止夹爪动作
+15:16:55   [servo] hand=1 session=1 acquiring -> descending err_mm=18.34 age_ms=94.45 reason=
+15:16:56   [servo] hand=1 传送带锁定最后一帧，共 10 帧，下降合爪
+15:16:56   [servo] hand=1 session=1 descending -> commit err_mm=1.46 age_ms=0.00 reason=target_frozen_precise
+15:16:57   [servo] hand=1 session=1 commit -> settling err_mm=0.66 age_ms=0.00 reason=holding_legal_reference
+15:16:57   [servo] hand=1 session=1 settling -> done err_mm=0.61 age_ms=0.00 reason=ready_precise
+15:16:57   [arm] 到位 右 下降到位 目标xyz=(0.4890,0.0594,-0.2947) 实际xyz=(0.4884,0.0592,-0.2901) 误差xyz=(-0.0006,-0.0002,0.0046) |err|=0.0047m 停稳
+15:16:57 E [arm_path] side=right reference=continuous stride=16 requested_tcp_m_s=0.6 peak_tcp_m_s=0.128497 limited_by=joint_jerk peak_v=0.472256 peak_a=2.85127 peak_j=39.6346
+15:16:57 E [arm_plan] side=right type=line planning_ms=10.4603 rows=210 nominal_s=1.045 result=planned
+15:16:57 E [arm_lift] side=right path=checked_joint requested_tcp_m_s=0.6 peak_tcp_m_s=0.282585 strict_line_s=1.045 nominal_s=0.71 lateral_corridor_m=0.008
+15:16:59 E [arm_stroke] side=left candidates=5 feasible=5
+15:16:59 E [arm_plan] side=left type=joint_approach fallback=checked_line
+15:16:59 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.4 peak_tcp_m_s=0.219645 limited_by=joint_jerk peak_v=0.773758 peak_a=3.37045 peak_j=37.4512
+15:16:59 E [arm_plan] side=left type=line planning_ms=14.8694 rows=334 nominal_s=1.665 result=planned
+15:16:59 E [arm_stroke] side=left score=0.507486 selected_model_deg= 91.5193  27.6823  87.8163  63.6795 -84.3697 -52.6116 -6.75236
+15:17:00   [gripper] belt_grasp 右手 合爪结束 q=1.487 rad 力矩=-6.406 N·m（力矩到上限） ≥ 0.500，夹到件
+15:17:00   [skill_result] {"interface_version":1,"request_id":"skill-1","workcell_id":"AP2","target_id":"","skill":"conveyor.grasp_contact","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":4.922990195,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":false,"part_state":"holding","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"arm_base","pose_m_rad":[0.472609700323,0.0638959425633,-0.294686403942,-0.00775334112823,0.868698498997,0.866855546393],"tray_row_aruco":null,"tray_column_aruco":null}}}}
+15:17:00   [orch] belt_grasp 右手 合爪后先竖直抬离，再规划返回，目标=固定关节中转准备位 speed=0.600m/s
+15:17:00   [motion_timing] hand=1 stage=lift requested_tcp_m_s=0.600 planned_peak_tcp_m_s=0.283 nominal_s=0.710 limited_by=joint_jerk
+15:17:00   [retract] hand=1 continuous_ik rise=0.100000 rows=143 code=0 detail=continuous_ik_timed
+15:17:00   [retract] hand=1 stage=lift duration_s=0.710 joint_limits=1.800,5.000,40.000 ready_tolerance_rad=0.120
+15:17:00   [retract] hand=1 stage=lift event=start elapsed_s=0.002 nominal_s=0.710 row=0/142 lag_deg=0.339 actual_q= 1.160 -0.312 -1.294  1.339  1.262 -0.903 -0.149 command_q= 1.156 -0.312 -1.291  1.338  1.256 -0.904 -0.147
+15:17:00   [retract] hand=1 stage=lift event=feedback elapsed_s=0.514 nominal_s=0.710 row=100/142 lag_deg=10.023 actual_q= 1.246 -0.315 -1.293  1.361  1.391 -0.952 -0.208 command_q= 1.378 -0.332 -1.302  1.395  1.566 -1.015 -0.288
+15:17:00   [retract] hand=1 stage=lift event=command_complete elapsed_s=0.725 nominal_s=0.710 row=142/142 lag_deg=0.000
+15:17:00   [retract] hand=1 stage=lift event=feedback elapsed_s=1.225 nominal_s=0.710 row=142/142 lag_deg=1.147 actual_q= 1.399 -0.333 -1.303  1.401  1.597 -1.026 -0.303 command_q= 1.415 -0.336 -1.304  1.405  1.617 -1.034 -0.312
+15:17:00   [retract] hand=1 stage=lift event=measured_arrival elapsed_s=1.276 nominal_s=0.710 row=142/142 lag_deg=0.971 actual_q= 1.402 -0.333 -1.303  1.402  1.600 -1.028 -0.305 command_q= 1.415 -0.336 -1.304  1.405  1.617 -1.034 -0.312
+15:17:00   [motion_timing] hand=1 stage=lift nominal_s=0.710 actual_s=1.276 measured_peak_tcp_m_s=0.189 result=0
+15:17:00   [motion_timing] hand=1 stage=return requested_tcp_m_s=0.600 planned_peak_tcp_m_s=0.594 limited_by=tcp_speed
+15:17:00   [retract] hand=1 stage=return target_model_rad= 0.922 -1.255 -0.844  1.775  1.304 -0.919  0.141 duration_s=1.115 limit_scale=1.000
+15:17:00   [retract] hand=1 stage=return duration_s=1.115 joint_limits=1.800,5.000,40.000 ready_tolerance_rad=0.120
+15:17:00   [retract] hand=1 stage=return event=start elapsed_s=0.002 nominal_s=1.115 row=0/223 lag_deg=0.957 actual_q= 1.402 -0.334 -1.303  1.402  1.601 -1.028 -0.305 command_q= 1.415 -0.336 -1.304  1.405  1.617 -1.034 -0.312
+15:17:00   [orch] belt_grasp 右手已在回程路上，左手进入
+15:17:00   [belt] 叠加本机示教 XY 左手抓取 dx=0.0210 dy=-0.0318
+15:17:00   [waist_frame] 姿态误差 pitch=0.37° roll=0.01° yaw=-0.01°，基座修正 Δxyz_mm=(1.1,0.0,3.6)
+15:17:00   [orch] belt_grasp 左手 0.40m/s 先到正上方 10.00 cm，再竖直 0.18 m/s 下降。下降段使用双轴闭环、延迟补偿与预测制动
+15:17:00   [servo] 传送带抓取共用料盘参考点 (713.88,474.43)，名义目标已含示教XY，伺服只修正残差
+15:17:00   [servo] hand=0 session=2 map=geometry kp=1.50 kd=0.20 双轴闭环；失败禁止夹爪动作
+15:17:00   [retract] hand=1 stage=return event=feedback elapsed_s=0.51 nominal_s=1.11 row=100/223 lag_deg=13.53 actual_q= 1.35 -0.46 -1.24  1.46  1.57 -1.02 -0.25 command_q= 1.22 -0.70 -1.12  1.55  1.49 -0.99 -0.13
+15:17:01   [retract] hand=1 stage=return event=feedback elapsed_s=1.02 nominal_s=1.11 row=200/223 lag_deg=13.73 actual_q= 1.06 -1.01 -0.97  1.67  1.39 -0.95  0.02 command_q= 0.93 -1.25 -0.85  1.77  1.31 -0.92  0.14
+15:17:01   [retract] hand=1 stage=return event=command_complete elapsed_s=1.14 nominal_s=1.11 row=223/223 lag_deg=0.00
+15:17:01   [retract] hand=1 stage=return event=measured_arrival elapsed_s=1.38 nominal_s=1.11 row=223/223 lag_deg=4.21 actual_q= 0.96 -1.18 -0.88  1.75  1.33 -0.93  0.11 command_q= 0.92 -1.25 -0.84  1.77  1.30 -0.92  0.14
+15:17:01   [motion_timing] hand=1 stage=return nominal_s=1.11 actual_s=1.38 measured_peak_tcp_m_s=0.44 result=0
+15:17:01   [skill_result] {"interface_version":1,"request_id":"skill-2","workcell_id":"AP2","target_id":"","skill":"conveyor.retreat","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":2.669749788,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"holding","evidence":"caller_reported","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":null}}}
+15:17:01   [servo] hand=0 session=2 acquiring -> descending err_mm=37.75 age_ms=235.27 reason=
+15:17:03   [servo] hand=0 传送带锁定最后一帧，共 10 帧，下降合爪
+15:17:03   [servo] hand=0 session=2 descending -> commit err_mm=1.04 age_ms=0.00 reason=target_frozen_precise
+15:17:03   [servo] hand=0 session=2 commit -> settling err_mm=0.48 age_ms=0.00 reason=holding_legal_reference
+15:17:04   [servo] hand=0 session=2 settling -> done err_mm=0.29 age_ms=0.00 reason=ready_precise
+15:17:04   [arm] 到位 左 下降到位 目标xyz=(0.5749,0.0532,-0.2791) 实际xyz=(0.5751,0.0534,-0.2748) 误差xyz=(0.0002,0.0003,0.0043) |err|=0.0043m 停稳
+15:17:04 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.6 peak_tcp_m_s=0.116015 limited_by=joint_jerk peak_v=0.557215 peak_a=3.06488 peak_j=38.7892
+15:17:04 E [arm_plan] side=left type=line planning_ms=9.61075 rows=232 nominal_s=1.155 result=planned
+15:17:04 E [arm_lift] side=left path=checked_joint requested_tcp_m_s=0.6 peak_tcp_m_s=0.260989 strict_line_s=1.155 nominal_s=0.765 lateral_corridor_m=0.008
+15:17:06   [gripper] belt_grasp 左手 合爪结束 q=1.565 rad 力矩=-4.629 N·m（力矩到上限） ≥ 0.500，夹到件
+15:17:06   [skill_result] {"interface_version":1,"request_id":"skill-3","workcell_id":"AP2","target_id":"","skill":"conveyor.grasp_contact","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":4.59668035,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":false,"part_state":"holding","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"arm_base","pose_m_rad":[0.571926634163,0.0620997560107,-0.279069914844,0.00611063184115,0.867648138391,-0.693340077683],"tray_row_aruco":null,"tray_column_aruco":null}},"right":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null}}}
+15:17:06   [orch] belt_grasp 左手 合爪后先竖直抬离，再规划返回，目标=固定关节中转准备位 speed=0.600m/s
+15:17:06   [motion_timing] hand=0 stage=lift requested_tcp_m_s=0.600 planned_peak_tcp_m_s=0.261 nominal_s=0.765 limited_by=joint_jerk
+15:17:06   [retract] hand=0 continuous_ik rise=0.100000 rows=154 code=0 detail=continuous_ik_timed
+15:17:06   [retract] hand=0 stage=lift duration_s=0.765 joint_limits=1.800,5.000,40.000 ready_tolerance_rad=0.120
+15:17:06   [retract] hand=0 stage=lift event=start elapsed_s=0.002 nominal_s=0.765 row=0/153 lag_deg=0.405 actual_q= 1.242  0.406  1.235  1.037 -1.059 -0.870 -0.190 command_q= 1.237  0.405  1.230  1.037 -1.052 -0.871 -0.192
+15:17:06   [retract] hand=0 stage=lift event=feedback elapsed_s=0.515 nominal_s=0.765 row=100/153 lag_deg=11.765 actual_q= 1.352  0.413  1.335  1.050 -1.198 -0.883 -0.164 command_q= 1.533  0.442  1.487  1.075 -1.404 -0.902 -0.126
+15:17:06   [retract] hand=0 stage=lift event=command_complete elapsed_s=0.782 nominal_s=0.765 row=153/153 lag_deg=0.000
+15:17:06   [retract] hand=0 stage=lift event=feedback elapsed_s=1.327 nominal_s=0.765 row=153/153 lag_deg=1.130 actual_q= 1.597  0.450  1.543  1.084 -1.481 -0.908 -0.112 command_q= 1.614  0.452  1.557  1.085 -1.500 -0.910 -0.108
+15:17:06   [retract] hand=0 stage=lift event=measured_arrival elapsed_s=1.327 nominal_s=0.765 row=153/153 lag_deg=1.130 actual_q= 1.597  0.450  1.543  1.084 -1.481 -0.908 -0.112 command_q= 1.614  0.452  1.557  1.085 -1.500 -0.910 -0.108
+15:17:06   [motion_timing] hand=0 stage=lift nominal_s=0.765 actual_s=1.327 measured_peak_tcp_m_s=0.195 result=0
+15:17:06   [motion_timing] hand=0 stage=return requested_tcp_m_s=0.600 planned_peak_tcp_m_s=0.486 limited_by=joint_acceleration
+15:17:06   [retract] hand=0 stage=return target_model_rad= 0.790  1.207  0.660  1.775 -1.222 -0.986 -0.177 duration_s=1.065 limit_scale=1.000
+15:17:06   [retract] hand=0 stage=return duration_s=1.065 joint_limits=1.800,5.000,40.000 ready_tolerance_rad=0.120
+15:17:06   [retract] hand=0 stage=return event=start elapsed_s=0.002 nominal_s=1.065 row=0/213 lag_deg=1.115 actual_q= 1.597  0.450  1.543  1.084 -1.481 -0.908 -0.112 command_q= 1.614  0.452  1.557  1.085 -1.500 -0.910 -0.108
+15:17:06   [retract] hand=0 stage=return event=feedback elapsed_s=0.514 nominal_s=1.065 row=100/213 lag_deg=14.410 actual_q= 1.489  0.569  1.415  1.194 -1.453 -0.922 -0.120 command_q= 1.252  0.784  1.163  1.388 -1.378 -0.943 -0.139
+15:17:06   [retract] hand=0 stage=return event=feedback elapsed_s=1.023 nominal_s=1.065 row=200/213 lag_deg=12.272 actual_q= 0.990  1.025  0.876  1.607 -1.288 -0.968 -0.161 command_q= 0.791  1.205  0.661  1.773 -1.222 -0.985 -0.177
+15:17:06   [retract] hand=0 stage=return event=command_complete elapsed_s=1.086 nominal_s=1.065 row=213/213 lag_deg=0.000
+15:17:06   [retract] hand=0 stage=return event=measured_arrival elapsed_s=1.328 nominal_s=1.065 row=213/213 lag_deg=4.306 actual_q= 0.861  1.141  0.735  1.716 -1.245 -0.979 -0.172 command_q= 0.790  1.207  0.660  1.775 -1.222 -0.986 -0.177
+15:17:06   [motion_timing] hand=0 stage=return nominal_s=1.065 actual_s=1.328 measured_peak_tcp_m_s=0.337 result=0
+15:17:06   [skill_result] {"interface_version":1,"request_id":"skill-4","workcell_id":"AP2","target_id":"","skill":"conveyor.retreat","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":2.671294414,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"holding","evidence":"caller_reported","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":null},"right":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null}}}
+15:17:06   [dispatch] 转运右手抓取 手已收回，发送 PICK_UP_DONE
+== 15:17:06  [转运 2/5] 汇报 PICK_UP_DONE（转运右手抓取）已发送
+15:17:06   [dispatch] 已发送 PICK_UP_DONE
+15:17:06   [orch] 左手收手完成，底盘出发去 AP3
+== 15:17:06  [转运 2/5] 底盘前往 AP3
+== 15:17:16  [转运 2/5] 底盘已到 AP3
+== 15:17:16  [转运 3/5] 步骤：去传送带二并申请放置
+== 15:17:16  [转运 3/5] 申请 APPLY_PLACE_HALF（转运放置）已发出，等待 PLACE
+== 15:17:16  [转运 3/5] 已同意 PLACE（转运放置）
+15:17:17 E [arm_plan] side=right type=joint_approach nominal_s=0.36 peak_tcp_m_s=0.0096023 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=0.253503 peak_a=2.21223 peak_j=38.5617
+15:17:17 E [arm_plan] side=left type=joint_approach nominal_s=0.755 peak_tcp_m_s=0.0221915 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=1.14241 peak_a=4.75285 peak_j=39.553
+15:17:18   [orch] 底盘去 AP3
+15:17:18   [orch] 已通知底盘去 AP3，等待到位
+15:17:18   [orch] 底盘站名已是 AP3，导航状态=2，尚未停稳，继续等
+15:17:18   [orch] 底盘导航完成并停稳 target=AP3 x=3.391 y=1.740
+15:17:18   [orch] belt_grasp 双手抓取结束（先右后左），停在 固定关节中转准备位，可接入底盘/放置
+15:17:18   [dispatch] 去 AP3 的同时发送 APPLY_PLACE_HALF，等待 PLACE
+15:17:18   [orch] belt2_ready：腰/头到位，手臂到准备 tcp
+15:17:18   [orch] belt2 腰/头 x/z=(0.1500,0.6300) head=0.0/38.0/0.0 deg
+15:17:18   [orch] 底盘去 AP3
+15:17:18   [waist] 拍照腰前 layer3 已按编码器同步 x=0.1512 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:17:18   [orch] 底盘已在 AP3，不再发导航
+15:17:18   [waist] 拍照腰前 几何deg 踝/膝/髋/滚/回=[0.5,-23.1,22.5,-0.1,0.0]
+15:17:18   [waist] 拍照腰前 姿态 pitch=0.08° roll=-0.05° yaw=0.02°
+15:17:18   [orch] belt2 先升到拍照高度，再平移到前伸
+15:17:18   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:18   [waist] 竖直升降前 layer3 已按编码器同步 x=0.1512 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:17:18   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[0.5,-23.1,22.5,-0.1,0.0]
+15:17:18   [waist] 竖直升降前 姿态 pitch=0.08° roll=-0.05° yaw=0.02°
+15:17:18   [waist] 竖直 Z 已在 0.6294 m，跳过
+15:17:18   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:18   [waist] 腰平移前 layer3 已按编码器同步 x=0.1512 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:17:18   [waist] 腰平移前 几何deg 踝/膝/髋/滚/回=[0.5,-23.1,22.5,-0.1,0.0]
+15:17:18   [waist] 腰平移前 姿态 pitch=0.08° roll=-0.05° yaw=0.02°
+15:17:18   [waist] 平移 X 已在 0.1512 m，跳过
+15:17:18   [waist] 到位读角度 layer3 已按编码器同步 x=0.1511 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:17:18   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[0.5,-23.1,22.5,-0.1,0.0]
+15:17:18   [waist] 到位读角度 姿态 pitch=0.08° roll=-0.05° yaw=0.02°
+15:17:18   [waist] 实时位姿用于基座 xyz=(0.1511,0.0000,0.6294) m pitch=0.08° roll=-0.05° yaw=0.02°
+15:17:18   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:17:18   [head] 偏航 id=30 q=0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:17:18   [head] 俯仰 id=31 q=38.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:17:18   [head] 横滚 id=32 q=-0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:17:18   [head] 当前 yaw=0.0 pitch=38.0 roll=-0.0 → 目标 0.0,38.0,0.0 deg
+15:17:18   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:17:18   [head] 已锁位置 yaw=0.0 pitch=38.0 roll=0.0 deg（用手扳不动才算使能）
+15:17:18   [belt] 准备 tcp 右=(0.4500,-0.2500,-0.2000) 左=(0.4500,0.2500,-0.2000) rpy_deg 右=(0.0000,45.0000,30.0000) 左=(0.0000,45.0000,-30.0000)
+15:17:18   [home] 安全抬升/退出料盘 → yaml conveyor.tcp 准备
+15:17:18   [home] 右 起点 xyz=(0.4508,-0.2497,-0.2011) rpy_deg=(0.3455,45.1224,30.4747) col=1 本侧OK q_deg=[52.8,-71.9,-48.3,101.8,74.7,-52.7,8.1]
+15:17:18   [home] 左 起点 xyz=(0.4521,0.2506,-0.2002) rpy_deg=(-0.1256,44.9856,-30.0329) col=6 本侧OK q_deg=[45.2,69.1,37.7,101.7,-70.0,-56.5,-10.1]
+15:17:18   [standby] 已退出低位，位置/姿态一次转场到准备位
+15:17:18   [retract] hand=1 stage=standby_transit duration_s=0.4 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:17:18   [retract] hand=0 stage=standby_transit duration_s=0.8 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:17:18   [retract] hand=1 stage=standby_transit event=start elapsed_s=0.0 nominal_s=0.4 row=0/72 lag_deg=0.1 actual_q= 0.9 -1.3 -0.8  1.8  1.3 -0.9  0.1 command_q= 0.9 -1.3 -0.8  1.8  1.3 -0.9  0.1
+15:17:18   [retract] hand=0 stage=standby_transit event=start elapsed_s=0.0 nominal_s=0.8 row=0/151 lag_deg=0.1 actual_q= 0.8  1.2  0.7  1.8 -1.2 -1.0 -0.2 command_q= 0.8  1.2  0.7  1.8 -1.2 -1.0 -0.2
+15:17:18   [retract] hand=1 stage=standby_transit event=command_complete elapsed_s=0.4 nominal_s=0.4 row=72/72 lag_deg=0.0
+15:17:18   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=0.5 nominal_s=0.8 row=100/151 lag_deg=11.6 actual_q= 0.9  1.2  0.8  1.8 -1.3 -0.9 -0.2 command_q= 1.1  1.3  1.0  1.8 -1.4 -0.9 -0.1
+15:17:18   [retract] hand=0 stage=standby_transit event=command_complete elapsed_s=0.8 nominal_s=0.8 row=151/151 lag_deg=0.0
+15:17:18   [retract] hand=1 stage=standby_transit event=measured_arrival elapsed_s=0.8 nominal_s=0.4 row=72/72 lag_deg=0.4 actual_q= 1.0 -1.3 -0.9  1.8  1.3 -0.9  0.1 command_q= 1.0 -1.3 -0.9  1.8  1.3 -0.9  0.1
+15:17:18   [motion_timing] hand=1 stage=standby_transit nominal_s=0.4 actual_s=0.8 measured_peak_tcp_m_s=0.0 result=0
+15:17:18   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=1.3 nominal_s=0.8 row=151/151 lag_deg=1.2 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.9 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:17:18   [retract] hand=0 stage=standby_transit event=measured_arrival elapsed_s=1.3 nominal_s=0.8 row=151/151 lag_deg=1.2 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.9 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:17:18   [motion_timing] hand=0 stage=standby_transit nominal_s=0.8 actual_s=1.3 measured_peak_tcp_m_s=0.0 result=0
+15:17:18   [arm] 到位 右 准备位转场 目标xyz=(0.4500,-0.2500,-0.2000) 实际xyz=(0.4498,-0.2496,-0.2002) 误差xyz=(-0.0002,0.0004,-0.0002) |err|=0.0005m 停稳
+15:17:18   [arm] 到位 左 准备位转场 目标xyz=(0.4500,0.2500,-0.2000) 实际xyz=(0.4501,0.2494,-0.2001) 误差xyz=(0.0001,-0.0006,-0.0001) |err|=0.0006m 停稳
+== 15:17:18  [转运 4/5] 步骤：传送带二放置
+== 15:17:18  [转运 4/5] 转运放置：拍照认码、依次放置
+15:17:19   [home] 右 关节回standby后 xyz=(0.4498,-0.2496,-0.2002) rpy_deg=(0.0448,45.0329,30.0960) col=1 本侧OK q_deg=[54.7,-72.8,-50.9,102.4,76.2,-51.7,6.9]
+15:17:19   [home] 左 关节回standby后 xyz=(0.4501,0.2495,-0.2002) rpy_deg=(0.0975,45.0448,-30.0614) col=6 本侧OK q_deg=[63.1,74.3,61.3,102.4,-78.9,-48.8,-6.3]
+15:17:19   [home] 右 完成 xyz=(0.4499,-0.2496,-0.2002) rpy_deg=(0.0433,45.0318,30.0952) col=1 本侧OK q_deg=[54.7,-72.8,-50.9,102.4,76.2,-51.7,6.9]
+15:17:19   [home] 左 完成 xyz=(0.4501,0.2495,-0.2001) rpy_deg=(0.0886,45.0426,-30.0573) col=6 本侧OK q_deg=[63.1,74.3,61.4,102.4,-79.0,-48.8,-6.3]
+15:17:19   [dispatch] 已收到 PLACE，转运放置 放行
+15:17:19   [orch] belt2：准备tcp → 识别传送带5x5 → 右手放下松爪后先走上回程，左手再过来；右手抬起回准备（不回 home）
+15:17:19   [orch] belt2 路上已经摆好拍照姿态，到站后直接等停稳再拍
+15:17:19   [orch] belt2 导航完成已 1716 ms，再等 284 ms 后拍照（yaml photo_after_arrival_sec=2.0s）
+15:17:19   [head_ext] head_transform 编码器 rpy_deg=(0.00,38.05,-0.02) t_m=(0.1428,0.0324,0.1996)
+15:17:19   [vision] 传送带 YOLO∥二维码 311 ms
+15:17:19   [orch] belt 识别 OK name=YF-0002 ids=500,551 reproj=0.3079px 原点基座=(0.5495,0.0334,-0.3077) ok
+15:17:19   [orch] belt 标注图 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151719_215_belt_aruco.jpg
+15:17:19   [conveyor_height] task=belt2 machine=1.1 business=YF-0002 info_id=551 qr_plane_height_cm=122.7000 reference=1.2 delta_m=-0.0090 waist_z_m=0.6300 plane_z_m=-0.2990
+15:17:19   [orch] belt2 码平面 Z 不用相机：相机=-0.3077m 固定=-0.2990m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0087m
+15:17:19   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151719_527_yolo.jpg 框数=2
+15:17:19   [orch] 最小偏差 右手放置点 ↔ 零件0 dx=+3.9cm dy=+12.8cm 距离=13.4cm 超出门限
+== 15:17:19  [转运 4/5] 最小偏差 右手放置点 ↔ 零件0 dx=+3.9cm dy=+12.8cm 距离=13.4cm 超出门限
+15:17:19   [orch] 最小偏差 左手放置点 ↔ 零件1 dx=+3.5cm dy=+13.0cm 距离=13.4cm 超出门限
+== 15:17:19  [转运 4/5] 最小偏差 左手放置点 ↔ 零件1 dx=+3.5cm dy=+13.0cm 距离=13.4cm 超出门限
+15:17:19   [orch] belt2 放置门禁通过：放置点 ±3cm 内没有零件
+15:17:19   [belt] 叠加本机示教 XY 右手放置 dx=-0.0041 dy=0.0006
+15:17:19   [waist_frame] 姿态误差 pitch=0.08° roll=-0.05° yaw=0.02°，基座修正 Δxyz_mm=(0.3,0.1,0.8)
+15:17:19   [belt] 叠加本机示教 XY 左手放置 dx=0.0215 dy=-0.0249
+15:17:19   [waist_frame] 姿态误差 pitch=0.08° roll=-0.05° yaw=0.02°，基座修正 Δxyz_mm=(0.2,0.1,0.7)
+15:17:19   [orch] belt 放置 原点=(0.5495,0.0334,-0.2990) offset_识别系 右=(0.0000,-0.0150,-0.0050) 左=(-0.0700,-0.0150,0.0050) have_axes=yes
+15:17:19   [orch] belt 码轴 基座 +X=(0.9868,0.1488,-0.0645) +Y=(-0.1479,0.9888,0.0182) +Z=(0.0664,-0.0084,0.9978)
+15:17:19   [orch] belt 下发目标 右=(0.5476,0.0193,-0.3035) 左=(0.5047,-0.0167,-0.2891) 右手走上回程后左手才过来
+15:17:19 E [arm_stroke] side=right candidates=13 feasible=13
+15:17:19 E [arm_plan] side=right type=joint_approach nominal_s=2.09 peak_tcp_m_s=0.293672 requested_tcp_m_s=0.3 limited_by=tcp_speed xy_margin_m=0.15 peak_v=0.927248 peak_a=1.39376 peak_j=4.19003
+15:17:19 E [arm_stroke] side=right score=0.205201 selected_model_deg= 70.2443 -17.2446 -61.6386  55.4411   33.886 -44.2436  40.7283
+15:17:19 E [arm_path] side=right reference=continuous stride=16 requested_tcp_m_s=0.1 peak_tcp_m_s=0.0977497 limited_by=tcp_speed peak_v=0.230537 peak_a=1.20754 peak_j=16.4293
+15:17:19 E [arm_plan] side=right type=line planning_ms=5.54779 rows=184 nominal_s=0.915 result=planned
+15:17:19   [orch] belt 右手 0.30m/s 先到上方，再竖直 0.10 m/s 放下
+15:17:19   [servo] 传送带放置使用既有开环目标；未定义可观测特征，不计入视觉闭环验收
+15:17:19   [belt放置] right 两段完整直线 点=602 第一段=419 第二段=184 抬升保留到=419
+15:17:19   [retract] hand=1 start_gap_deg=0.06 connector_ms=100.00 result=quintic
+15:17:22   [retract] hand=1 rows=622 nominal_s=3.10 hold_release_ms=0.00 peak_step_deg=0.27 peak_v_rad_s=0.93 peak_a_rad_s2=1.39 peak_j_rad_s3=42.08
+15:17:23   [arm] 收手终点停稳OK(±550) pos_r_err=391,-218,-132,389,369,-476,-43
+15:17:23   [arm] 到位 右 收手终点 目标xyz=(0.5476,0.0193,-0.3035) 实际xyz=(0.5482,0.0187,-0.2985) 误差xyz=(0.0006,-0.0005,0.0050) |err|=0.0050m 停稳
+15:17:23 E [arm_stroke] side=right candidates=13 feasible=13
+15:17:23 E [arm_plan] side=right type=joint_approach nominal_s=0.455 peak_tcp_m_s=0.131939 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=0.415359 peak_a=2.8666 peak_j=39.5835
+15:17:23 E [arm_stroke] side=right score=0.355788 selected_model_deg= 64.4382 -14.6351 -54.1471  53.1696  23.1187 -42.1749  44.0725
+15:17:23 E [arm_path] side=right reference=continuous stride=8 requested_tcp_m_s=0.4 peak_tcp_m_s=0.251615 limited_by=joint_jerk peak_v=1.01485 peak_a=2.88695 peak_j=38.7919
+15:17:23 E [arm_plan] side=right type=line planning_ms=18.6903 rows=417 nominal_s=2.08 result=planned
+15:17:24 E [arm_stroke] side=left candidates=13 feasible=13
+15:17:24 E [arm_plan] side=left type=joint_approach nominal_s=1.915 peak_tcp_m_s=0.294061 requested_tcp_m_s=0.3 limited_by=tcp_speed xy_margin_m=0.15 peak_v=0.874301 peak_a=1.43427 peak_j=4.70588
+15:17:24 E [arm_stroke] side=left score=0.227106 selected_model_deg= 71.9636  26.5676  69.2348   73.645 -52.0272 -49.1154  -26.606
+15:17:24 E [arm_path] side=left reference=continuous stride=8 requested_tcp_m_s=0.1 peak_tcp_m_s=0.071132 limited_by=joint_jerk peak_v=0.565321 peak_a=2.95013 peak_j=37.6981
+15:17:24 E [arm_plan] side=left type=line planning_ms=8.1595 rows=238 nominal_s=1.185 result=planned
+15:17:24   [orch] belt 右手 放置点松爪到 0.2（0全开 1全合）
+15:17:24   [gripper] 放置松爪前 右q=1.71 cmd=1.49 io=ok err=0 左q=1.70 cmd=1.56 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:24   [gripper] 放置松爪到位 右q=4.40 cmd=4.40 io=ok err=0 左q=1.70 cmd=1.56 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:24   [grasp] 松爪/放置后清除右手持件闩锁
+15:17:24   [skill_result] {"interface_version":1,"request_id":"skill-5","workcell_id":"belt1","target_id":"","skill":"conveyor.place_contact","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":3.856501396,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":false,"part_state":"empty","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"arm_base","pose_m_rad":[0.547595322546,0.0192693237671,-0.303468604913,-0.00105241073029,0.783860525435,1.04602184654],"tray_row_aruco":null,"tray_column_aruco":null}}}}
+15:17:24   [orch] belt 右手 0.40m/s 松爪后抬 0.0300m 后不停，直接回准备
+15:17:24   [放置收手] right 两段完整直线 点=508 第一段=92 第二段=417 抬升保留到=92
+15:17:24   [orch] belt 右手已在回程路上，左手进入
+15:17:24   [orch] belt 左手 0.30m/s 先到上方，再竖直 0.10 m/s 放下
+15:17:24   [servo] 传送带放置使用既有开环目标；未定义可观测特征，不计入视觉闭环验收
+15:17:24   [belt放置] left 两段完整直线 点=621 第一段=384 第二段=238 抬升保留到=384
+15:17:24   [retract] hand=0 start_gap_deg=0.06 connector_ms=100.00 result=quintic
+15:17:26   [arm] 收手终点停稳OK(±550) pos_r_err=-54,476,62,-159,-313,-81,107
+15:17:26   [arm] 到位 右 收手终点 目标xyz=(0.4500,-0.2500,-0.2000) 实际xyz=(0.4513,-0.2468,-0.2009) 误差xyz=(0.0013,0.0032,-0.0009) |err|=0.0036m 停稳
+15:17:28   [skill_result] {"interface_version":1,"request_id":"skill-6","workcell_id":"belt1","target_id":"","skill":"conveyor.retreat","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":3.173714475,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"empty","evidence":"caller_reported","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":null}}}
+15:17:28   [retract] hand=0 rows=641 nominal_s=3.2000 hold_release_ms=0.0961 peak_step_deg=0.2505 peak_v_rad_s=0.8743 peak_a_rad_s2=2.9501 peak_j_rad_s3=41.5025
+15:17:28   [arm] 收手终点停稳OK(±550) pos_l_err=-290,143,263,-83,-518,51,237
+15:17:28   [arm] 到位 左 收手终点 目标xyz=(0.5047,-0.0167,-0.2891) 实际xyz=(0.5053,-0.0166,-0.2869) 误差xyz=(0.0006,0.0001,0.0022) |err|=0.0023m 停稳
+15:17:29 E [arm_stroke] side=left candidates=13 feasible=10
+15:17:29 E [arm_plan] side=left type=joint_approach nominal_s=0.41 peak_tcp_m_s=0.146436 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=0.331744 peak_a=2.5401 peak_j=38.9171
+15:17:29 E [arm_stroke] side=left score=0.348554 selected_model_deg= 59.9068  21.7472  53.2686  72.0774 -28.8903 -51.6647 -37.5397
+15:17:29 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.4 peak_tcp_m_s=0.281196 limited_by=joint_jerk peak_v=1.10495 peak_a=3.14491 peak_j=38.2601
+15:17:29 E [arm_plan] side=left type=line planning_ms=23.3516 rows=331 nominal_s=1.65 result=planned
+15:17:31   [orch] belt 左手 放置点松爪到 0.2（0全开 1全合）
+15:17:31   [gripper] 放置松爪前 右q=4.38 cmd=4.40 io=ok err=0 左q=1.70 cmd=1.56 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:31   [gripper] 放置松爪到位 右q=4.38 cmd=4.40 io=ok err=0 左q=4.44 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:31   [grasp] 松爪/放置后清除左手持件闩锁
+15:17:31   [skill_result] {"interface_version":1,"request_id":"skill-7","workcell_id":"belt1","target_id":"","skill":"conveyor.place_contact","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":4.211497398,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":false,"part_state":"empty","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"arm_base","pose_m_rad":[0.504734166622,-0.0167344543469,-0.289074027942,0.002410183422,0.78551993395,-1.04592529997],"tray_row_aruco":null,"tray_column_aruco":null}},"right":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null}}}
+15:17:31   [orch] belt 左手 0.40m/s 松爪后抬 0.0300m 后不停，直接回准备
+15:17:31   [放置收手] left 两段完整直线 点=413 第一段=83 第二段=331 抬升保留到=83
+15:17:31   [arm] 收手终点停稳OK(±550) pos_l_err=70,-465,-121,82,305,95,-94
+15:17:31   [arm] 到位 左 收手终点 目标xyz=(0.4500,0.2500,-0.2000) 实际xyz=(0.4511,0.2463,-0.2004) 误差xyz=(0.0011,-0.0037,-0.0004) |err|=0.0039m 停稳
+== 15:17:33  [转运 4/5] 汇报 PLACE_DONE（转运放置）已发送
+== 15:17:33  [转运 5/5] 步骤：汇报完成
+== 15:17:35  [转运 5/5] 汇报 DONE（转运）已发送
+== 15:17:35  [转运 5/5] ====== 转运 完成，用时 134.5 s ======
+== 15:17:35  本机状态 STANDBY（待命）
+== 15:17:35  任务完成，原地等 20s 看有没有下一条
+== 15:17:35  收到指令 TASK_LOAD（上料）
+== 15:17:35  [上料] ====== 开始任务 上料 ======
+== 15:17:35  [上料] 本机状态 WORKING（工作中）
+== 15:17:35  [上料 1/6] 步骤：去料盘一
+== 15:17:35  [上料 1/6] 底盘前往 AP1
+15:17:37 E [arm_plan] side=right type=joint_approach nominal_s=1.245 peak_tcp_m_s=0.250412 requested_tcp_m_s=0.4 limited_by=joint_velocity xy_margin_m=0.15 peak_v=1.79554 peak_a=4.97477 peak_j=27.5455
+15:17:37 E [arm_plan] side=left type=joint_approach nominal_s=1.245 peak_tcp_m_s=0.249934 requested_tcp_m_s=0.4 limited_by=joint_velocity xy_margin_m=0.15 peak_v=1.79495 peak_a=4.97152 peak_j=27.5184
+15:17:37   [skill_result] {"interface_version":1,"request_id":"skill-8","workcell_id":"belt1","target_id":"","skill":"conveyor.retreat","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":2.799252621,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"empty","evidence":"caller_reported","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":null},"right":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null}}}
+15:17:37   [orch] belt2 双手放置结束，停在准备姿态
+15:17:37   [orch] belt2 放置完成，等 1000 ms 再拍，看放置点 ±6cm 内有没有倒件
+15:17:37   [head_ext] head_transform 编码器 rpy_deg=(0.00,38.05,-0.02) t_m=(0.1428,0.0324,0.1996)
+15:17:37   [vision] 传送带 YOLO∥二维码 300 ms
+15:17:37   [conveyor_height] task=belt2 machine=1.1 business=YF-0002 info_id=551 qr_plane_height_cm=122.7000 reference=1.2 delta_m=-0.0090 waist_z_m=0.6300 plane_z_m=-0.2990
+15:17:37   [orch] belt2 码平面 Z 不用相机：相机=-0.3067m 固定=-0.2990m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0077m
+15:17:37   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151733_383_yolo.jpg 框数=4
+15:17:37   [orch] belt2 放置确认 零件1 立件 ↔ 左手放置点 dx=+0.3cm dy=+0.7cm
+15:17:37   [orch] belt2 放置确认 零件3 立件 ↔ 右手放置点 dx=-1.0cm dy=+1.0cm
+15:17:37   [orch] belt2 放置确认 零件3 立件 ↔ 左手放置点 dx=+6.0cm dy=+1.0cm
+15:17:37   [orch] belt2 放置确认：放置点 ±6cm 内倒件 0 个
+15:17:37   [dispatch] 转运放置 放置点没有倒件，继续
+15:17:37   [dispatch] 转运放置 放置确认通过，发送 PLACE_DONE
+15:17:37   [dispatch] 已发送 PLACE_DONE
+15:17:37   [dispatch] 转运 完成，停 2s 后发送 DONE
+15:17:37   [dispatch] 已发送 DONE
+15:17:37   [dispatch] 转运完成，停在当前位置
+15:17:37   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+15:17:37   [dispatch] 子任务完成，原地在 AP3 听下一条 20s；收到则连做，超时/断线再 home→AP14
+15:17:37   [dispatch] 20s 内收到 TASK_LOAD，原地执行
+15:17:37   [dispatch] 收到任务 TASK_LOAD
+15:17:37   [dispatch] 本机状态 WORKING（站点随 POSE 的 current_point 上报）
+15:17:37   [dispatch] 调度点位 上料架=AP1 工序一口一=AP2 口二= 采用上料点=AP2 工序二口一= 口二= 采用下料点= 下料架=AP4 待命点=AP5 充电点=
+15:17:37   [dispatch] 上料：料架 AP1 抓件，抓完最后的零件就报料盘空；料盘抓完就申请上料点 AP2，底盘到传送带一停稳后再拍照放置，然后发 DONE
+15:17:37   [head_ext] head_transform 编码器 rpy_deg=(0.00,38.05,-0.02) t_m=(0.1428,0.0324,0.1996)
+15:17:37   [grasp] 现在在传送带二，去 AP1；底盘一出发等 2s 开始降腰并摆手部姿态
+15:17:37   [grasp] 底盘已出发，等 2s 后降腰摆手
+15:17:37   [orch] 底盘去 AP1
+15:17:37   [orch] 已通知底盘去 AP1，等待到位
+15:17:37   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:17:37   [head] 偏航 id=30 q=0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:17:37   [head] 俯仰 id=31 q=38.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:17:37   [head] 横滚 id=32 q=0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:17:37   [head] 当前 yaw=0.0 pitch=38.0 roll=0.0 → 目标 0.0,40.0,0.0 deg
+15:17:37   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:17:37   [head] 已锁位置 yaw=0.0 pitch=40.0 roll=0.0 deg（用手扳不动才算使能）
+15:17:37   [home] 安全抬升/退出料盘 → yaml standby（抓取准备）
+15:17:37   [home] 右 起点 xyz=(0.4502,-0.2504,-0.1995) rpy_deg=(-0.1189,44.9525,29.8949) col=1 本侧OK q_deg=[64.1,-74.6,-62.6,102.4,79.5,-48.4,5.8]
+15:17:37   [home] 左 起点 xyz=(0.4500,0.2508,-0.1997) rpy_deg=(0.1341,45.0147,-29.8574) col=6 本侧OK q_deg=[64.1,74.6,62.6,102.4,-79.4,-48.4,-6.2]
+15:17:37   [standby] 已退出低位，位置/姿态一次转场到准备位
+15:17:40   [retract] hand=1 stage=standby_transit duration_s=1.2 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:17:40   [retract] hand=0 stage=standby_transit duration_s=1.2 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:17:40   [retract] hand=1 stage=standby_transit event=start elapsed_s=0.0 nominal_s=1.2 row=0/249 lag_deg=0.0 actual_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1 command_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1
+15:17:40   [retract] hand=0 stage=standby_transit event=start elapsed_s=0.0 nominal_s=1.2 row=0/249 lag_deg=0.0 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:17:40   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=0.5 nominal_s=1.2 row=100/249 lag_deg=14.3 actual_q= 1.0 -1.3 -1.0  1.8  1.2 -0.8  0.2 command_q= 0.9 -1.2 -0.8  1.7  1.0 -0.8  0.4
+15:17:40   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=0.5 nominal_s=1.2 row=100/249 lag_deg=14.4 actual_q= 1.0  1.3  1.0  1.8 -1.2 -0.8 -0.2 command_q= 0.9  1.2  0.8  1.7 -1.0 -0.8 -0.4
+15:17:40   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=1.0 nominal_s=1.2 row=200/249 lag_deg=20.9 actual_q= 0.7 -1.1 -0.4  1.6  0.6 -0.8  0.8 command_q= 0.5 -1.0 -0.1  1.5  0.2 -0.8  1.1
+15:17:40   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=1.0 nominal_s=1.2 row=200/249 lag_deg=20.8 actual_q= 0.7  1.1  0.4  1.6 -0.6 -0.8 -0.8 command_q= 0.5  1.0  0.1  1.5 -0.2 -0.8 -1.1
+15:17:40   [retract] hand=1 stage=standby_transit event=command_complete elapsed_s=1.3 nominal_s=1.2 row=249/249 lag_deg=0.0
+15:17:40   [retract] hand=0 stage=standby_transit event=command_complete elapsed_s=1.3 nominal_s=1.2 row=249/249 lag_deg=0.0
+15:17:40   [retract] hand=1 stage=standby_transit event=feedback elapsed_s=1.8 nominal_s=1.2 row=249/249 lag_deg=1.8 actual_q= 0.5 -0.9 -0.1  1.5  0.2 -0.8  1.1 command_q= 0.5 -0.9 -0.1  1.5  0.2 -0.8  1.2
+15:17:40   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=1.8 nominal_s=1.2 row=249/249 lag_deg=1.8 actual_q= 0.5  0.9  0.1  1.5 -0.2 -0.8 -1.1 command_q= 0.5  0.9  0.1  1.5 -0.2 -0.8 -1.2
+15:17:40   [retract] hand=1 stage=standby_transit event=measured_arrival elapsed_s=2.2 nominal_s=1.2 row=249/249 lag_deg=0.5 actual_q= 0.5 -0.9 -0.1  1.5  0.2 -0.8  1.2 command_q= 0.5 -0.9 -0.1  1.5  0.2 -0.8  1.2
+15:17:40   [motion_timing] hand=1 stage=standby_transit nominal_s=1.2 actual_s=2.2 measured_peak_tcp_m_s=0.2 result=0
+15:17:40   [retract] hand=0 stage=standby_transit event=feedback elapsed_s=2.3 nominal_s=1.2 row=249/249 lag_deg=0.3 actual_q= 0.5  0.9  0.1  1.5 -0.2 -0.8 -1.2 command_q= 0.5  0.9  0.1  1.5 -0.2 -0.8 -1.2
+15:17:40   [retract] hand=0 stage=standby_transit event=measured_arrival elapsed_s=2.4 nominal_s=1.2 row=249/249 lag_deg=0.2 actual_q= 0.5  0.9  0.1  1.5 -0.2 -0.8 -1.2 command_q= 0.5  0.9  0.1  1.5 -0.2 -0.8 -1.2
+15:17:40   [motion_timing] hand=0 stage=standby_transit nominal_s=1.2 actual_s=2.4 measured_peak_tcp_m_s=0.2 result=0
+15:17:40   [arm] 到位 右 准备位转场 目标xyz=(0.4500,-0.3000,-0.2500) 实际xyz=(0.4505,-0.2997,-0.2490) 误差xyz=(0.0005,0.0003,0.0010) |err|=0.0011m 停稳
+15:17:40   [arm] 到位 左 准备位转场 目标xyz=(0.4500,0.3000,-0.2500) 实际xyz=(0.4504,0.2997,-0.2494) 误差xyz=(0.0004,-0.0003,0.0006) |err|=0.0008m 停稳
+15:17:44   [home] 右 关节回standby后 xyz=(0.4504,-0.2996,-0.2491) rpy_deg=(-0.0858,44.9184,39.9446) col=1 本侧OK q_deg=[26.1,-53.6,-5.1,83.9,10.0,-46.1,66.2]
+15:17:44   [home] 左 关节回standby后 xyz=(0.4503,0.2997,-0.2495) rpy_deg=(0.0903,44.9675,-39.9380) col=6 本侧OK q_deg=[26.0,53.6,5.1,83.9,-9.8,-46.1,-66.5]
+15:17:44   [home] 右 完成 xyz=(0.4504,-0.2996,-0.2492) rpy_deg=(-0.0641,44.9311,39.9637) col=1 本侧OK q_deg=[26.0,-53.6,-5.1,83.9,10.0,-46.1,66.2]
+15:17:44   [home] 左 完成 xyz=(0.4502,0.2997,-0.2496) rpy_deg=(0.0740,44.9896,-39.9479) col=6 本侧OK q_deg=[26.0,53.6,5.1,83.9,-9.8,-46.1,-66.5]
+15:17:44   [grasp] 准备姿态夹爪收到 0.20（0全开 1全合），下发后核对编码器
+15:17:44   [gripper] 料盘抓取准备夹爪前 右q=4.38 cmd=4.40 io=ok err=0 左q=4.39 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:44   [gripper] 左手准备开度 目标q=4.400 实际q=4.391 到位
+15:17:44   [gripper] 右手准备开度 目标q=4.400 实际q=4.379 到位
+15:17:44   [gripper] 料盘抓取准备夹爪后 右q=4.38 cmd=4.40 io=ok err=0 左q=4.39 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:44   [waist] ready/grasp 起始 x=0.0300（home_x=0.0000 再向前 0.0300 m）z=0.3600（home z=0.6000）
+15:17:44   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:44   [waist] 腰平移前 layer3 已按编码器同步 x=0.1481 y=0.0000 z=0.6301（home z=0.6000 偏差=0.0301 m）
+15:17:44   [waist] 腰平移前 几何deg 踝/膝/髋/滚/回=[0.7,-22.9,22.6,0.1,-0.0]
+15:17:44   [waist] 腰平移前 姿态 pitch=-0.28° roll=0.05° yaw=-0.04°
+15:17:44   [waist] 平移 X 0.1481 → 0.0300 锁 y=0.0000 z=0.6301 m
+15:17:44   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:44   [waist] 笛卡尔直线 xyz (0.1481,0.0000,0.6301) → (0.0300,0.0000,0.6301) 目标姿态=直立 Tf=1.1813 s
+15:17:44   [waist] 起点 几何deg 踝/膝/髋/滚/回=[0.7,-22.9,22.6,0.1,-0.0] 电机deg ID4/3/2/5/1=[-0.7,22.9,22.6,0.1,-0.0] pitch=-0.3° tcp=(0.1481,0.0000,0.6301)
+15:17:44   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[18.6,-35.0,16.4,0.0,0.0] 电机deg ID4/3/2/5/1=[-18.6,35.0,16.4,0.0,0.0] pitch=0.0° tcp=(0.0300,0.0000,0.6301)
+15:17:44   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[18.1,-34.7,16.8,0.0,-0.0] 电机deg ID4/3/2/5/1=[-18.1,34.7,16.8,0.0,-0.0] pitch=-0.1° tcp=(0.0341,0.0000,0.6304)
+15:17:44   [waist] 腰平移后 layer3 已按编码器同步 x=0.0340 y=0.0000 z=0.6304（home z=0.6000 偏差=0.0304 m）
+15:17:44   [waist] 腰平移后 几何deg 踝/膝/髋/滚/回=[18.1,-34.7,16.8,0.0,-0.0]
+15:17:44   [waist] 腰平移后 姿态 pitch=-0.08° roll=0.04° yaw=-0.02°
+15:17:44   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:44   [waist] 竖直升降前 layer3 已按编码器同步 x=0.0339 y=0.0000 z=0.6304（home z=0.6000 偏差=0.0304 m）
+15:17:44   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[18.1,-34.7,16.7,0.0,-0.0]
+15:17:44   [waist] 竖直升降前 姿态 pitch=-0.07° roll=0.04° yaw=-0.02°
+15:17:44   [waist] 竖直 Z 0.6304 → 0.3600 锁 x=0.0339 y=0.0000 m
+15:17:44   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:44   [waist] 竖直 Z 锁 x=0.0338 y=0.0000 姿态=直立  0.6303 → 0.3600 m
+15:17:44   [waist] 笛卡尔直线 xyz (0.0338,0.0000,0.6303) → (0.0338,0.0000,0.3600) 目标姿态=直立 Tf=2.7035 s
+15:17:44   [waist] 起点 几何deg 踝/膝/髋/滚/回=[18.1,-34.8,16.7,0.0,-0.0] 电机deg ID4/3/2/5/1=[-18.1,34.8,16.7,0.0,-0.0] pitch=-0.1° tcp=(0.0338,0.0000,0.6303)
+15:17:44   [orch] 底盘站名已是 AP1，导航状态=2，尚未停稳，继续等
+15:17:44   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[72.9,-117.8,44.9,-0.0,-0.0] 电机deg ID4/3/2/5/1=[-72.9,117.8,44.9,-0.0,-0.0] pitch=-0.0° tcp=(0.0338,0.0000,0.3600)
+15:17:44   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[72.6,-117.4,44.8,0.0,-0.0] 电机deg ID4/3/2/5/1=[-72.6,117.4,44.8,0.0,-0.0] pitch=0.0° tcp=(0.0339,0.0000,0.3614)
+15:17:44   [waist] 竖直升降后 layer3 已按编码器同步 x=0.0339 y=0.0000 z=0.3614（home z=0.6000 偏差=-0.2386 m）
+15:17:44   [waist] 竖直升降后 几何deg 踝/膝/髋/滚/回=[72.6,-117.4,44.8,0.0,-0.0]
+15:17:44   [waist] 竖直升降后 姿态 pitch=0.01° roll=0.03° yaw=-0.02°
+== 15:17:47  [上料 1/6] 底盘已到 AP1
+== 15:17:48  [上料 2/6] 步骤：料盘一抓取
+== 15:17:48  [上料 2/6] 料盘一第 1 轮：拍照识别并抓取
+15:17:48   [waist] 到位读角度 layer3 已按编码器同步 x=0.0342 y=0.0000 z=0.3602（home z=0.6000 偏差=-0.2398 m）
+15:17:48   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[72.8,-117.7,44.8,0.0,-0.0]
+15:17:48   [waist] 到位读角度 姿态 pitch=0.08° roll=0.03° yaw=-0.02°
+15:17:48   [waist] 实时位姿用于基座 xyz=(0.0342,0.0000,0.3602) m pitch=0.08° roll=0.03° yaw=-0.02°
+15:17:48   [waist] ready 已停，实际 x=0.0342 z=0.3602 目标 x=0.0300 z=0.3600 m
+15:17:48   [orch] 底盘导航完成并停稳 target=AP1 x=2.772 y=2.085
+15:17:48   [grasp] 已在 AP1，停稳 0.5s 再抓
+15:17:48   [grasp] 开始循环：夹后保持合爪；双手都有件才结束，缺的再去拿
+15:17:48   
+15:17:48   ======== [grasp] 第 1 轮 持件 右=0 左=0 ========
+15:17:48   [grasp] 准备姿态夹爪收到 0.20（0全开 1全合），下发后核对编码器
+15:17:48   [gripper] 料盘抓取准备夹爪前 右q=4.38 cmd=4.40 io=ok err=0 左q=4.39 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:48   [gripper] 左手准备开度 目标q=4.400 实际q=4.391 到位
+15:17:48   [gripper] 右手准备开度 目标q=4.400 实际q=4.379 到位
+15:17:48   [gripper] 料盘抓取准备夹爪后 右q=4.38 cmd=4.40 io=ok err=0 左q=4.39 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:17:48   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:17:48   [head] 偏航 id=30 q=-0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:17:48   [head] 俯仰 id=31 q=40.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:17:48   [head] 横滚 id=32 q=-0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:17:48   [head] 当前 yaw=-0.0 pitch=40.0 roll=-0.0 → 目标 0.0,40.0,0.0 deg
+15:17:48   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:17:48   [head] 已锁位置 yaw=0.0 pitch=40.0 roll=0.0 deg（用手扳不动才算使能）
+15:17:48   ================================================================================
+15:17:48   >>> 抓取流程：头相机识别分配(class0) <<<
+15:17:48   ================================================================================
+15:17:49   [head_ext] head_transform 编码器 rpy_deg=(-0.00,39.97,-0.01) t_m=(0.1440,0.0324,0.1948)
+15:17:49   [head_ext] head_transform 编码器 rpy_deg=(-0.00,39.97,-0.01) t_m=(0.1440,0.0324,0.1948)
+15:17:49   [vision] 料盘 YOLO∥二维码 344 ms
+15:17:49   [head_ext] head_transform 编码器 rpy_deg=(-0.00,39.97,-0.01) t_m=(0.1440,0.0324,0.1948)
+15:17:49   [vision] 料盘使用并行检码结果，不再重复 detectMarkers
+15:17:49   
+15:17:49   --- 料盘孔位分配 (ArUco XY + YOLO class0) ---
+15:17:49   [tray] 行列绑定料盘系：+X前=row1  -X后=row6  -Y右=col1  +Y左=col6
+15:17:49   [tray] 左右分列按 ArUco 列号，不用机器人 Y=0；盘心 y=0.0245（基座）；列号已对调(盘约转180°)
+15:17:49   [tray] 料盘相对机器人约转了 180°：ArUco row1 现在离机器人最近，抓取姿态改按基座X最远/最近匹配
+15:17:49     ArUco row6 基座x=0.7479 → 最远 from_robot=1
+15:17:49     ArUco row5 基座x=0.6729 → 中间 from_robot=2
+15:17:49     ArUco row4 基座x=0.5979 → 中间 from_robot=3
+15:17:49     ArUco row3 基座x=0.5230 → 中间 from_robot=4
+15:17:49     ArUco row2 基座x=0.4480 → 中间 from_robot=5
+15:17:49     ArUco row1 基座x=0.3730 → 最近 from_robot=6
+15:17:49     hole 2 ArUco row=1 col=2 from_robot=6 分配col=5 左 xy=(0.3711,0.1339) top_z=-0.4251 conf=0.958
+15:17:49     hole 5 ArUco row=1 col=5 from_robot=6 分配col=2 右 xy=(0.3748,-0.0911) top_z=-0.4243 conf=0.961
+15:17:49     hole 8 ArUco row=2 col=2 from_robot=5 分配col=5 左 xy=(0.4461,0.1351) top_z=-0.4121 conf=0.974
+15:17:49     hole 11 ArUco row=2 col=5 from_robot=5 分配col=2 右 xy=(0.4498,-0.0899) top_z=-0.4258 conf=0.962
+15:17:49     hole 26 ArUco row=5 col=2 from_robot=2 分配col=5 左 xy=(0.6711,0.1388) top_z=-0.4221 conf=0.954
+15:17:49     hole 29 ArUco row=5 col=5 from_robot=2 分配col=2 右 xy=(0.6748,-0.0862) top_z=-0.4223 conf=0.965
+15:17:49   [tray_xy] 3+3 近区优先：先抓离机器人近的三排（from_robot 4-6），远三排暂缓
+15:17:49   [tray_xy] 选孔：同行 from_robot=6 从左往右；满排同时对 (3,6)/(2,5)/(1,4) 本行右1孔 左1孔
+15:17:49   [tray_xy] 右手 hole 5 ArUco row=1 col=5 from_robot=6 分配col=2 xy=(0.3748,-0.0911)
+15:17:49   [tray_xy] 左手 hole 2 ArUco row=1 col=2 from_robot=6 分配col=5 xy=(0.3711,0.1339)
+15:17:49   [tray] 工作区 立件 右=3 左=3（列号已对调）
+15:17:49   [z_ref] 头右 相机顶面 -0.4243 与参考 -0.4182 差 -6.1131 mm，超过 3.0000 mm，改用参考高度
+15:17:49   [z_ref] 头左 相机顶面 -0.4251 与参考 -0.4182 差 -6.9081 mm，超过 3.0000 mm，改用参考高度
+15:17:49   [head] 右 物体 xyz=(0.3748,-0.0911,-0.4243) → 上方 z=-0.2982 (Z相机/参考比对) hover=0.1200 m offset_xyz=(-0.0004,-0.0079,-0.0200) row_xyz=(0.0000,0.0000,0.0000) from_robot=6 ready1 rpy_deg=(0.0,55.0,60.0)
+15:17:49   [head] 左 物体 xyz=(0.3711,0.1339,-0.4251) → 上方 z=-0.2982 (Z相机/参考比对) hover=0.1200 m offset_xyz=(0.0210,-0.0318,0.0000) row_xyz=(0.0000,0.0000,0.0000) from_robot=6 ready1 rpy_deg=(0.0,55.0,-60.0)
+15:17:49   [rpy] 右 from_robot=6 使用 ready 组 rpy_deg=(0.0,55.0,60.0)
+15:17:49   [rpy] 左 from_robot=6 使用 ready 组 rpy_deg=(0.0,55.0,-60.0)
+15:17:49   [waist] 抓取腰高 ready_z=0.3600 m（home z=0.6000）盘面参考 z=-0.4332 物体顶面参考=-0.4182 m
+15:17:49   [head] goal_last_r:  0.3744 -0.0990 -0.2982  0.0000  0.9599  1.0472
+15:17:49   [head] goal_last_l:  0.3921  0.1021 -0.2982  0.0000  0.9599 -1.0472
+15:17:49   [col] 本轮配对 右列=2 左列=5 差=3 同时门槛=3 (最小对 1-4/2-5/3-6)
+15:17:49   [head] 左右列分区均有目标且列间隔足够，双手同时抓取
+15:17:49   ================================================================================
+15:17:49   >>> 抓取流程：直线到孔正上方，再竖直下降 <<<
+15:17:49   ================================================================================
+15:17:49 E [arm_stroke] side=right candidates=8 feasible=8
+15:17:49 E [arm_plan] side=right type=joint_approach nominal_s=1.21 peak_tcp_m_s=0.392669 requested_tcp_m_s=0.4 limited_by=tcp_speed xy_margin_m=0.15 peak_v=1.7979 peak_a=4.98771 peak_j=27.6538
+15:17:49 E [arm_stroke] side=right score=0.437209 selected_model_deg= 59.9149 -55.7612 -71.2606  106.229  56.2295 -51.4613  19.3353
+15:17:49 E [arm_stroke] side=left candidates=9 feasible=9
+15:17:49 E [arm_plan] side=left type=joint_approach nominal_s=1.19 peak_tcp_m_s=0.386596 requested_tcp_m_s=0.4 limited_by=joint_velocity xy_margin_m=0.15 peak_v=1.79257 peak_a=4.95839 peak_j=27.4089
+15:17:49 E [arm_stroke] side=left score=0.385779 selected_model_deg= 59.4093  53.3692  68.8442  101.408 -51.2221 -51.6483 -25.1806
+15:17:50   [z_ref] 右 相机顶面 -0.4243 与参考 -0.4182 差 -6.1131 mm，超过 3.0000 mm，改用参考高度
+15:17:50   [hand_z] 右 z_ref=-0.4332 (yaml -0.6230 @waist 0.5500 now 0.3602) part_above=0.0150 hand_object_z=-0.4243 hover_z=-0.2982 final_grasp_z=-0.4382 (hover_above=0.1200 z_offset=-0.0200 m)
+15:17:50   [z_ref] 左 相机顶面 -0.4251 与参考 -0.4182 差 -6.9081 mm，超过 3.0000 mm，改用参考高度
+15:17:50   [hand_z] 左 z_ref=-0.4332 (yaml -0.6230 @waist 0.5500 now 0.3602) part_above=0.0150 hand_object_z=-0.4251 hover_z=-0.2982 final_grasp_z=-0.4182 (hover_above=0.1200 z_offset=0.0000 m)
+15:17:50   [waist_frame] 姿态误差 pitch=0.08° roll=0.03° yaw=-0.02°，基座修正 Δxyz_mm=(0.3,-0.1,0.6)
+15:17:50   [waist_frame] 姿态误差 pitch=0.08° roll=0.03° yaw=-0.02°，基座修正 Δxyz_mm=(0.2,-0.0,0.5)
+15:17:50   [waist_frame] 姿态误差 pitch=0.08° roll=0.03° yaw=-0.02°，基座修正 Δxyz_mm=(0.5,-0.1,0.6)
+15:17:50   [waist_frame] 姿态误差 pitch=0.08° roll=0.03° yaw=-0.02°，基座修正 Δxyz_mm=(0.4,-0.1,0.5)
+15:17:50   [waist_frame] 姿态误差 pitch=0.08° roll=0.03° yaw=-0.02°，基座修正 Δxyz_mm=(0.4,-0.1,0.5)
+15:17:50   [waist_frame] 姿态误差 pitch=0.08° roll=0.03° yaw=-0.02°，基座修正 Δxyz_mm=(0.5,-0.1,0.6)
+15:17:50   [descent] 直线 0.40 m/s 接近孔正上方，随后竖直 0.10 m/s 下降。下降段使用双轴闭环、延迟补偿与预测制动
+15:17:50   [servo] hand=0 session=3 map=geometry kp=1.50 kd=0.20 双轴闭环；失败禁止夹爪动作
+15:17:50   [servo] hand=1 session=4 map=geometry kp=1.50 kd=0.20 双轴闭环；失败禁止夹爪动作
+15:17:50   [servo] hand=0 session=3 acquiring -> descending err_mm=16.32 age_ms=144.62 reason=
+15:17:51   [servo] hand=1 session=4 acquiring -> descending err_mm=17.69 age_ms=161.69 reason=
+15:17:52   [servo] hand=0 session=3 descending -> commit err_mm=2.05 age_ms=99.31 reason=target_frozen_precise
+15:17:53   [servo] hand=1 session=4 descending -> commit err_mm=0.73 age_ms=98.07 reason=target_frozen_precise
+15:17:53   [servo] hand=0 session=3 commit -> settling err_mm=1.58 age_ms=885.70 reason=holding_legal_reference
+15:17:53   [servo] hand=0 session=3 settling -> done err_mm=1.71 age_ms=966.21 reason=ready_precise
+15:17:54   [servo] hand=1 session=4 commit -> settling err_mm=0.43 age_ms=883.09 reason=holding_legal_reference
+15:17:54   [servo] hand=1 session=4 settling -> done err_mm=0.38 age_ms=923.31 reason=ready_precise
+15:17:54   [arm] 到位 右 下降到位 目标xyz=(0.3779,-0.0937,-0.4376) 实际xyz=(0.3775,-0.0936,-0.4322) 误差xyz=(-0.0004,0.0001,0.0054) |err|=0.0055m 停稳
+15:17:54   [arm] 到位 左 下降到位 目标xyz=(0.3950,0.1031,-0.4177) 实际xyz=(0.3939,0.1016,-0.4150) 误差xyz=(-0.0011,-0.0016,0.0028) |err|=0.0034m 停稳
+15:17:54   [gripper] 料盘抓取 左手 合爪结束 q=1.548 rad 力矩=-6.992 N·m（力矩到上限） ≥ 0.500，夹到件
+15:17:54   [gripper] 料盘抓取 右手 合爪结束 q=1.544 rad 力矩=-5.547 N·m（力矩到上限） ≥ 0.500，夹到件
+15:17:54   ================================================================================
+15:17:54   >>> 抓取完成 → 竖直抬升与升腰协调，再规划到传送带准备 tcp <<<
+15:17:54   ================================================================================
+15:17:54 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.4 peak_tcp_m_s=0.12491 limited_by=joint_jerk peak_v=0.344592 peak_a=2.32275 peak_j=36.128
+15:17:54 E [arm_plan] side=left type=line planning_ms=5.6761 rows=181 nominal_s=0.9 result=planned
+15:17:54 E [arm_lift] side=left path=checked_joint requested_tcp_m_s=0.4 peak_tcp_m_s=0.272749 strict_line_s=0.9 nominal_s=0.59 lateral_corridor_m=0.008
+15:17:54 E [arm_path] side=right reference=continuous stride=16 requested_tcp_m_s=0.4 peak_tcp_m_s=0.121545 limited_by=joint_jerk peak_v=0.370446 peak_a=2.42146 peak_j=36.6562
+15:17:54 E [arm_plan] side=right type=line planning_ms=5.75409 rows=186 nominal_s=0.925 result=planned
+15:17:54 E [arm_lift] side=right path=checked_joint requested_tcp_m_s=0.4 peak_tcp_m_s=0.265995 strict_line_s=0.925 nominal_s=0.605 lateral_corridor_m=0.008
+15:17:57   [motion_timing] hand=0 stage=lift requested_tcp_m_s=0.400 planned_peak_tcp_m_s=0.273 nominal_s=0.590 limited_by=joint_jerk
+15:17:57   [retract] hand=0 continuous_ik rise=0.080000 rows=119 code=0 detail=continuous_ik_timed
+15:17:57   [retract] hand=0 stage=lift duration_s=0.590 joint_limits=1.800,5.000,40.000 ready_tolerance_rad=0.120
+15:17:57   [motion_timing] hand=1 stage=lift requested_tcp_m_s=0.400 planned_peak_tcp_m_s=0.266 nominal_s=0.605 limited_by=joint_jerk
+15:17:57   [retract] hand=1 continuous_ik rise=0.080000 rows=122 code=0 detail=continuous_ik_timed
+15:17:57   [retract] hand=1 stage=lift duration_s=0.605 joint_limits=1.800,5.000,40.000 ready_tolerance_rad=0.120
+15:17:57   [retract] hand=0 stage=lift event=start elapsed_s=0.002 nominal_s=0.590 row=0/118 lag_deg=0.066 actual_q= 0.624  0.743  0.976  1.513 -0.464 -0.696 -0.567 command_q= 0.623  0.742  0.975  1.513 -0.463 -0.695 -0.568
+15:17:57   [retract] hand=1 stage=lift event=start elapsed_s=0.003 nominal_s=0.605 row=0/121 lag_deg=0.236 actual_q= 0.560 -0.733 -0.984  1.536  0.463 -0.671  0.499 command_q= 0.556 -0.732 -0.983  1.532  0.459 -0.671  0.501
+15:17:57   [waist] 抬手并行升腰 layer3 已按编码器同步 x=0.0346 y=0.0000 z=0.3599（home z=0.6000 偏差=-0.2401 m）
+15:17:57   [waist] 抬手并行升腰 几何deg 踝/膝/髋/滚/回=[72.8,-117.8,44.8,0.0,-0.0]
+15:17:57   [waist] 抬手并行升腰 姿态 pitch=0.15° roll=0.03° yaw=-0.05°
+15:17:57   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:57   [waist] 竖直升降前 layer3 已按编码器同步 x=0.0346 y=0.0000 z=0.3599（home z=0.6000 偏差=-0.2401 m）
+15:17:57   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[72.8,-117.8,44.8,0.0,-0.0]
+15:17:57   [waist] 竖直升降前 姿态 pitch=0.15° roll=0.03° yaw=-0.05°
+15:17:57   [waist] 竖直 Z 0.3599 → 0.6000 锁 x=0.0346 y=0.0000 m
+15:17:57   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:17:57   [waist] 竖直 Z 锁 x=0.0346 y=0.0000 姿态=直立  0.3599 → 0.6000 m
+15:17:57   [waist] 笛卡尔直线 xyz (0.0346,0.0000,0.3599) → (0.0346,0.0000,0.6000) 目标姿态=直立 Tf=2.4009 s
+15:17:57   [waist] 起点 几何deg 踝/膝/髋/滚/回=[72.8,-117.8,44.8,0.0,-0.0] 电机deg ID4/3/2/5/1=[-72.8,117.8,44.8,0.0,-0.0] pitch=0.2° tcp=(0.0346,0.0000,0.3599)
+15:17:57   [retract] hand=0 stage=lift event=feedback elapsed_s=0.5132 nominal_s=0.5900 row=100/118 lag_deg=5.8664 actual_q= 0.6921  0.7848  0.9714  1.6029 -0.5297 -0.7939 -0.5748 command_q= 0.7721  0.8375  0.9650  1.7008 -0.5978 -0.8962 -0.5825
+15:17:57   [retract] hand=1 stage=lift event=feedback elapsed_s=0.5142 nominal_s=0.6050 row=100/121 lag_deg=6.4547 actual_q= 0.6065 -0.7736 -0.9629  1.6285  0.5140 -0.7755  0.5099 command_q= 0.6696 -0.8238 -0.9350  1.7411  0.5733 -0.8862  0.5205
+15:17:57   [retract] hand=0 stage=lift event=command_complete elapsed_s=0.6016 nominal_s=0.5900 row=118/118 lag_deg=0.0000
+15:17:57   [retract] hand=1 stage=lift event=command_complete elapsed_s=0.6174 nominal_s=0.6050 row=121/121 lag_deg=0.0000
+15:17:57   [retract] hand=0 stage=lift event=feedback elapsed_s=1.1228 nominal_s=0.5900 row=118/118 lag_deg=0.7538 actual_q= 0.7646  0.8328  0.9661  1.6929 -0.5921 -0.8877 -0.5818 command_q= 0.7755  0.8396  0.9648  1.7051 -0.6008 -0.9008 -0.5829
+15:17:57   [retract] hand=0 stage=lift event=measured_arrival elapsed_s=1.1229 nominal_s=0.5900 row=118/118 lag_deg=0.7538 actual_q= 0.7646  0.8328  0.9661  1.6929 -0.5921 -0.8877 -0.5818 command_q= 0.7755  0.8396  0.9648  1.7051 -0.6008 -0.9008 -0.5829
+15:17:57   [motion_timing] hand=0 stage=lift nominal_s=0.5900 actual_s=1.1229 measured_peak_tcp_m_s=0.1701 result=0
+15:17:57   [retract] hand=1 stage=lift event=feedback elapsed_s=1.1235 nominal_s=0.6050 row=121/121 lag_deg=0.8181 actual_q= 0.6657 -0.8202 -0.9378  1.7339  0.5693 -0.8791  0.5200 command_q= 0.6734 -0.8269 -0.9334  1.7481  0.5771 -0.8934  0.5211
+15:17:57   [retract] hand=1 stage=lift event=measured_arrival elapsed_s=1.2239 nominal_s=0.6050 row=121/121 lag_deg=0.5780 actual_q= 0.6683 -0.8220 -0.9363  1.7380  0.5717 -0.8833  0.5201 command_q= 0.6734 -0.8269 -0.9334  1.7481  0.5771 -0.8934  0.5211
+15:17:57   [motion_timing] hand=1 stage=lift nominal_s=0.6050 actual_s=1.2240 measured_peak_tcp_m_s=0.1613 result=0
+15:17:57   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[27.4,-50.0,22.7,-0.0,0.0] 电机deg ID4/3/2/5/1=[-27.4,50.0,22.7,-0.0,0.0] pitch=0.0° tcp=(0.0346,0.0000,0.6000)
+15:17:57   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[27.8,-50.7,22.9,0.0,-0.0] 电机deg ID4/3/2/5/1=[-27.8,50.7,22.9,0.0,-0.0] pitch=0.0° tcp=(0.0344,0.0000,0.5984)
+15:17:57   [waist] 到位读角度 layer3 已按编码器同步 x=0.0344 y=0.0000 z=0.5984（home z=0.6000 偏差=-0.0016 m）
+15:17:57   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[27.8,-50.7,22.9,0.0,-0.0]
+15:17:57   [waist] 到位读角度 姿态 pitch=0.02° roll=0.03° yaw=-0.04°
+15:17:57   [waist] 实时位姿用于基座 xyz=(0.0344,0.0000,0.5984) m pitch=0.02° roll=0.03° yaw=-0.04°
+15:17:57   [grasp] 腰已站起，底盘立刻去 AP2
+== 15:17:57  [上料 2/6] 申请 APPLY_PLACE_RAW（上料放置）已发出，等待 PLACE
+== 15:17:57  [上料 2/6] 底盘前往 AP2
+== 15:17:57  [上料 2/6] 已同意 PLACE（上料放置）
+== 15:17:58  [上料 2/6] 料盘一 剩余毛坯 右=2 左=2
+15:17:58   [dispatch] 料盘一已抓完，去传送带一的同时发送 APPLY_PLACE_RAW，等待 PLACE
+15:17:58   [orch] 底盘去 AP2
+15:17:58   [motion_timing] hand=0 stage=return requested_tcp_m_s=0.40 planned_peak_tcp_m_s=0.40 limited_by=tcp_speed
+15:17:58   [retract] hand=0 stage=return target_model_rad= 0.79  1.21  0.66  1.77 -1.22 -0.99 -0.18 duration_s=1.07 limit_scale=1.00
+15:17:58   [retract] hand=0 stage=return duration_s=1.07 joint_limits=1.80,5.00,40.00 ready_tolerance_rad=0.12
+15:17:58   [motion_timing] hand=1 stage=return requested_tcp_m_s=0.40 planned_peak_tcp_m_s=0.40 limited_by=tcp_speed
+15:17:58   [retract] hand=1 stage=return target_model_rad= 0.92 -1.25 -0.84  1.77  1.30 -0.92  0.14 duration_s=1.19 limit_scale=1.00
+15:17:58   [retract] hand=1 stage=return duration_s=1.19 joint_limits=1.80,5.00,40.00 ready_tolerance_rad=0.12
+15:17:58   [retract] hand=0 stage=return event=start elapsed_s=0.00 nominal_s=1.07 row=0/215 lag_deg=0.05 actual_q= 0.78  0.84  0.97  1.71 -0.60 -0.90 -0.58 command_q= 0.78  0.84  0.96  1.71 -0.60 -0.90 -0.58
+15:17:58   [retract] hand=1 stage=return event=start elapsed_s=0.00 nominal_s=1.19 row=0/237 lag_deg=0.05 actual_q= 0.67 -0.83 -0.93  1.75  0.58 -0.89  0.52 command_q= 0.67 -0.83 -0.93  1.75  0.58 -0.89  0.52
+15:17:58   [orch] 已通知底盘去 AP2，等待到位
+15:17:58   [retract] hand=0 stage=return event=feedback elapsed_s=0.51 nominal_s=1.07 row=100/215 lag_deg=9.76 actual_q= 0.78  0.89  0.92  1.72 -0.70 -0.91 -0.52 command_q= 0.78  1.00  0.83  1.73 -0.87 -0.94 -0.41
+15:17:58   [retract] hand=1 stage=return event=feedback elapsed_s=0.52 nominal_s=1.19 row=100/237 lag_deg=9.27 actual_q= 0.70 -0.88 -0.92  1.75  0.67 -0.90  0.47 command_q= 0.76 -0.98 -0.90  1.76  0.83 -0.90  0.39
+15:17:58   [retract] hand=0 stage=return event=feedback elapsed_s=1.02 nominal_s=1.07 row=200/215 lag_deg=8.64 actual_q= 0.79  1.12  0.74  1.76 -1.07 -0.97 -0.28 command_q= 0.79  1.21  0.66  1.77 -1.22 -0.99 -0.18
+15:17:58   [retract] hand=1 stage=return event=feedback elapsed_s=1.03 nominal_s=1.19 row=200/237 lag_deg=11.85 actual_q= 0.85 -1.12 -0.87  1.77  1.08 -0.91  0.26 command_q= 0.92 -1.24 -0.85  1.77  1.29 -0.92  0.15
+15:17:58   [retract] hand=0 stage=return event=command_complete elapsed_s=1.10 nominal_s=1.07 row=215/215 lag_deg=0.00
+15:17:58   [retract] hand=1 stage=return event=command_complete elapsed_s=1.21 nominal_s=1.19 row=237/237 lag_deg=0.00
+15:17:58   [retract] hand=0 stage=return event=measured_arrival elapsed_s=1.23 nominal_s=1.07 row=215/215 lag_deg=4.35 actual_q= 0.79  1.16  0.70  1.77 -1.15 -0.98 -0.23 command_q= 0.79  1.21  0.66  1.77 -1.22 -0.99 -0.18
+15:17:58   [motion_timing] hand=0 stage=return nominal_s=1.07 actual_s=1.23 measured_peak_tcp_m_s=0.29 result=0
+15:17:58   [retract] hand=1 stage=return event=measured_arrival elapsed_s=1.33 nominal_s=1.19 row=237/237 lag_deg=4.52 actual_q= 0.90 -1.21 -0.85  1.77  1.22 -0.92  0.18 command_q= 0.92 -1.25 -0.84  1.77  1.30 -0.92  0.14
+15:17:58   [motion_timing] hand=1 stage=return nominal_s=1.19 actual_s=1.33 measured_peak_tcp_m_s=0.30 result=0
+== 15:17:58  [上料 3/6] 步骤：去传送带一
+15:17:58   [skill_result] {"interface_version":1,"request_id":"skill-9","workcell_id":"","target_id":"","skill":"tray.grasp","status":"succeeded","stage":"complete","error_code":0,"native_code":null,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":10.67648561,"waist_adjusted":true,"available_left":3,"available_right":3,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"holding","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"upright_arm_base","pose_m_rad":[0.392116886789,0.10208684158,-0.418225070807,0,0.959931088597,-1.0471975512],"tray_row_aruco":1,"tray_column_aruco":2}},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"holding","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"upright_arm_base","pose_m_rad":[0.374422444757,-0.0990231303402,-0.438225070807,0,0.959931088597,1.0471975512],"tray_row_aruco":1,"tray_column_aruco":5}}}}
+15:17:58   [grasp] 选孔与计数同一张照片，开抓前工作区毛坯 6 件（右=3 左=3）
+15:17:58   [grasp] 第 1 轮完成 本轮新抓 右=1 左=1 现持件 右=1 左=1，保持合爪，双手已齐
+15:17:58   
+15:17:58   [grasp] 循环结束 持件 右=1 左=1 共 2 件，夹爪保持合上
+15:17:58   [grasp] 底盘已出发，腰直接到传送带拍照前伸，不再先收回再伸出
+15:18:09   [orch] grasp_depart 腰/头 x/z=(0.1500,0.6300) head=0.0/38.0/0.0 deg
+15:18:09   [waist] 拍照腰前 layer3 已按编码器同步 x=0.0340 y=0.0000 z=0.6000（home z=0.6000 偏差=0.0000 m）
+15:18:09   [waist] 拍照腰前 几何deg 踝/膝/髋/滚/回=[27.4,-50.0,22.7,0.0,0.0]
+15:18:09   [waist] 拍照腰前 姿态 pitch=-0.05° roll=0.03° yaw=0.01°
+15:18:09   [orch] grasp_depart 先升到拍照高度，再平移到前伸
+15:18:09   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:18:09   [waist] 竖直升降前 layer3 已按编码器同步 x=0.0340 y=0.0000 z=0.6000（home z=0.6000 偏差=0.0000 m）
+15:18:09   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[27.4,-50.0,22.7,0.0,0.0]
+15:18:09   [waist] 竖直升降前 姿态 pitch=-0.05° roll=0.03° yaw=0.01°
+15:18:09   [waist] 竖直 Z 0.6000 → 0.6300 锁 x=0.0340 y=0.0000 m
+15:18:09   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:18:09   [waist] 竖直 Z 锁 x=0.0340 y=0.0000 姿态=直立  0.6000 → 0.6300 m
+15:18:09   [waist] 笛卡尔直线 xyz (0.0340,0.0000,0.6000) → (0.0340,0.0000,0.6300) 目标姿态=直立 Tf=0.2999 s
+15:18:09   [waist] 起点 几何deg 踝/膝/髋/滚/回=[27.4,-50.0,22.7,0.0,0.0] 电机deg ID4/3/2/5/1=[-27.4,50.0,22.7,0.0,0.0] pitch=-0.1° tcp=(0.0340,0.0000,0.6000)
+15:18:09   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[18.2,-35.0,16.7,-0.0,-0.0] 电机deg ID4/3/2/5/1=[-18.2,35.0,16.7,-0.0,-0.0] pitch=0.0° tcp=(0.0340,0.0000,0.6300)
+15:18:09   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[21.1,-39.6,18.6,-0.0,0.0] 电机deg ID4/3/2/5/1=[-21.1,39.6,18.6,-0.0,0.0] pitch=-0.0° tcp=(0.0336,0.0000,0.6219)
+15:18:09   [waist] 竖直升降后 layer3 已按编码器同步 x=0.0342 y=0.0000 z=0.6297（home z=0.6000 偏差=0.0297 m）
+15:18:09   [waist] 竖直升降后 几何deg 踝/膝/髋/滚/回=[18.3,-35.2,16.8,-0.0,0.0]
+15:18:09   [waist] 竖直升降后 姿态 pitch=0.04° roll=-0.01° yaw=0.01°
+15:18:09   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:18:09   [waist] 腰平移前 layer3 已按编码器同步 x=0.0343 y=0.0000 z=0.6297（home z=0.6000 偏差=0.0297 m）
+15:18:09   [waist] 腰平移前 几何deg 踝/膝/髋/滚/回=[18.3,-35.2,16.8,-0.0,0.0]
+15:18:09   [waist] 腰平移前 姿态 pitch=0.05° roll=-0.01° yaw=0.01°
+15:18:09   [waist] 平移 X 0.0343 → 0.1500 锁 y=0.0000 z=0.6297 m
+15:18:09   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:18:09   [waist] 笛卡尔直线 xyz (0.0343,0.0000,0.6297) → (0.1500,0.0000,0.6297) 目标姿态=直立 Tf=1.1567 s
+15:18:09   [waist] 起点 几何deg 踝/膝/髋/滚/回=[18.3,-35.2,16.8,-0.0,0.0] 电机deg ID4/3/2/5/1=[-18.3,35.2,16.8,-0.0,0.0] pitch=0.1° tcp=(0.0343,0.0000,0.6297)
+15:18:09   [waist] 到位目标 几何deg 踝/膝/髋/滚/回=[0.6,-23.1,22.5,0.0,-0.0] 电机deg ID4/3/2/5/1=[-0.6,23.1,22.5,0.0,-0.0] pitch=0.0° tcp=(0.1500,0.0000,0.6297)
+15:18:09   [waist] 到位回读 几何deg 踝/膝/髋/滚/回=[1.6,-23.9,22.3,-0.0,-0.0] 电机deg ID4/3/2/5/1=[-1.6,23.9,22.3,-0.0,-0.0] pitch=0.0° tcp=(0.1453,0.0000,0.6298)
+15:18:09   [waist] 腰平移后 layer3 已按编码器同步 x=0.1498 y=0.0000 z=0.6296（home z=0.6000 偏差=0.0296 m）
+15:18:09   [waist] 腰平移后 几何deg 踝/膝/髋/滚/回=[0.7,-23.1,22.5,-0.0,-0.0]
+15:18:09   [waist] 腰平移后 姿态 pitch=-0.02° roll=-0.01° yaw=-0.03°
+15:18:09   [waist] 到位读角度 layer3 已按编码器同步 x=0.1498 y=0.0000 z=0.6296（home z=0.6000 偏差=0.0296 m）
+15:18:09   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[0.7,-23.1,22.5,-0.0,-0.0]
+15:18:09   [waist] 到位读角度 姿态 pitch=-0.02° roll=-0.01° yaw=-0.03°
+15:18:09   [waist] 实时位姿用于基座 xyz=(0.1498,0.0000,0.6296) m pitch=-0.02° roll=-0.01° yaw=-0.03°
+15:18:09   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:18:09   [head] 偏航 id=30 q=-0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:18:09   [head] 俯仰 id=31 q=40.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:18:09   [head] 横滚 id=32 q=-0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:18:09   [head] 当前 yaw=-0.0 pitch=40.0 roll=-0.0 → 目标 0.0,38.0,0.0 deg
+15:18:09   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:18:09   [head] 已锁位置 yaw=0.0 pitch=38.0 roll=0.0 deg（用手扳不动才算使能）
+15:18:09   [orch] 底盘站名已是 AP2，导航状态=2，尚未停稳，继续等
+== 15:18:09  [上料 3/6] 底盘已到 AP2
+15:18:09   [orch] 底盘导航完成并停稳 target=AP2 x=3.472 y=1.898
+15:18:09   [grasp] 腰和底盘已结束，已在 AP2，拍照姿态已摆好
+== 15:18:09  [上料 4/6] 步骤：申请上料放置
+== 15:18:09  [上料 5/6] 步骤：传送带一放置
+== 15:18:09  [上料 5/6] 上料放置：拍照认码、依次放置
+15:18:12   [dispatch] 上料抓取收手时腰已在拍照前伸，底盘已经去 AP2
+15:18:12   [dispatch] 已收到 PLACE，等传送带一停稳后再拍照放置
+15:18:12   [dispatch] 上料放置 的申请已在来的路上结束，底盘停稳后拍照放置
+15:18:12   [orch] belt：准备tcp → 识别传送带5x5 → 右手放下松爪后先走上回程，左手再过来；右手抬起回准备（不回 home）
+15:18:12   [orch] belt 路上已经摆好拍照姿态，到站后直接等停稳再拍
+15:18:12   [orch] belt 导航完成已 0 ms，再等 2000 ms 后拍照（yaml photo_after_arrival_sec=2.000s）
+15:18:12   [head_ext] head_transform 编码器 rpy_deg=(-0.00,38.06,-0.03) t_m=(0.1428,0.0324,0.1996)
+15:18:12   [vision] 传送带 YOLO∥二维码 289 ms
+15:18:12   [orch] belt 识别 OK name=YF-0001 ids=500,550 reproj=0.6584px 原点基座=(0.5254,-0.0372,-0.2900) ok
+15:18:12   [orch] belt 标注图 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151812_176_belt_aruco.jpg
+15:18:12   [conveyor_height] task=belt machine=1.2 business=YF-0001 info_id=550 qr_plane_height_cm=123.6000 reference=1.2 delta_m=0.0000 waist_z_m=0.6300 plane_z_m=-0.2900
+15:18:12   [orch] belt 码平面 Z 不用相机：相机=-0.2900m 固定=-0.2900m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=-0.0000m
+15:18:12   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151812_465_yolo.jpg 框数=4
+15:18:12   [orch] 最小偏差 右手放置点 ↔ 零件3 dx=+0.1cm dy=+0.4cm 距离=0.4cm
+== 15:18:12  [上料 5/6] 最小偏差 右手放置点 ↔ 零件3 dx=+0.1cm dy=+0.4cm 距离=0.4cm
+== 15:18:12  [上料 5/6] 最小偏差 左手放置点 ↔ 零件2 dx=+2.3cm dy=-0.4cm 距离=2.3cm
+15:18:12   [orch] 最小偏差 左手放置点 ↔ 零件2 dx=+2.3cm dy=-0.4cm 距离=2.3cm
+15:18:12   [orch] 匹配 右手放置点 ↔ 零件3 距离=0.004 m
+15:18:12   [orch] 匹配 左手放置点 ↔ 零件2 距离=0.023 m
+== 15:18:12  [上料 5/6] 上料口有料，无法放置
+== 15:18:12  [上料 5/6] 异常等待处理：上料口有料，无法放置
+15:18:12 E [orch] belt 放置门禁：±3cm 内配到 2 个零件，左右手都不放
+== 15:18:23  [上料 5/6] 汇报 RETRY（上料口有料，无法放置）已发送
+== 15:18:23  [上料 5/6] 上料放置：拍照认码、依次放置
+== 15:18:24  [上料 5/6] 最小偏差 右手放置点 ↔ 零件1 dx=-3.3cm dy=+13.0cm 距离=13.4cm 超出门限
+15:18:24   [dispatch] 上料放置 放置点有零件
+15:18:24   [dispatch] 上报「上料口有料，无法放置」，结果=RETRY（重试）
+15:18:24   [orch] belt：准备tcp → 识别传送带5x5 → 右手放下松爪后先走上回程，左手再过来；右手抬起回准备（不回 home）
+15:18:24   [orch] belt 路上已经摆好拍照姿态，到站后直接等停稳再拍
+15:18:24   [orch] belt 导航完成已 13941 ms，再等 0 ms 后拍照（yaml photo_after_arrival_sec=2.000s）
+15:18:24   [head_ext] head_transform 编码器 rpy_deg=(-0.00,38.06,-0.03) t_m=(0.1428,0.0324,0.1996)
+15:18:24   [vision] 传送带 YOLO∥二维码 286 ms
+15:18:24   [orch] belt 识别 OK name=YF-0001 ids=500,550 reproj=0.5551px 原点基座=(0.5270,-0.0373,-0.2919) ok
+15:18:24   [orch] belt 标注图 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151824_110_belt_aruco.jpg
+15:18:24   [conveyor_height] task=belt machine=1.2 business=YF-0001 info_id=550 qr_plane_height_cm=123.6000 reference=1.2 delta_m=0.0000 waist_z_m=0.6300 plane_z_m=-0.2900
+15:18:24   [orch] belt 码平面 Z 不用相机：相机=-0.2919m 固定=-0.2900m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0019m
+15:18:24   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151824_395_yolo.jpg 框数=2
+15:18:24   [orch] 最小偏差 右手放置点 ↔ 零件1 dx=-3.3cm dy=+13.0cm 距离=13.4cm 超出门限
+== 15:18:24  [上料 5/6] 最小偏差 左手放置点 ↔ 零件1 dx=+3.7cm dy=+13.0cm 距离=13.6cm 超出门限
+15:18:24   [orch] 最小偏差 左手放置点 ↔ 零件1 dx=+3.7cm dy=+13.0cm 距离=13.6cm 超出门限
+15:18:24   [orch] belt 放置门禁通过：放置点 ±3cm 内没有零件
+15:18:24   [belt] 叠加本机示教 XY 右手放置 dx=-0.0041 dy=0.0006
+15:18:24   [belt] 叠加本机示教 XY 左手放置 dx=0.0215 dy=-0.0249
+15:18:24   [orch] belt 放置 原点=(0.5270,-0.0373,-0.2900) offset_识别系 右=(0.0000,-0.0150,-0.0050) 左=(-0.0700,-0.0150,0.0050) have_axes=yes
+15:18:24   [orch] belt 码轴 基座 +X=(0.9616,0.2665,-0.0650) +Y=(-0.2673,0.9636,-0.0029) +Z=(0.0618,0.0202,0.9979)
+15:18:24   [orch] belt 下发目标 右=(0.5266,-0.0513,-0.2949) 左=(0.4855,-0.0953,-0.2804) 右手走上回程后左手才过来
+15:18:24 E [arm_stroke] side=right candidates=13 feasible=13
+15:18:24 E [arm_plan] side=right type=joint_approach nominal_s=1.31 peak_tcp_m_s=0.342114 requested_tcp_m_s=0.35 limited_by=tcp_speed xy_margin_m=0.15 peak_v=1.1968 peak_a=2.86993 peak_j=13.7648
+15:18:24 E [arm_stroke] side=right score=0.175901 selected_model_deg= 66.4742 -29.7075 -56.3101  65.9383  29.7161 -45.2984  48.2686
+15:18:24 E [arm_path] side=right reference=continuous stride=8 requested_tcp_m_s=0.1 peak_tcp_m_s=0.0699238 limited_by=joint_jerk peak_v=0.591031 peak_a=3.00516 peak_j=37.7488
+15:18:24 E [arm_plan] side=right type=line planning_ms=5.11096 rows=242 nominal_s=1.205 result=planned
+15:18:24   [orch] belt 右手 0.35m/s 先到上方，再竖直 0.10 m/s 放下
+15:18:24   [servo] 传送带放置使用既有开环目标；未定义可观测特征，不计入视觉闭环验收
+15:18:24   [belt放置] right 两段完整直线 点=504 第一段=263 第二段=242 抬升保留到=263
+15:18:24   [retract] hand=1 start_gap_deg=0.08 connector_ms=110.00 result=quintic
+15:18:27   [retract] hand=1 rows=526 nominal_s=2.62 hold_release_ms=0.00 peak_step_deg=0.34 peak_v_rad_s=1.20 peak_a_rad_s2=3.01 peak_j_rad_s3=44.33
+15:18:27   [arm] 收手终点停稳OK(±550) pos_r_err=255,-202,-342,92,516,-114,-210
+15:18:27   [arm] 到位 右 收手终点 目标xyz=(0.5266,-0.0513,-0.2949) 实际xyz=(0.5273,-0.0515,-0.2927) 误差xyz=(0.0007,-0.0002,0.0023) |err|=0.0024m 停稳
+15:18:28 E [arm_stroke] side=right candidates=13 feasible=12
+15:18:28 E [arm_plan] side=right type=joint_approach nominal_s=0.785 peak_tcp_m_s=0.0884771 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=1.22616 peak_a=4.9064 peak_j=39.2705
+15:18:28 E [arm_stroke] side=right score=0.37545 selected_model_deg= 63.0754 -28.9069 -56.1997  64.1716  28.6729 -41.5591  46.8995
+15:18:28 E [arm_path] side=right reference=continuous stride=8 requested_tcp_m_s=0.4 peak_tcp_m_s=0.214505 limited_by=joint_jerk peak_v=0.946918 peak_a=2.61971 peak_j=34.6164
+15:18:28 E [arm_plan] side=right type=line planning_ms=14.0985 rows=362 nominal_s=1.805 result=planned
+15:18:29 E [arm_stroke] side=left candidates=7 feasible=7
+15:18:29 E [arm_plan] side=left type=joint_approach fallback=checked_line
+15:18:29 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.35 peak_tcp_m_s=0.248722 limited_by=joint_jerk peak_v=0.701865 peak_a=1.68852 peak_j=37.0862
+15:18:29 E [arm_plan] side=left type=line planning_ms=26.8966 rows=479 nominal_s=2.39 result=planned
+15:18:29 E [arm_stroke] side=left score=0.295714 selected_model_deg= 76.0135  16.7572  75.5603  74.5788  -68.629 -50.8431 -7.64139
+15:18:29 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.1 peak_tcp_m_s=0.0976655 limited_by=tcp_speed peak_v=0.540367 peak_a=2.76169 peak_j=37.2699
+15:18:29 E [arm_plan] side=left type=line planning_ms=6.01962 rows=184 nominal_s=0.915 result=planned
+15:18:29   [orch] belt 右手 放置点松爪到 0.2（0全开 1全合）
+15:18:29   [gripper] 放置松爪前 右q=1.73 cmd=1.54 io=ok err=0 左q=1.72 cmd=1.55 io=ok err=0  (全开≈5.5 全合≈0)
+15:18:29   [gripper] 放置松爪到位 右q=4.41 cmd=4.40 io=ok err=0 左q=1.72 cmd=1.55 io=ok err=0  (全开≈5.5 全合≈0)
+15:18:29   [grasp] 松爪/放置后清除右手持件闩锁
+15:18:29   [skill_result] {"interface_version":1,"request_id":"skill-10","workcell_id":"belt0","target_id":"","skill":"conveyor.place_contact","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":3.624051898,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":false,"part_state":"empty","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"arm_base","pose_m_rad":[0.526616815133,-0.0512906598017,-0.294945197977,0,0.785398163397,1.0471975512],"tray_row_aruco":null,"tray_column_aruco":null}}}}
+15:18:29   [orch] belt 右手 0.40m/s 松爪后抬 0.0300m 后不停，直接回准备
+15:18:29   [放置收手] right 两段完整直线 点=519 第一段=158 第二段=362 抬升保留到=158
+15:18:29   [orch] belt 右手已在回程路上，左手进入
+15:18:29   [orch] belt 左手 0.35m/s 先到上方，再竖直 0.10 m/s 放下
+15:18:29   [servo] 传送带放置使用既有开环目标；未定义可观测特征，不计入视觉闭环验收
+15:18:29   [belt放置] left 两段完整直线 点=662 第一段=479 第二段=184 抬升保留到=479
+15:18:29   [retract] hand=0 start_gap_deg=0.06 connector_ms=100.00 result=quintic
+15:18:31   [arm] 收手终点停稳OK(±550) pos_r_err=-52,469,54,-248,-445,-51,324
+15:18:31   [arm] 到位 右 收手终点 目标xyz=(0.4500,-0.2500,-0.2000) 实际xyz=(0.4513,-0.2470,-0.2009) 误差xyz=(0.0013,0.0030,-0.0009) |err|=0.0034m 停稳
+15:18:33   [skill_result] {"interface_version":1,"request_id":"skill-11","workcell_id":"belt0","target_id":"","skill":"conveyor.retreat","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":3.215621926,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"empty","evidence":"caller_reported","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":null}}}
+15:18:33   [retract] hand=0 rows=682 nominal_s=3.4050 hold_release_ms=0.0008 peak_step_deg=0.2011 peak_v_rad_s=0.7019 peak_a_rad_s2=2.7617 peak_j_rad_s3=42.4292
+15:18:33   [arm] 收手终点停稳OK(±550) pos_l_err=-486,99,114,-156,-542,41,231
+15:18:33   [arm] 到位 左 收手终点 目标xyz=(0.4855,-0.0953,-0.2804) 实际xyz=(0.4871,-0.0956,-0.2751) 误差xyz=(0.0015,-0.0003,0.0053) |err|=0.0056m 停稳
+15:18:34 E [arm_stroke] side=left candidates=11 feasible=11
+15:18:34 E [arm_plan] side=left type=joint_approach nominal_s=0.57 peak_tcp_m_s=0.105477 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=0.648702 peak_a=3.574 peak_j=39.3917
+15:18:34 E [arm_stroke] side=left score=0.400853 selected_model_deg= 70.1053  15.8314  72.4864  73.2208 -60.7454 -49.8771  -10.271
+15:18:34 E [arm_path] side=left reference=continuous stride=16 requested_tcp_m_s=0.4 peak_tcp_m_s=0.332551 limited_by=joint_jerk peak_v=1.01558 peak_a=3.12564 peak_j=39.1259
+15:18:34 E [arm_plan] side=left type=line planning_ms=25.6433 rows=360 nominal_s=1.795 result=planned
+15:18:37   [orch] belt 左手 放置点松爪到 0.2（0全开 1全合）
+15:18:37   [gripper] 放置松爪前 右q=4.38 cmd=4.40 io=ok err=0 左q=1.72 cmd=1.55 io=ok err=0  (全开≈5.5 全合≈0)
+15:18:37   [gripper] 放置松爪到位 右q=4.38 cmd=4.40 io=ok err=0 左q=4.46 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:18:37   [grasp] 松爪/放置后清除左手持件闩锁
+15:18:37   [skill_result] {"interface_version":1,"request_id":"skill-12","workcell_id":"belt0","target_id":"","skill":"conveyor.place_contact","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":4.348918094,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":false,"part_state":"empty","evidence":"legacy_policy","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":{"frame":"arm_base","pose_m_rad":[0.485504898606,-0.0952572325952,-0.280419262015,0,0.785398163397,-1.0471975512],"tray_row_aruco":null,"tray_column_aruco":null}},"right":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null}}}
+15:18:37   [orch] belt 左手 0.40m/s 松爪后抬 0.0300m 后不停，直接回准备
+15:18:37   [放置收手] left 两段完整直线 点=474 第一段=115 第二段=360 抬升保留到=115
+15:18:37   [arm] 收手终点停稳OK(±550) pos_l_err=-67,-521,57,-1,47,80,211
+15:18:37   [arm] 到位 左 收手终点 目标xyz=(0.4500,0.2500,-0.2000) 实际xyz=(0.4511,0.2454,-0.2005) 误差xyz=(0.0011,-0.0046,-0.0005) |err|=0.0048m 停稳
+== 15:18:38  [上料 6/6] 步骤：汇报完成
+== 15:18:38  [上料 6/6] 汇报 PLACE_DONE（上料放置）已发送
+== 15:18:38  [上料 6/6] 汇报 DONE（任务完成）已发送
+== 15:18:38  [上料 6/6] ====== 上料 完成，用时 63.2 s ======
+== 15:18:38  本机状态 STANDBY（待命）
+== 15:18:38  任务完成，原地等 20s 看有没有下一条
+== 15:18:38  收到指令 TASK_UNLOAD（下料）
+== 15:18:38  [下料] ====== 开始任务 下料 ======
+== 15:18:38  [下料] 本机状态 WORKING（工作中）
+== 15:18:38  [下料 1/5] 步骤：去传送带二
+== 15:18:38  [下料 1/5] 底盘前往 AP3
+15:18:38   [skill_result] {"interface_version":1,"request_id":"skill-13","workcell_id":"belt0","target_id":"","skill":"conveyor.retreat","status":"succeeded","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"legacy_status":0,"message":"","elapsed_s":3.092599488,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":true,"started":true,"action_completed":true,"retreat_completed":true,"part_state":"empty","evidence":"caller_reported","stage":"complete","error_code":0,"native_code":0,"failure_stage":null,"nominal_target":null},"right":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null}}}
+15:18:38   [orch] belt 双手放置结束，停在准备姿态
+15:18:38   [orch] belt 放置完成，等 1000 ms 再拍，看放置点 ±6cm 内有没有倒件
+15:18:38   [head_ext] head_transform 编码器 rpy_deg=(-0.00,38.06,-0.03) t_m=(0.1428,0.0324,0.1996)
+15:18:38   [vision] 传送带 YOLO∥二维码 291 ms
+15:18:38   [conveyor_height] task=belt machine=1.2 business=YF-0001 info_id=550 qr_plane_height_cm=123.6000 reference=1.2 delta_m=0.0000 waist_z_m=0.6300 plane_z_m=-0.2900
+15:18:38   [orch] belt 码平面 Z 不用相机：相机=-0.2918m 固定=-0.2900m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0018m
+15:18:38   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151838_685_yolo.jpg 框数=4
+15:18:38   [orch] belt 放置确认 零件2 立件 ↔ 左手放置点 dx=+1.0cm dy=+0.5cm
+15:18:38   [orch] belt 放置确认：放置点 ±6cm 内倒件 0 个
+15:18:38   [dispatch] 上料放置 放置点没有倒件，继续
+15:18:38   [dispatch] 上料放置 放置确认通过，发送 PLACE_DONE 和 DONE
+15:18:38   [dispatch] 已发送 PLACE_DONE
+15:18:38   [dispatch] 已发送 DONE
+15:18:38   [dispatch] 上料完成，停在当前位置
+15:18:38   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+15:18:38   [dispatch] 子任务完成，原地在 AP2 听下一条 20s；收到则连做，超时/断线再 home→AP14
+15:18:38   [dispatch] 20s 内收到 TASK_UNLOAD，原地执行
+15:18:38   [dispatch] 收到任务 TASK_UNLOAD
+15:18:38   [dispatch] 本机状态 WORKING（站点随 POSE 的 current_point 上报）
+15:18:38   [dispatch] 调度点位 上料架=AP1 工序一口一= 口二= 采用上料点= 工序二口一=AP3 口二= 采用下料点=AP3 下料架=AP4 待命点=AP5 充电点=
+15:18:38   [dispatch] 下料：AP3 不申请，到站拍一次按抓取窗口抓，然后去 AP4 放置。放完再发 DONE。空抓后再拍：倒件上报文字说明并等待选择；立件再抓一次；没有空孔再报满盘
+15:18:38   [dispatch] 去 AP3，路上同时摆到拍照准备，不先回 home
+15:18:38   [orch] dispatch_unload_ready：腰/头到位，手臂到准备 tcp
+15:18:38   [orch] dispatch_unload 腰/头 x/z=(0.1500,0.6300) head=0.0/38.0/0.0 deg
+15:18:38   [orch] 底盘去 AP3
+15:18:38   [waist] 拍照腰前 layer3 已按编码器同步 x=0.1511 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:18:38   [waist] 拍照腰前 几何deg 踝/膝/髋/滚/回=[0.6,-23.1,22.5,-0.1,0.0]
+15:18:38   [waist] 拍照腰前 姿态 pitch=0.12° roll=-0.06° yaw=0.03°
+15:18:38   [orch] dispatch_unload 先升到拍照高度，再平移到前伸
+15:18:38   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:18:38   [waist] 竖直升降前 layer3 已按编码器同步 x=0.1511 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:18:38   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[0.6,-23.1,22.5,-0.1,0.0]
+15:18:38   [waist] 竖直升降前 姿态 pitch=0.12° roll=-0.06° yaw=0.03°
+15:18:38   [waist] 竖直 Z 已在 0.6294 m，跳过
+15:18:38   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:18:38   [waist] 腰平移前 layer3 已按编码器同步 x=0.1511 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:18:38   [waist] 腰平移前 几何deg 踝/膝/髋/滚/回=[0.6,-23.1,22.5,-0.1,0.0]
+15:18:38   [waist] 腰平移前 姿态 pitch=0.12° roll=-0.06° yaw=0.03°
+15:18:38   [waist] 平移 X 已在 0.1511 m，跳过
+15:18:38   [waist] 到位读角度 layer3 已按编码器同步 x=0.1511 y=0.0000 z=0.6294（home z=0.6000 偏差=0.0294 m）
+15:18:39 E [arm_plan] side=right type=joint_approach nominal_s=0.465 peak_tcp_m_s=0.00149433 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=0.429477 peak_a=2.90035 peak_j=39.1884
+15:18:39 E [arm_plan] side=left type=joint_approach nominal_s=0.465 peak_tcp_m_s=0.00162222 requested_tcp_m_s=0.4 limited_by=joint_jerk xy_margin_m=0.15 peak_v=0.43085 peak_a=2.90962 peak_j=39.3136
+15:18:40   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[0.6,-23.1,22.5,-0.1,0.0]
+15:18:40   [waist] 到位读角度 姿态 pitch=0.11° roll=-0.06° yaw=0.03°
+15:18:40   [waist] 实时位姿用于基座 xyz=(0.1511,0.0000,0.6294) m pitch=0.11° roll=-0.06° yaw=0.03°
+15:18:40   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:18:40   [head] 偏航 id=30 q=-0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:18:40   [head] 俯仰 id=31 q=38.1 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+15:18:40   [head] 横滚 id=32 q=-0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:18:40   [head] 当前 yaw=-0.0 pitch=38.1 roll=-0.0 → 目标 0.0,38.0,0.0 deg
+15:18:40   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:18:40   [head] 已锁位置 yaw=0.0 pitch=38.0 roll=0.0 deg（用手扳不动才算使能）
+15:18:40   [orch] 已通知底盘去 AP3，等待到位
+15:18:40   [belt] 准备 tcp 右=(0.4500,-0.2500,-0.2000) 左=(0.4500,0.2500,-0.2000) rpy_deg 右=(0.0000,45.0000,30.0000) 左=(0.0000,45.0000,-30.0000)
+15:18:40   [home] 安全抬升/退出料盘 → yaml conveyor.tcp 准备
+15:18:40   [home] 右 起点 xyz=(0.4500,-0.2501,-0.1998) rpy_deg=(-0.0550,45.0177,29.9839) col=1 本侧OK q_deg=[64.1,-74.5,-62.5,102.4,79.5,-48.5,5.9]
+15:18:40   [home] 左 起点 xyz=(0.4500,0.2499,-0.2001) rpy_deg=(0.1237,45.0456,-29.9430) col=6 本侧OK q_deg=[64.1,74.5,62.6,102.4,-79.4,-48.5,-6.1]
+15:18:40   [standby] 已退出低位，位置/姿态一次转场到准备位
+15:18:40   [retract] hand=0 stage=standby_transit duration_s=[retract] hand=0.5 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=10.1 stage=
+15:18:40   standby_transit duration_s=0.5 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:18:40   [retract] hand=0 stage=standby_transit event=start elapsed_s=0.0 nominal_s=0.5 row=0/93 lag_deg=0.0 actual_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1 command_q= 1.1  1.3  1.1  1.8 -1.4 -0.8 -0.1
+15:18:40   [retract] hand=1 stage=standby_transit event=start elapsed_s=0.0 nominal_s=0.5 row=0/93 lag_deg=0.0 actual_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1 command_q= 1.1 -1.3 -1.1  1.8  1.4 -0.8  0.1
+15:18:40   [retract] hand=0 stage=standby_transit event=command_complete elapsed_s=0.5 nominal_s=0.5 row=93/93 lag_deg=0.0
+15:18:40   [retract] hand=1 stage=standby_transit event=command_complete elapsed_s=0.5 nominal_s=0.5 row=93/93 lag_deg=0.0
+15:18:40   [retract] hand=0 stage=standby_transit event=measured_arrival elapsed_s=0.7 nominal_s=0.5 row=93/93 lag_deg=1.3 actual_q= 1.1  1.3  1.0  1.8 -1.4 -0.9 -0.1 command_q= 1.0  1.3  1.0  1.8 -1.4 -0.9 -0.1
+15:18:40   [motion_timing] hand=0 stage=standby_transit nominal_s=0.5 actual_s=0.7 measured_peak_tcp_m_s=0.0 result=0
+15:18:40   [retract] hand=1 stage=standby_transit event=measured_arrival elapsed_s=0.9 nominal_s=0.5 row=93/93 lag_deg=0.7 actual_q= 1.0 -1.3 -1.0  1.8  1.4 -0.9  0.1 command_q= 1.0 -1.3 -1.0  1.8  1.4 -0.9  0.1
+15:18:40   [motion_timing] hand=1 stage=standby_transit nominal_s=0.5 actual_s=0.9 measured_peak_tcp_m_s=0.0 result=0
+15:18:40   [arm] 到位 右 准备位转场 目标xyz=(0.4500,-0.2500,-0.2000) 实际xyz=(0.4501,-0.2506,-0.1998) 误差xyz=(0.0001,-0.0006,0.0002) |err|=0.0007m 停稳
+15:18:40   [arm] 到位 左 准备位转场 目标xyz=(0.4500,0.2500,-0.2000) 实际xyz=(0.4498,0.2505,-0.2000) 误差xyz=(-0.0002,0.0005,0.0000) |err|=0.0005m 停稳
+== 15:18:48  [下料 1/5] 底盘已到 AP3
+== 15:18:50  [下料 1/5] 抓取窗口 x[-0.08,0.10] y[0.09,0.14] 内 2 个
+15:18:50 E [arm_stroke] side=right candidates=10 feasible=0
+15:18:50   [home] 右 关节回standby后 xyz=(0.4501,-0.2506,-0.1997) rpy_deg=(-0.1178,44.9925,29.8656) col=1 本侧OK q_deg=[60.0,-73.9,-57.5,102.4,78.2,-49.8,6.2]
+15:18:50   [home] 左 关节回standby后 xyz=(0.4498,0.2505,-0.1999) rpy_deg=(0.0662,45.0184,-29.9158) col=6 本侧OK q_deg=[59.9,74.0,57.5,102.4,-78.1,-49.8,-6.6]
+15:18:50   [home] 右 完成 xyz=(0.4501,-0.2506,-0.1997) rpy_deg=(-0.1160,44.9963,29.8673) col=1 本侧OK q_deg=[60.0,-73.9,-57.5,102.4,78.2,-49.8,6.2]
+== 15:18:50  [下料 1/5] ====== 下料 已中止 ======
+15:18:50   [home] 左 完成 xyz=(0.4498,0.2505,-0.2000) rpy_deg=(0.0573,45.0258,-29.9226) col=6 本侧OK q_deg=[59.9,73.9,57.4,102.4,-78.1,-49.8,-6.6]
+15:18:50   [orch] 底盘站名已是 AP3，导航状态=2，尚未停稳，继续等
+15:18:50   [orch] 底盘导航完成并停稳 target=AP3 x=3.389 y=1.742
+15:18:50   [dispatch] 本次抓取不申请，按码系抓取窗口直接抓
+15:18:50   [orch] belt2_grasp：放置后已在准备 tcp，不转腰，直接拍照 → 抓取
+15:18:50   [orch] belt_grasp 不转腰，停稳 1.000s 再拍照；grasp_offset 按码坐标系，允许过中轴
+15:18:50   [head_ext] head_transform 编码器 rpy_deg=(-0.00,38.06,-0.02) t_m=(0.1428,0.0324,0.1996)
+15:18:50   [vision] 传送带 YOLO∥二维码 304 ms
+15:18:50   [orch] belt_grasp 识别 OK name=YF-0002 ids=500,551 reproj=0.3694px 原点基座=(0.5496,0.0365,-0.3079) 左抓=(0.5729,0.1512,-0.3031) 右抓=(0.5024,0.1409,-0.3241) 板+Y基座=(-0.1496,0.9886,0.0184) ok
+15:18:50   [orch] belt_grasp 标注图 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151850_145_belt_aruco.jpg
+15:18:50   [conveyor_height] task=belt2_grasp machine=1.1 business=YF-0002 info_id=551 qr_plane_height_cm=122.7000 reference=1.2 delta_m=-0.0090 waist_z_m=0.6300 plane_z_m=-0.2990
+15:18:50   [orch] belt2_grasp 码平面 Z 不用相机：相机=-0.3079m 固定=-0.2990m（标定腰 0.6300m 时 -0.2900m，当前腰 0.6300m）ΔZ=0.0089m
+15:18:50   [orch] 工件检测框 /home/ti5robot/.local/state/t170/session.skmudOrs/runtime/debug_picture/head/20261130_151850_449_yolo.jpg 框数=2
+15:18:50   [orch] belt2_grasp 夹取 检测框0 立件 conf=0.974 像素框=(454,229)-(493,270) 像素中心=(474,250) 码系 x=4.0cm y=11.3cm z=0.5cm 在抓取窗口内
+15:18:50   [orch] belt2_grasp 夹取 检测框1 立件 conf=0.851 像素框=(456,315)-(498,357) 像素中心=(477,336) 码系 x=-3.6cm y=11.5cm z=-0.0cm 在抓取窗口内
+15:18:50   [orch] belt2_grasp 抓取窗口 x[-0.08,0.10] y[0.09,0.14] 内 2 个
+15:18:50   [orch] belt2_grasp 抓取窗口 右=有 左=有，双手先右后左
+15:18:50   [orch] belt_grasp 认码完成，手臂已在放置后的准备 tcp，直接抓
+15:18:50   [orch] belt_grasp 不转腰拍照，抓取点按码坐标系，左右可过中轴
+15:18:50   [orch] belt_grasp 码原点=(0.5496,0.0365,-0.2990) 左抓=(0.5729,0.1512,-0.2942) offset_左=(0.0400,0.1100,0.0050) 右抓=(0.5024,0.1409,-0.3153) offset_右=(-0.0300,0.1100,-0.0200) hover=0.0900 rpy_deg 左=(0.0000,50.0000,-45.0000) 右=(-2.0000,50.0000,60.0000)
+15:18:50   [orch] belt_grasp 准备姿态夹爪收到 0.30（0全开 1全合），下发后核对编码器
+15:18:50   [gripper] belt_grasp准备夹爪前 右q=4.38 cmd=4.40 io=ok err=0 左q=4.39 cmd=4.40 io=ok err=0  (全开≈5.5 全合≈0)
+15:18:50   [gripper] 左手准备开度 目标q=3.850 实际q=3.881 到位
+15:18:50   [gripper] 右手准备开度 目标q=3.850 实际q=3.880 到位
+15:18:50   [gripper] belt_grasp准备夹爪后 右q=3.88 cmd=3.85 io=ok err=0 左q=3.81 cmd=3.85 io=ok err=0  (全开≈5.5 全合≈0)
+15:18:50   [belt] 叠加本机示教 XY 右手抓取 dx=-0.0004 dy=-0.0079
+15:18:50   [waist_frame] 姿态误差 pitch=0.11° roll=-0.06° yaw=0.03°，基座修正 Δxyz_mm=(0.5,0.1,1.1)
+15:18:50   [orch] belt_grasp 右手 0.40m/s 先到正上方 9.00 cm，再竖直 0.18 m/s 下降。下降段使用双轴闭环、延迟补偿与预测制动
+15:18:50 E [orch] belt_grasp 右手 伸手失败 code=-4
+15:18:50   [skill_result] {"interface_version":1,"request_id":"skill-14","workcell_id":"AP3","target_id":"","skill":"conveyor.grasp_contact","status":"cancelled","stage":"align_descend","error_code":1003,"native_code":-4,"failure_stage":"align_descend","legacy_status":-4,"message":"native phase returned failure","elapsed_s":0.03628534,"waist_adjusted":false,"available_left":null,"available_right":null,"hands":{"left":{"requested":false,"started":false,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"validate","error_code":0,"native_code":null,"failure_stage":null,"nominal_target":null},"right":{"requested":true,"started":true,"action_completed":false,"retreat_completed":false,"part_state":"unknown","evidence":"unknown","stage":"align_descend","error_code":1003,"native_code":-4,"failure_stage":"align_descend","nominal_target":{"frame":"arm_base","pose_m_rad":[0.50243027769,0.133111468851,-0.314113632446,-0.0367436615068,0.870735024856,1.0453349347],"tray_row_aruco":null,"tray_column_aruco":null}}}}
+15:18:50   [dispatch] 退出调度：断开调度连接，解除等待任务

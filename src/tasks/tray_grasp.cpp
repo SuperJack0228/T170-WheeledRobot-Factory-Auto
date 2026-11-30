@@ -94,15 +94,18 @@ bool settle_tray_grasp_ready(bool want_right, bool want_left)
             ready = false;
             return;
         }
-        const bool waited = g_hw->g->closeAndWait(
+        g_hw->g->closeAndWait(
             side, grip_r, kTrayReadyToleranceRad, std::chrono::milliseconds(3000));
         const auto fb = g_hw->g->feedback(side);
-        const bool at = waited && fb.have_feedback && fb.io_ok && fb.merror == 0 &&
-                        std::isfinite(fb.position_rad) &&
-                        std::fabs(fb.position_rad - target) <= kTrayReadyToleranceRad;
+        const double gap = std::fabs(fb.position_rad - target);
+        // 开口到位即可。0.02 rad 这种残差不用卡死；只有超时保护说明夹爪不跟指令。
+        const bool at = fb.have_feedback && fb.io_ok && std::isfinite(fb.position_rad) &&
+                        gap <= kTrayReadyToleranceRad && (fb.merror & 512u) == 0;
         std::cout << std::fixed << std::setprecision(3)
                   << "[gripper] " << which << "准备开度 目标q=" << target
                   << " 实际q=" << fb.position_rad
+                  << " 差=" << gap << " 允许=" << kTrayReadyToleranceRad
+                  << " err=" << fb.merror
                   << (at ? " 到位\n" : " 未到位\n");
         if (!at)
         {

@@ -1,0 +1,71 @@
+== 15:50:16  完整日志 /home/ti5robot/t170-releases/t170-dev/field_logs/20261127/dispatch_20261127_155016.log，终端只显示调度事件和警告
+== 15:50:16  调度前坐标 x=1.9235 y=1.7144 angle=0.3227 站点=AP5
+== 15:50:16  地图检查：上报底盘当前地图名 FINAL_T170_1028
+== 15:50:16  正在连接调度并核对地图
+15:50:16   [dispatch] 系统对接模式，调度 192.168.122.120:8080 型号 T170C2.0 编号 TH-T170C-0120。底盘点位由系统下发。无任务时去调度 standby_point，还没有则去 AP14
+15:50:16   [dispatch] 连接调度前记录当前地图位姿 调度前坐标 x=1.9235 y=1.7144 angle=0.3227 站点=AP5
+15:50:16   [dispatch] 连接调度前上报底盘地图名 FINAL_T170_1028
+15:50:16   [dispatch] 正在连接调度并核对地图
+== 15:50:16  地图检查：调度下发了新地图，开始载入
+15:50:16 E 地图已更新 2949163 字节
+== 15:50:18  地图更新：已载入 FINAL_AGV_m_1111_1.smap
+== 15:50:18  重定位：用更新前坐标 x=1.9235 y=1.7144 angle=0.3227
+== 15:50:19  重定位成功，进入调度
+== 15:50:19  本机状态 STANDBY（待命）
+== 15:50:19  调度启动，原地回 home
+== 15:50:19  本机状态 WORKING（工作中）
+15:50:25   [dispatch] 地图检查：调度下发了新地图，开始载入
+15:50:25   [dispatch] 已载入调度地图 FINAL_AGV_m_1111_1.smap
+15:50:25   [dispatch] 重定位：用更新前坐标 x=1.9235 y=1.7144 angle=0.3227
+15:50:25   [dispatch] 新地图重定位成功，进入调度
+15:50:25   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+15:50:25   [dispatch] 调度启动 → 原地 home，底盘留在 AP5，不去待命点
+15:50:25   [dispatch] 本机状态 WORKING（站点随 POSE 的 current_point 上报）
+15:50:25   [announce] dispatch
+15:50:28   [orch] home：头部标定姿态，双臂关节轨迹回固定 Home，再腰 yaw=0，先回 x 再升到 layer3_home
+15:50:28   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+15:50:28   [head] 偏航 id=30 q=-0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+15:50:28   [head] 俯仰 id=31 q=40.0 deg  limit=[-30.0,45.0] run=8 err=0x0 ok
+15:50:28   [head] 横滚 id=32 q=0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+15:50:28   [head] 俯仰 软件上限 45.0° 盖不住 40.0°，抬到 45.0°
+15:50:28   [head] 当前 yaw=-0.0 pitch=40.0 roll=0.0 → 目标 0.0,40.0,0.0 deg
+15:50:28   [head] 已在目标姿态，不下发轨迹，写位置锁住
+15:50:28   [head] 已锁位置 yaw=0.0 pitch=40.0 roll=0.0 deg（用手扳不动才算使能）
+15:50:28   [home_joint] fixed targets model_deg right= -2.7 -25.2  28.2 118.7  29.0 -34.9  11.9 left= -2.7  25.2 -28.2 118.7 -28.9 -34.9 -12.1 nominal_s right=0.1 left=0.1
+15:50:28   [motion_timing] hand=1 stage=home_joint requested_tcp_m_s=0.0 planned_peak_tcp_m_s=0.0 limited_by=short_move_or_path
+15:50:28   [retract] hand=1 stage=home_joint target_model_rad=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 duration_s=0.0 limit_scale=1.0
+15:50:28   [motion_timing] hand=0 stage=home_joint requested_tcp_m_s=0.0 planned_peak_tcp_m_s=0.0 limited_by=short_move_or_path
+15:50:28   [retract] hand=0 stage=home_joint target_model_rad=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 duration_s=0.0 limit_scale=1.0
+15:50:28   [retract] hand=1 stage=home_joint duration_s=0.0 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:50:28   [retract] hand=0 stage=home_joint duration_s=0.0 joint_limits=1.8,5.0,40.0 ready_tolerance_rad=0.1
+15:50:28   [retract] hand=1 stage=home_joint event=start elapsed_s=0.0 nominal_s=0.0 row=0/1 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+== 15:50:28  本机状态 STANDBY（待命）
+== 15:50:28  在 AP5 等待任务
+== 15:50:28  调度连接：等待任务
+15:50:28   [retract] hand=0 stage=home_joint event=start elapsed_s=0.0 nominal_s=0.0 row=0/1 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+15:50:28   [retract] hand=1 stage=home_joint event=command_complete elapsed_s=0.0 nominal_s=0.0 row=1/1 lag_deg=0.0
+15:50:28   [retract] hand=0 stage=home_joint event=command_complete elapsed_s=0.0 nominal_s=0.0 row=1/1 lag_deg=0.0
+15:50:28   [retract] hand=1 stage=home_joint event=measured_arrival elapsed_s=0.2 nominal_s=0.0 row=1/1 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+15:50:28   [motion_timing] hand=1 stage=home_joint nominal_s=0.0 actual_s=0.2 measured_peak_tcp_m_s=0.0 result=0
+15:50:28   [retract] hand=0 stage=home_joint event=measured_arrival elapsed_s=0.2 nominal_s=0.0 row=1/1 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+15:50:28   [motion_timing] hand=0 stage=home_joint nominal_s=0.0 actual_s=0.2 measured_peak_tcp_m_s=0.0 result=0
+15:50:28   [home_joint] measured_result right=0 left=0
+15:50:28   [orch] home 腰先平移回 x=0.0000，再竖直到 z=0.6000
+15:50:28   [waist] 回腰前 layer3 已按编码器同步 x=0.0017 y=0.0000 z=0.5999（home z=0.6000 偏差=-0.0001 m）
+15:50:28   [waist] 回腰前 几何deg 踝/膝/髋/滚/回=[30.8,-50.5,19.5,-0.0,0.0]
+15:50:28   [waist] 回腰前 姿态 pitch=0.16° roll=-0.02° yaw=0.03°
+15:50:28   [waist] 已在 home x=0.0017 m，不回退
+15:50:28   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+15:50:28   [waist] 竖直升降前 layer3 已按编码器同步 x=0.0017 y=0.0000 z=0.5999（home z=0.6000 偏差=-0.0001 m）
+15:50:28   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[30.8,-50.5,19.5,-0.0,0.0]
+15:50:28   [waist] 竖直升降前 姿态 pitch=0.16° roll=-0.02° yaw=0.03°
+15:50:28   [waist] 竖直 Z 已在 0.5999 m，跳过
+15:50:28   [waist] 到位读角度 layer3 已按编码器同步 x=0.0017 y=0.0000 z=0.5999（home z=0.6000 偏差=-0.0001 m）
+15:50:28   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[30.8,-50.5,19.5,-0.0,0.0]
+15:50:28   [waist] 到位读角度 姿态 pitch=0.16° roll=-0.02° yaw=0.03°
+15:50:28   [waist] 实时位姿用于基座 xyz=(0.0017,0.0000,0.5999) m pitch=0.16° roll=-0.02° yaw=0.03°
+15:50:28   [dispatch] 原地 home 完成，在 AP5 待命
+15:50:28   [announce] standby
+15:52:10   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+15:52:10   [dispatch] 在 AP5 保持当前姿态等待任务
+15:52:10   [dispatch] 退出调度：断开调度连接，解除等待任务

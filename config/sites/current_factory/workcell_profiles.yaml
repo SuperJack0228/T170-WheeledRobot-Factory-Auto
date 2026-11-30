@@ -108,7 +108,7 @@ conveyor2:
     right:
     - -2
     - 50
-    - 55
+    - 60
   grasp_tcp:
     right:
     - 0.55

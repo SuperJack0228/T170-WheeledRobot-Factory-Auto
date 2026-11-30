@@ -113,18 +113,69 @@ void dispatch_send(DispatchClient &client, const char *name, bool sent)
         std::cout << "[dispatch] 已发送 " << name << "\n";
 }
 
-bool dispatch_report_ex(DispatchClient &client, int code, const char *zh)
+int dispatch_report_ex(DispatchClient &client, const char *zh)
 {
-    const bool retry = client.report_exception(code);
-    timing_event("recovery","dispatch_resolution",retry?"resolved":"unresolved",zh?zh:"",{{"code",double(code)}});
-    std::cout << "[dispatch] 上报异常 " << code << " " << (zh ? zh : "")
-              << (retry ? "，调度已解决，不再申请，再拍一次\n" : "，调度未解决，原地待命\n");
-    board_error(zh ? zh : "");
-    board_report(std::to_string(code), zh ? zh : "", retry);
-    return retry;
+    using t170::integration::dispatch::kReportOffline;
+    using t170::integration::dispatch::kReportRetry;
+    using t170::integration::dispatch::kReportSkip;
+    if (hardware_abort_requested())
+        return -4;
+    std::string message = zh ? zh : "";
+    const auto first = message.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos)
+        message.clear();
+    else
+        message = message.substr(first, message.find_last_not_of(" \t\r\n") - first + 1);
+    // Publish before entering the SDK's blocking operator prompt.
+    board_error(message.empty() ? "异常说明为空，未发送" : message);
+    board_activity("异常等待处理：" + message);
+    board_report_pending("异常处理", message);
+    TimingSpan wait("exception_wait");
+    std::string decision;
+    try
+    {
+        if (!message.empty())
+            decision = client.report_exception(message);
+    }
+    catch (const std::exception &ex)
+    {
+        std::cerr << "[dispatch] 异常上报调用失败: " << ex.what() << '\n';
+    }
+    if (hardware_abort_requested())
+    {
+        wait.fail();
+        timing_event("recovery", "dispatch_resolution", "cancelled", message);
+        board_report("已中止", message, false);
+        return -4;
+    }
+    const char *label = "发送失败";
+    int code = kDispatchReportFailed;
+    if (decision == kReportRetry)
+    {
+        label = "重试";
+        code = 0;
+    }
+    else if (decision == kReportSkip)
+    {
+        label = "跳过此次任务";
+        code = kDispatchTaskSkip;
+    }
+    else if (decision == kReportOffline)
+    {
+        label = "下线";
+        code = kDispatchOffline;
+    }
+    const bool recognized = code != kDispatchReportFailed;
+    wait.set_ok(recognized);
+    timing_event("recovery", "dispatch_resolution", decision.empty() ? "unsent" :
+                 (recognized ? decision : "invalid_response"), message);
+    std::cout << "[dispatch] 上报「" << message << "」，结果="
+              << (decision.empty() ? "空" : decision) << "（" << label << "）\n";
+    board_report(recognized ? decision : "上报失败", message, recognized);
+    return code;
 }
 
-bool dispatch_belt_vision_again(DispatchClient &client, int &vision_retry, const char *what)
+int dispatch_belt_vision_again(DispatchClient &client, int &vision_retry, const char *what)
 {
     const char *name = (what && what[0]) ? what : "传送带";
     if (vision_retry > 0)
@@ -134,13 +185,13 @@ bool dispatch_belt_vision_again(DispatchClient &client, int &vision_retry, const
         std::cerr << "[dispatch] " << name << " 视觉失败，再拍一次\n";
         board_note("warn", std::string(name) + " 视觉失败，再拍一次");
         board_activity(std::string(name) + "：再拍一次");
-        return true;
+        return 0;
     }
-    std::cerr << "[dispatch] " << name << " 再拍仍失败，上报 1201\n";
-    if (!dispatch_report_ex(client, dispatch_gateway().exception_code(DispatchFault::QrUnrecognized), "传送带视觉识别错误"))
-        return false;
-    vision_retry = 1;
-    return true;
+    std::cerr << "[dispatch] " << name << " 再拍仍失败，上报传送带视觉识别错误\n";
+    const int choice = dispatch_report_ex(client, "传送带视觉识别错误");
+    if (choice == 0)
+        vision_retry = 1;
+    return choice;
 }
 
 bool apply_pick_half(DispatchClient &client, int timeout_ms)

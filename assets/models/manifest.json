@@ -20,6 +20,13 @@
       "source": "feeding_cylindrical_parts_alg/models/best1103.pt",
       "size_bytes": 5535450,
       "sha256": "0ce3b7004e1f705f949b4d73374a0c6e7bfe2bc4935a058086d0c4d2024da485",
+      "role": "retained_not_selected"
+    },
+    {
+      "path": "assets/models/best1130.pt",
+      "source": "assets/models/best1130.pt",
+      "size_bytes": 5536410,
+      "sha256": "3bd264bc299e204e04422627cf6aa3f09748a8f5d03cfbbccb40607e86a322b3",
       "role": "wrist"
     },
     {
