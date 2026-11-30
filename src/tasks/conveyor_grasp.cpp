@@ -347,15 +347,17 @@ static int go_belt_grasp_attempt(
                 ready = false;
                 return;
             }
-            const bool waited = g_hw->g->closeAndWait(
+            g_hw->g->closeAndWait(
                 side, grip_r, kReadyToleranceRad, std::chrono::milliseconds(3000));
             const auto fb = g_hw->g->feedback(side);
-            const bool at = waited && fb.have_feedback && fb.io_ok && fb.merror == 0 &&
-                            std::isfinite(fb.position_rad) &&
-                            std::fabs(fb.position_rad - target) <= kReadyToleranceRad;
+            const double gap = std::fabs(fb.position_rad - target);
+            const bool at = fb.have_feedback && fb.io_ok && std::isfinite(fb.position_rad) &&
+                            gap <= kReadyToleranceRad && (fb.merror & 512u) == 0;
             std::cout << std::fixed << std::setprecision(3)
                       << "[gripper] " << which << "准备开度 目标q=" << target
                       << " 实际q=" << fb.position_rad
+                      << " 差=" << gap << " 允许=" << kReadyToleranceRad
+                      << " err=" << fb.merror
                       << (at ? " 到位\n" : " 未到位\n");
             if (!at)
             {

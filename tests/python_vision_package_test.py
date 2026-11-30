@@ -50,7 +50,7 @@ assert tray._cfg is not belt._cfg
         from t170_vision.detection.config_loader import load_pose_params
         cfg = yaml.safe_load((ROOT / "config/sites/current_factory/vision/pose_params.yaml").read_text())
         self.assertEqual(cfg["segmentation"]["model"], "assets/models/best1015.pt")
-        self.assertEqual(cfg["segmentation"]["hand_model"], "assets/models/best1103.pt")
+        self.assertEqual(cfg["segmentation"]["hand_model"], "assets/models/best1130.pt")
         with tempfile.TemporaryDirectory() as directory:
             cfg["segmentation"]["hand_model"] = str(Path(directory) / "missing-hand-model.pt")
             config = Path(directory) / "pose.yaml"

@@ -67,7 +67,11 @@ int contact(ConveyorContext &context,const ConveyorGraspRequest &request,detail:
         {
             std::cerr << "[orch] belt_grasp " << hand
                       << " 伸手失败 code=" << approach_rc << "\n";
-            return aborted() ? -4 : approach_rc;
+            if (aborted())
+                return -4;
+            // 21 matches orch::kBeltReachFail. A planner rejection also uses -4;
+            // that must not look like an operator stop.
+            return 21;
         }
         if (aborted()) return -4;
         run.stage(Stage::Gripper,{!is_right,is_right});

@@ -32,6 +32,7 @@ inline constexpr int kBeltGraspEmpty = 11;
 inline constexpr int kBeltNoPartVision = 12;
 inline constexpr int kBeltFallen = 13;
 inline constexpr int kBeltGripperNotReady = 15;
+inline constexpr int kBeltReachFail = 21;
 inline constexpr int kBeltHandSkip = 14;
 inline constexpr int kEmptyRight = 1;
 inline constexpr int kEmptyLeft = 2;

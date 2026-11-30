@@ -420,6 +420,7 @@ private:
   GraspFeedback graspSoftSideUntil(Side side, double max_torque_nm,
                                    double position_tolerance_rad,
                                    std::chrono::milliseconds timeout);
+  void holdMissedGrasp(Side side);
   void syncSoftMotionState(SideImpl &impl);
   void applySoftTorqueLimit(SideImpl &impl);
   void applyTeleopTarget(SideImpl &impl);

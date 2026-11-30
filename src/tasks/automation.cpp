@@ -449,6 +449,22 @@ static int run_dispatch_mode_body()
         else
             rc = dispatch_unload(client);
         timing_event("mission_execution",current,rc==0?"success":"failed","algorithm return code",{{"code",double(rc)}});
+        if (rc == kBeltReachFail)
+        {
+            std::cout << "[dispatch] 伸手失败，上报给调度，不退出\n";
+            const int choice = dispatch_report_ex(client, "伸手失败");
+            if (choice == 0)
+            {
+                mission = current;
+                continue;
+            }
+            const int op = consume_operator(choice);
+            if (op == 1)
+                continue;
+            if (op == 0)
+                return operator_exit;
+            return choice;
+        }
         if ((rc == -4 && !can_io_faulted()) || hardware_abort_requested())
         {
             board_mission_end(false, "已中止");

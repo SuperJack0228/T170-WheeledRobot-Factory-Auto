@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <exception>
+#include <iomanip>
 #include <iostream>
 #include <thread>
 #include <unistd.h>
@@ -195,6 +196,11 @@ bool Gripper::connect() {
       std::cerr << "\n";
     }
 
+  for (int id : found)
+    clear_Gripper_Error(static_cast<std::uint8_t>(id));
+  std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  std::cout << "[gripper] 已连接的夹爪已下发清故障\n";
+
   std::lock_guard<std::mutex> lock(mutex_);
   sides_.clear();
   for (int id : found) {
@@ -216,7 +222,7 @@ bool Gripper::connect() {
       impl->io_ok = true;
       impl->initialized = true;
       std::cout << "[gripper] motor_id=" << id << " 当前位置 q=" << current_q << " rad\n";
-      log_merror("读位置", id, merror, true);
+      log_merror("清故障后", id, merror, true);
     }
     impl->target_q = current_q;
     impl->q_cmd = current_q;
@@ -487,7 +493,33 @@ GraspFeedback Gripper::graspSideUntil(Side side, double max_torque_nm,
   out.position_rad = fb.position_rad;
   out.torque = fb.torque;
   out.result = GraspResult::Timeout;
+  holdMissedGrasp(side);
   return out;
+}
+
+void Gripper::holdMissedGrasp(Side side) {
+  int motor_id = -1;
+  double q = 0.0;
+  bool have = false;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = sides_.find(side);
+    if (it == sides_.end())
+      return;
+    motor_id = it->second->motor_id;
+    have = it->second->initialized;
+    q = it->second->q;
+  }
+  if (have)
+    setTargetRad(side, q);
+  if (motor_id < 0)
+    return;
+  // 先让控制环发出停住的位置，再清故障，避免清完又补一帧全合。
+  std::this_thread::sleep_for(std::chrono::milliseconds(15));
+  clear_Gripper_Error(static_cast<std::uint8_t>(motor_id));
+  std::cout << std::fixed << std::setprecision(3)
+            << "[gripper] " << sideName(side)
+            << " 未到力矩门槛，停在 q=" << q << " rad，已清除超时保护\n";
 }
 
 bool Gripper::holdCurrent(Side side) {
@@ -563,6 +595,7 @@ GraspFeedback Gripper::graspSoftSideUntil(Side side, double max_torque_nm,
   out.position_rad = fb.position_rad;
   out.torque = fb.torque;
   out.result = GraspResult::Timeout;
+  holdMissedGrasp(side);
   return out;
 }
 

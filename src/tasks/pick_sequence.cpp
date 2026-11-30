@@ -88,6 +88,15 @@ int dispatch_pick_pair(
                 }
                 continue;
             }
+            if (rc == kBeltReachFail)
+            {
+                std::cout << "[dispatch] 伸手失败\n";
+                const int choice = dispatch_report_ex(client, "伸手失败");
+                if (choice != 0)
+                    return choice;
+                std::cout << "[dispatch] 选择重试，再伸手抓取\n";
+                continue;
+            }
             if (rc == kBeltGripperNotReady)
             {
                 std::cout << "[dispatch] 夹爪未到准备开度\n";
