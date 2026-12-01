@@ -147,8 +147,10 @@ class ConfigWorkspace:
             if hashlib.sha256(manifest.read_bytes()).hexdigest() != manifest_digest:
                 raise ValueError("应用期间机器人档案被修改，请重新应用")
             if runtime is None:
+                loaded = yaml.safe_load((candidate / 'effective_config.yaml').read_text())
                 return {"ok": True, "saved": True, "applied": False, "reload": False,
                         "restart_required": True, "code": "validated_offline",
+                        "pending_model_calibrations": loaded.get("pending_model_calibrations") or [],
                         "message": "持久配置校验通过，维护或生产服务下次启动时加载"}
             try:
                 reply = request({"cmd": "reload_config", "candidate_config": str(candidate / "config/effective_params.yaml")}, timeout=30)

@@ -1,13 +1,21 @@
 # Installation rules are shared with the relocation test fixture.
 function(t170_install_resources root)
     file(STRINGS "${root}/packaging/VERSION" resource_version LIMIT_COUNT 1)
+    if(NOT Python3_EXECUTABLE)
+        find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    endif()
+    set(config_templates "${CMAKE_CURRENT_BINARY_DIR}/package-config")
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${root}/packaging/prepare_config.py"
+        "${root}/config" "${config_templates}" RESULT_VARIABLE template_result)
+    if(NOT template_result EQUAL 0)
+        message(FATAL_ERROR "Cannot prepare pristine release config")
+    endif()
     install(DIRECTORY "${root}/python/" DESTINATION python
         PATTERN "__pycache__" EXCLUDE PATTERN "*.pyc" EXCLUDE)
     install(DIRECTORY "${root}/web_debug/" DESTINATION web_debug
         PATTERN "__pycache__" EXCLUDE PATTERN "*.pyc" EXCLUDE)
-    install(DIRECTORY "${root}/config/" DESTINATION config
-        PATTERN "tasks" EXCLUDE PATTERN "*_before_*" EXCLUDE PATTERN ".web-token" EXCLUDE
-        PATTERN ".fleet-tokens.yaml" EXCLUDE)
+    install(DIRECTORY "${config_templates}/" DESTINATION config)
+    install(DIRECTORY "${config_templates}/" DESTINATION share/config-template)
     # A fresh package contains editable configuration beside the application,
     # but must not select the development robot before setup or config import.
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/package_deployment.yaml" "manifest: null\n")
@@ -18,7 +26,8 @@ function(t170_install_resources root)
     install(FILES "${root}/assets/models/runtime_manifest.json" DESTINATION assets/models RENAME manifest.json)
     install(DIRECTORY "${root}/deploy/" DESTINATION deploy USE_SOURCE_PERMISSIONS)
     install(PROGRAMS "${root}/tools/resolve_deployment.py" "${root}/tools/active_runtime.py"
-        "${root}/tools/apply_config.py" "${root}/tools/setup_robot.py" "${root}/tools/upgrade_robot.py" DESTINATION tools)
+        "${root}/tools/apply_config.py" "${root}/tools/setup_robot.py" "${root}/tools/upgrade_robot.py"
+        "${root}/tools/verify_runtime.py" DESTINATION tools)
     install(FILES "${root}/docs/deployment/V1_QUICK_START.md" "${root}/docs/deployment/PACKAGE_UPGRADE.md"
         "${root}/docs/deployment/CONVEYOR_HEIGHT_BINDINGS.md"
         "${root}/docs/deployment/OFFSET_AUDIT_20261125.md"
@@ -26,6 +35,7 @@ function(t170_install_resources root)
         "${root}/docs/deployment/V1_1_RELEASE.md"
         "${root}/docs/deployment/V1_1_PRE_RELEASE_REVIEW.md"
         "${root}/docs/deployment/DISPATCH_SDK_1_12_REVIEW.md"
+        "${root}/docs/deployment/V1_1_1_RELEASE.md"
         "${root}/packaging/RELEASE_NOTES_${resource_version}.md" DESTINATION docs)
 endfunction()
 
@@ -50,6 +60,7 @@ if(NOT lock_result EQUAL 0)
     message(FATAL_ERROR "Cannot record release environment")
 endif()
 install(FILES "${CMAKE_BINARY_DIR}/release.json" "${CMAKE_BINARY_DIR}/environment.lock.json" DESTINATION .)
+install(FILES "${CMAKE_BINARY_DIR}/runtime_files.json" DESTINATION . OPTIONAL)
 set(CPACK_PACKAGE_NAME "t170-factory")
 set(CPACK_PACKAGE_VERSION "${T170_RELEASE_VERSION}")
 set(CPACK_PACKAGE_FILE_NAME "t170-factory-${T170_RELEASE_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")

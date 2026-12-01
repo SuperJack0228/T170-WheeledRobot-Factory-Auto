@@ -1,0 +1,91 @@
+"""Checksummed pristine runtime directories for release and rsync delivery."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+
+MANIFEST = 'runtime_files.json'
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def files(root):
+    return {str(path.relative_to(root)): path for path in root.rglob('*')
+            if path.is_file() and path != root / MANIFEST and '__pycache__' not in path.parts
+            and not path.name.endswith('.pyc') and path.name != '.t170-config.lock'}
+
+
+def pristine(root):
+    selector = root / 'config/deployment.yaml'
+    if selector.read_text().strip() != 'manifest: null':
+        raise ValueError('仅分发未建档的通用目录；不能复制 120 正在使用的运行目录')
+    if any((root / 'config').rglob('.web-token')) or any((root / 'config').rglob('.fleet-tokens.yaml')):
+        raise ValueError('通用运行目录包含本机访问令牌')
+    for folder in ('robots','deployments','calibration'):
+        for path in (root / 'config' / folder).iterdir():
+            if path.stem.startswith('TH-T170C-') and path.stem != 'TH-T170C-0124':
+                raise ValueError('通用目录包含构建机器人的档案: ' + str(path))
+    if list((root / 'config/calibration').glob('*/tasks/*/*.yaml')):
+        raise ValueError('通用目录包含本机任务标定')
+
+
+def create(root):
+    root = Path(root).resolve()
+    pristine(root)
+    release = json.loads((root / 'release.json').read_text())
+    entries = {}
+    for name, path in files(root).items():
+        if path.is_symlink():
+            raise ValueError('通用目录不接受资源软链接: ' + name)
+        entries[name] = dict(sha256=digest(path), size=path.stat().st_size,
+                             executable=bool(path.stat().st_mode & 0o111))
+    document = dict(schema_version=1, release=release, files=entries)
+    (root / MANIFEST).write_text(json.dumps(document, sort_keys=True, indent=2) + '\n')
+    return document
+
+
+def verify(root, check_platform=True):
+    root = Path(root).resolve()
+    document = json.loads((root / MANIFEST).read_text())
+    if document.get('schema_version') != 1:
+        raise ValueError('运行文件清单版本无效')
+    release = json.loads((root / 'release.json').read_text())
+    if release != document['release']:
+        raise ValueError('release.json 与运行清单不一致')
+    if check_platform:
+        aliases = {'arm64':'aarch64','AMD64':'x86_64'}
+        arch = lambda value: aliases.get(value, value)
+        if release.get('system') != platform.system() or arch(release.get('architecture')) != arch(platform.machine()):
+            raise ValueError('运行包系统/架构与本机不匹配')
+    pristine(root)
+    actual = files(root)
+    if set(actual) != set(document['files']):
+        raise ValueError('运行目录缺少文件或含额外文件，请完成 rsync 后重试')
+    for name, info in document['files'].items():
+        path = actual[name]
+        if (path.is_symlink() or path.stat().st_size != info['size'] or digest(path) != info['sha256']
+                or bool(path.stat().st_mode & 0o111) != info['executable']):
+            raise ValueError('运行文件校验失败: ' + name)
+    return release
+
+
+def native_dependencies(root):
+    root = Path(root).resolve()
+    if platform.system() != 'Linux':
+        raise ValueError('机器人依赖检查需要在 Linux 执行')
+    environment = dict(os.environ, LD_LIBRARY_PATH=str(root / 'lib') +
+                       (':' + os.environ['LD_LIBRARY_PATH'] if os.environ.get('LD_LIBRARY_PATH') else ''))
+    for name in ('t170_factory','t170_config_dump'):
+        result = subprocess.run(['ldd','-r',str(root/'bin'/name)], env=environment,
+                                text=True, capture_output=True, timeout=30)
+        output = result.stdout + result.stderr
+        if result.returncode or 'not found' in output or 'undefined symbol' in output:
+            raise ValueError('运行依赖不兼容，请检查 SDK 1.12 和视觉环境:\n' + output)

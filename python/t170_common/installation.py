@@ -3,13 +3,13 @@ from pathlib import Path
 import shutil
 from .config_workspace import atomic_write
 
-RESOURCE_NAMES = ('bin','lib','assets','python','web_debug','tools','deploy','release.json','environment.lock.json')
+RESOURCE_NAMES = ('bin','lib','assets','python','web_debug','tools','deploy','share','release.json','environment.lock.json')
 
 
 def template_config(package):
     """Prefer the visible config directory; accept older package layouts."""
     package = Path(package)
-    for directory in (package / 'config', package / 'share/config'):
+    for directory in (package / 'share/config-template', package / 'config', package / 'share/config'):
         if directory.is_dir():
             return directory
     raise ValueError('运行包缺少 config 目录: ' + str(package))

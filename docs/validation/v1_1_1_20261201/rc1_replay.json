@@ -1,0 +1,40 @@
+{
+  "kind": "offline_replay_with_real_cpp_loader",
+  "from_version": "1.0.0-rc.1",
+  "to_version": "1.1.1",
+  "robot_id": "TH-T170C-0124",
+  "robot_model": "t170c_v2_3kg",
+  "tray_z_before_m": -0.618,
+  "tray_z_after_m": -0.618,
+  "automatic_offset_resets": [],
+  "task_reference_sha256": {
+    "grasp/left.yaml": "4aaa3b97bff458c6446aade52042794f9c093be1558644b01835a68d8cc28ee4",
+    "grasp/right.yaml": "a2bf235a899e6ac5785d3b33cee16e7582d47bf1a27c9354b4468487145057bf",
+    "placement/left.yaml": "add39d2569673099e88fd41d2f0a0c4539c253c15a25ad18600162dc05d95431",
+    "placement/right.yaml": "bd47bdd33cf34f63f20ac5c0462a669a3bd9ae799a93b1594c2ae0d921598f76"
+  },
+  "pending_model_calibrations": [],
+  "active_grasp_counts": [
+    1,
+    1
+  ],
+  "active_placement_counts": [
+    1,
+    1
+  ],
+  "camera_rotation_deg": {
+    "left": 180,
+    "right": 0
+  },
+  "new_hand_model": "assets/models/best1130.pt",
+  "foreign_no120_profile_exists": false,
+  "shared_defaults_updated": [
+    "config/defaults/factory_baseline.yaml",
+    "config/sites/current_factory/conveyor_heights.yaml",
+    "config/sites/current_factory/tray_and_navigation.yaml",
+    "config/sites/current_factory/vision/belt.yaml",
+    "config/sites/current_factory/vision/pose_params.yaml",
+    "config/sites/current_factory/workcell_profiles.yaml"
+  ],
+  "note": "No Linux SDK/robot execution; physical 124 upgrade is pending."
+}

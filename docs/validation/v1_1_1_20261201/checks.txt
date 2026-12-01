@@ -1,0 +1,14 @@
+T170 Factory V1.1.1 release freeze — 2026-12-01
+Algorithm baseline: e4e98d0; delivery/config-migration changes only.
+Release offline C++ compile checks: passed.
+Final CTest: 60/60 passed, 43.57 seconds. See ctest.txt.
+Actual first rc.1 profile and four released shared-default baselines used.
+Actual local rsync transfer and copy-dest exercised; no robot SSH connection made.
+Robot 124 quick values and all four reference files retained; all four references loaded.
+No120 profile/identity/calibration excluded from pristine distributable config.
+Wrong robot/cross-profile references rejected; invalid model references trigger rollback.
+Extracted CPack resource TGZ matches its runtime_files.json manifest.
+Shell/Python syntax and git diff --check: passed.
+No changes in src/, include/ or config/ relative to algorithm baseline.
+Native Linux/ARM64 build, SDK checks, GitHub Release and physical 124 test are user-side next steps.
+This evidence describes offline validation, not robot acceptance.
