@@ -305,7 +305,9 @@ ArmLineMoveResult run_hand_approach_and_grasp(
 
         const int settle_ms = static_cast<int>(
             std::max(0.0, place ? g_move_cfg.tray2_place.pre_open_settle_sec : g_move_cfg.head_grasp.pre_grasp_settle_sec) * 1000.0);
-        if (!servo_descent && settle_ms > 0)
+        // Visual place used to open the instant descent finished, while the wrist
+        // was still catching the last command. Wait out that settle too.
+        if (settle_ms > 0 && (!servo_descent || place))
             hardware_abort_sleep_ms(settle_ms);
         if (hardware_abort_requested())
         {
@@ -330,8 +332,27 @@ ArmLineMoveResult run_hand_approach_and_grasp(
                         const double close_q=g.config().close_position_rad;
                         const double target=std::clamp(p.release_q_rad,std::min(open_q,close_q),std::max(open_q,close_q));
                         const double span=close_q-open_q;
-                        const double ratio=std::abs(span)<1e-6?0.0:std::clamp((target-open_q)/span,0.0,1.0);
-                        const bool waited=g.closeAndWait(side,ratio,p.open_tolerance_rad,std::chrono::milliseconds(p.open_timeout_ms));
+                        auto to_ratio=[&](double q) {
+                            if (std::abs(span)<1e-6) return 0.0;
+                            return std::clamp((q-open_q)/span,0.0,1.0);
+                        };
+                        // A single step to release_q with kp=5 puts several N·m
+                        // into the wrist. Advance the command at 3 rad/s instead.
+                        constexpr double kReleaseRadPerSec=3.0;
+                        const auto held=g.feedback(side);
+                        double cmd=held.have_feedback ? held.position_rad : target;
+                        std::cout << std::fixed << std::setprecision(3)
+                                  << "[tray_place] " << (hand==1 ? "右手" : "左手")
+                                  << " 松爪 q=" << cmd << " → " << target
+                                  << " rad，3 rad/s\n";
+                        while (std::abs(target-cmd)>0.02 && !hardware_abort_requested()) {
+                            const double dir=target>cmd ? 1.0 : -1.0;
+                            cmd+=dir*std::min(std::abs(target-cmd), kReleaseRadPerSec*0.02);
+                            g.close(side, to_ratio(cmd));
+                            hardware_abort_sleep_ms(20);
+                        }
+                        const bool waited=!hardware_abort_requested() &&
+                            g.closeAndWait(side,to_ratio(target),p.open_tolerance_rad,std::chrono::milliseconds(p.open_timeout_ms));
                         const auto fb=g.feedback(side);
                         released[hand]=waited && fb.have_feedback && fb.io_ok && fb.merror==0 &&
                             std::abs(fb.position_rad-target)<=p.open_tolerance_rad;

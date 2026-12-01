@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iostream>
 #include <limits>
 
 namespace wrist_servo {
@@ -382,8 +383,18 @@ Output Controller::tick(const State &s, double dt) {
         else close_confirmations_=0;
     }
     const double fresh_limit=staged_place_?cfg_.tray_place.observation_age_s:cfg_.max_observation_age_s;
-    const bool fresh=goal_latched_ || (have_goal_ && out.age_s>=0 &&
+    bool fresh=goal_latched_ || (have_goal_ && out.age_s>=0 &&
         out.age_s+last_clock_uncertainty_<=fresh_limit);
+    // Tray grasp does not use the belt sample latch. Once XY is already inside
+    // the grasp tolerance, a missing frame must not pause or abort the descent.
+    if(grasp_ && have_goal_ && !fresh && !goal_latched_ && distance<=accept &&
+       phase_!=Phase::Failed && phase_!=Phase::Done &&
+       phase_!=Phase::Commit && phase_!=Phase::Settling) {
+        goal_latched_=true;
+        continue_without_vision_=true;
+        fresh=true;
+        std::cout << "[servo] 抓取画面中断，平面误差已在合爪门限内，按最后一帧继续下降\n";
+    }
     const bool static_motion=staged_place_ && have_goal_ && out.age_s>=0 &&
         out.age_s+last_clock_uncertainty_<=cfg_.tray_place.target_hold_s;
     const double usable_dt=(std::isfinite(dt) && dt>0)?std::min(dt,cfg_.max_tick_gap_s):cfg_.period_s;
