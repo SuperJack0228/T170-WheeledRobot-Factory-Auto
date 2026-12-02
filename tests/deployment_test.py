@@ -39,7 +39,7 @@ class DeploymentTest(unittest.TestCase):
   # Shared controls explicitly changed in the 2026-11-26 field upload.
   baseline['visual_servo'].update(belt_grasp_enabled=True,max_xy_speed_m_s=.08)
   baseline['conveyor']['grasp_rpy_deg']['left'][2]=-40
-  baseline['conveyor2']['grasp_rpy_deg']['right'][2]=55
+  baseline['conveyor2']['grasp_rpy_deg']['right'][2]=60 # 2026-11-30 field upload.
   for key in ('tray_station','belt_station','out_station','tray2_station'):
    baseline['chassis'][key]=current['chassis'][key] # Workcell selector tested separately.
   (out/'config/baseline.yaml').write_text(yaml.safe_dump(baseline))

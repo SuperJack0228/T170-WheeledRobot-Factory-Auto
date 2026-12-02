@@ -31,6 +31,20 @@ def main():
         store = ProfileStore(root); manifest = root / 'config/deployments' / (args.robot_id + '.yaml')
         model = 't170c_v2_' + args.model + 'kg'
         if not manifest.is_file():
+            # Imports keep only the receiving robot. Recover the reference
+            # template from immutable package resources when adding a new one.
+            reference=root/'config/deployments/TH-T170C-0124.yaml'
+            if not reference.is_file():
+                import shutil
+                from t170_common.installation import template_config
+                templates=template_config(PACKAGE)
+                for name in ('deployments/TH-T170C-0124.yaml','robots/TH-T170C-0124',
+                             'calibration/TH-T170C-0124'):
+                    target=root/'config'/name;target.parent.mkdir(parents=True,exist_ok=True)
+                    origin=templates/name
+                    if origin.is_dir():shutil.copytree(origin,target,dirs_exist_ok=True)
+                    else:shutil.copy2(origin,target)
+                (root/'config/calibration/TH-T170C-0124/tasks').mkdir(exist_ok=True)
             store.update({'action': 'create', 'expected_manifest': store.selected(),
                           'template': 'config/deployments/TH-T170C-0124.yaml',
                           'robot_id': args.robot_id, 'robot_model': model, 'host': args.chassis_host,

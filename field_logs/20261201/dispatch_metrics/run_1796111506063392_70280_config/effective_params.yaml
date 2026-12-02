@@ -1,0 +1,580 @@
+retract_motion:
+  max_joint_velocity_rad_s: 1.8
+  max_joint_acceleration_rad_s2: 5.0
+  max_joint_jerk_rad_s3: 40.0
+  arrival_joint_tolerance_rad: 0.12
+  settle_timeout_s: 4.0
+  feedback_timeout_s: 0.5
+  stable_samples: 3
+  ready_right_deg:
+  - 52.843897
+  - -71.883075
+  - -48.351908
+  - 101.694279
+  - 74.685049
+  - -52.637633
+  - 8.101623
+  ready_left_deg:
+  - 45.257936
+  - 69.13287700000001
+  - 37.820944
+  - 101.671361
+  - -69.992524
+  - -56.47072
+  - -10.164271
+  joint_coordinates: sdk_mdh_model
+head:
+  yaw_deg: 0
+  roll_deg: 0
+  far_pitch_deg: 47
+  pitch_deg: 40
+  speed_deg_s: 25
+vision_detect:
+  head_grasp: 2
+  right_hand_grasp: 2
+  left_hand_grasp: 2
+cameras:
+  width: 1280
+  height: 720
+  head_fps: 15
+  hand_fps: 15
+  hand_live_preview: false
+  hand_descent_correct: true
+  left_gripper_u: 691
+  left_gripper_v: 261
+  right_gripper_u: 567
+  right_gripper_v: 261
+gripper_check:
+  hold_q_max_rad: 3.0
+  empty_q_rad: 0.5
+  enable: true
+  max_empty_retry: 2
+visual_servo:
+  belt_place_enabled: false
+  belt_grasp_enabled: true
+  period_s: 0.01
+  kp: 1.5
+  kd: 0.2
+  max_xy_speed_m_s: 0.08
+  max_xy_accel_m_s2: 0.2
+  max_z_accel_m_s2: 0.25
+  brake_delay_s: 0.08
+  model_uncertainty_m: 0.0005
+  xy_tolerance_m: 0.002
+  settle_speed_m_s: 0.003
+  z_tolerance_m: 0.001
+  commit_height_m: 0.008
+  freeze_height_m: 0.03
+  commit_speed_m_s: 0.06
+  commit_timeout_s: 5.0
+  grasp_height_margin_m: 0.002
+  grasp_z_accept_above_m: 0.006
+  grasp_z_feedback_tolerance_m: 0.001
+  grasp_xy_accept_m: 0.006
+  grasp_relax_after_s: 0.35
+  finish_speed_m_s: 0.008
+  finish_stable_s: 0.04
+  alignment_time_margin_s: 0.12
+  acquire_descent_m: 0.02
+  handoff_distance_m: 0.015
+  handoff_speed_m_s: 0.03
+  max_correction_m: 0.035
+  innovation_gate_m: 0.012
+  goal_filter_alpha: 0.65
+  max_observation_age_s: 0.35
+  max_clock_uncertainty_s: 0.12
+  feedback_age_budget_s: 0.02
+  loss_timeout_s: 1.5
+  task_timeout_s: 18.0
+  max_tick_gap_s: 0.15
+  max_state_gap_s: 0.06
+  max_reference_lead_m: 0.012
+  hard_reference_lead_m: 0.025
+  following_timeout_s: 0.5
+  enforce_sdk_joint_limits: true
+  max_joint_excursion_rad: 0.7
+  max_joint_lead_rad: 0.1
+  max_joint_speed_rad_s: 0.45
+  max_joint_accel_rad_s2: 2.0
+  max_orientation_error_rad: 0.05235987756
+  solver_position_tolerance_m: 0.0006
+  solver_rotation_tolerance_rad: 0.00872664626
+  max_solver_failures: 5
+  stable_frames: 2
+  min_confidence: 0.3
+  belt_min_confidence: 0.25
+  acquire_radius_px: 180
+  track_radius_px: 100
+  pair_clearance_m: 0.1
+  log_period_s: 0.05
+  left_grasp:
+    mode: geometry
+    reference_height_m: 0.0
+    feature_z_offset_m: 0.0
+  right_grasp:
+    mode: geometry
+    reference_height_m: 0.0
+    feature_z_offset_m: 0.0
+  left_place:
+    mode: geometry
+    reference_height_m: 0.0
+    feature_z_offset_m: 0.0
+    reference_px:
+    - 691
+    - 261
+  right_place:
+    mode: geometry
+    reference_height_m: 0.0
+    feature_z_offset_m: 0.0
+    reference_px:
+    - 491
+    - 221
+  tray_place:
+    enabled: true
+    board_config: config/vision/tray.yaml
+    association_gate_m: 0.03
+    reprojection_gate_px: 3.0
+    circle_residual_m: 0.0015
+    max_plane_update_m: 0.03
+    min_neighbors: 2
+    rectified_pixels_per_m: 2000
+    xy_only: true
+    affine_enabled: true
+    observe_at_B: true
+    observe_timeout_s: 6.0
+    observation_age_s: 0.6
+    target_hold_s: 1.2
+    alignment_extension_s: 2.0
+    confirm_stable_s: 0.08
+    tracking_max_neighbors: 6
+    tracking_scan_limit: 12
+    affine_min_scale: 0.65
+    affine_max_scale: 1.5
+    affine_max_rotation_rad: 0.35
+    max_extrapolation_pitches: 2.5
+    orange_rim_enabled: true
+    occupied_orange_rims: true
+    rim_min_radius_ratio: 0.55
+    rim_max_radius_ratio: 1.6
+    min_coverage_bins: 12
+    global_acquisition: true
+    boundary_enabled: true
+    global_search_m: 0.09
+    global_match_gate_m: 0.009
+    global_ambiguity_margin: 0.75
+    global_max_hypotheses: 4000
+    reacquire_after_frames: 2
+    partial_rims: true
+    partial_acquire_min_neighbors: 4
+    partial_acquire_confirm_frames: 2
+    partial_acquire_stability_m: 0.004
+    partial_min_bins: 7
+    single_neighbor_max_frames: 4
+    single_neighbor_step_m: 0.006
+    single_neighbor_budget_m: 0.01
+    single_neighbor_max_age_s: 0.6
+    observe_recovery_after_s: 1.2
+    observe_recovery_lift_m: 0.02
+    observe_recovery_speed_m_s: 0.025
+    save_debug_images: true
+    debug_image_period_s: 0.25
+  place_xy_accept_m: 0.004
+  place_lock_height_m: 0.065
+  place_visibility_floor_m: 0.05
+  place_goal_stability_m: 0.0025
+  place_lock_frames: 2
+  place_finish_speed_m_s: 0.01
+  place_height_margin_m: 0.001
+  place_z_accept_above_m: 0.005
+standby:
+  right:
+  - 0.45
+  - -0.3
+  - -0.25
+  - 0
+  - 45
+  - 40
+  left:
+  - 0.45
+  - 0.3
+  - -0.25
+  - 0
+  - 45
+  - -40
+home_tcp:
+  right:
+  - 0.45
+  - -0.35
+  - -0.1
+  - 0
+  - 0
+  - 0
+  left:
+  - 0.45
+  - 0.35
+  - -0.1
+  - 0
+  - 0
+  - 0
+chassis:
+  nav_timeout_ms: 600000
+  host: 192.168.192.5
+  robot_type: T170C2.0
+  sequence_number: TH-T170C-0120
+  charge_done_percent: 95
+  charge_station: CP11
+  charge_wait_station: AP12
+  dispatch_wait_station: AP14
+  tray_station: AP1
+  belt_station: AP2
+  out_station: AP3
+  tray2_station: AP4
+head_grasp:
+  goal_z_base: -0.3
+  goal_z_extra: 0.26
+  right_rx_deg: 0
+  right_ry_deg: 60
+  right_rz_deg: 45
+  left_rx_deg: 0
+  left_ry_deg: 60
+  left_rz_deg: -45
+  row_grasp_rpy_deg:
+    left:
+    - - 0
+      - 55
+      - -60
+    - - 5
+      - 55
+      - -50
+    - - 0
+      - 55
+      - -40
+    right:
+    - - 0
+      - 55
+      - 60
+    - - 5
+      - 55
+      - 50
+    - - 0
+      - 55
+      - 40
+  approach_nostop: false
+  bezier_endpoint_rpy_tol_deg: 3.0
+  retract_lift_vel_m_s: 0.4
+  rise_waist_with_lift: true
+  waist_lift_start_clearance_m: 0.015
+  retract_arrival_tolerance_m: 0.008
+  retract_arrival_timeout_s: 2.0
+  retract_connector_speed_rad_s: 1.5
+  retract_connector_accel_rad_s2: 6.0
+  retract_connector_jerk_rad_s3: 80.0
+  retract_connector_max_s: 0.5
+  approach_vel_m_s: 0.4
+  bezier_endpoint_xyz_tol_m: 0.008
+  descend_vel_m_s: 0.1
+  goal_x_offset: 0.0
+  goal_y_offset: 0.0
+  grasp_z_offset_m: 0.0
+  hover_above_m: 0.12
+  lift_after_grasp_z: 0.08
+  lift_vel_m_s: 0.25
+  pre_grasp_settle_sec: 0.15
+  return_vel_m_s: 0.4
+  right_goal_x_offset: 0.0
+  right_goal_y_offset: 0.0
+  right_grasp_z_offset_m: -0.02
+  row1_rpy_deg:
+    left:
+    - 0
+    - 40
+    - -30
+    right:
+    - 0
+    - 40
+    - 30
+tray2_place:
+  retract_lift_m: 0.08
+  retract_lift_vel_m_s: 0.4
+  retract_return_vel_m_s: 0.4
+  pre_open_settle_sec: 0.2
+  open_tolerance_rad: 0.5
+  open_timeout_ms: 1500
+  release_q_rad: 3.0
+  rpy_deg:
+    left:
+    - 0
+    - 55
+    - -50
+    right:
+    - 0
+    - 55
+    - 50
+  row1_rpy_deg:
+    left:
+    - 0
+    - 40
+    - -30
+    right:
+    - 0
+    - 40
+    - 30
+  far_row_forward_m: 0.22
+  offset:
+    left:
+      x: 0.0
+      y: 0.0
+      z: -0.005
+    right:
+      x: 0.0
+      y: 0.0
+      z: -0.02
+tray:
+  z_ref_waist_z_m: 0.55
+  part_above_tray_m: 0.015
+  z_refine_max_m: 0.003
+  fuse_frames: 3
+  z_ref_m: -0.623
+waist:
+  stagger_step_x: 0.0556
+  stagger_max_steps: 0
+  x_min: -0.3
+  x_max: 0.3
+  z_min: 0.35
+  z_max: 0.67
+  grasp_object_z_min: -0.4
+  grasp_lower_z: 0.16
+  far_row_forward_m: 0.2
+  layer3_home:
+  - 0
+  - 0
+  - 0.6
+  - 0
+  - 0
+  - 0
+  move_settle_sec: 0.5
+  ready_forward_m: 0.03
+  ready_z_m: 0.36
+grasp_valid:
+  z_min: -0.65
+  z_max: -0.05
+  x_min: 0.1
+  x_max: 0.8
+  right_y_min: -0.5
+  right_y_max: 0.28
+  left_y_min: -0.28
+  left_y_max: 0.5
+grasp_zone:
+  y_max_abs: 0.5
+  x_min: 0.1
+  x_max: 0.8
+  edge_margin_frac: 0.08
+  cam_xy_over_z_max: 0.5
+  front_row_tolerance_m: 0.025
+  column_split_y: 0.0
+  hole_pitch_m: 0.075
+  column_count: 6
+  min_simultaneous_col_delta: 3
+  far_row_max: 3
+stagger:
+  head_x_threshold: 0.8
+conveyor:
+  head_yaw_deg: 0
+  head_roll_deg: 0
+  prefer_belt: belt0
+  tcp:
+    right:
+    - 0.45
+    - -0.25
+    - -0.2
+    - 0
+    - 45
+    - 30
+    left:
+    - 0.45
+    - 0.25
+    - -0.2
+    - 0
+    - 45
+    - -30
+  place_tcp:
+    right:
+    - 0.45
+    - -0.3
+    - -0.25
+    - 0
+    - 45
+    - 60
+    left:
+    - 0.45
+    - 0.3
+    - -0.25
+    - 0
+    - 45
+    - -60
+  grasp_rpy_deg:
+    left:
+    - 0
+    - 50
+    - -40
+    right:
+    - 0
+    - 50
+    - 50
+  grasp_tcp:
+    right:
+    - 0.55
+    - -0.3
+    - -0.15
+    - 0
+    - 0
+    - 0
+    left:
+    - 0.55
+    - 0.3
+    - -0.15
+    - 0
+    - 0
+    - 0
+  grasp_descend_vel_m_s: 0.18
+  next_hand_clearance_m: 0.05
+  next_hand_clearance_timeout_s: 4.0
+  grasp_waist_yaw_deg: 0
+  yolo_roi_enable: true
+  yolo_min_conf: 0.25
+  yolo_part_class_ids:
+  - 0
+  - 2
+  use_fixed_origin_z: true
+  fixed_origin_ref_waist_z_m: 0.63
+  fixed_origin_z_m: -0.29
+  grasp_approach_vel_m_s: 0.4
+  grasp_hover_above_m: 0.1
+  grasp_offset:
+    left:
+      x: 0.05
+      y: 0.11
+      z: 0.015
+    right:
+      x: -0.02
+      y: 0.11
+      z: -0.01
+  grasp_photo_settle_sec: 1
+  grasp_ready_close_ratio: 0.4
+  grasp_retract_vel_m_s: 0.6
+  head_pitch_deg: 38
+  offset:
+    left:
+      x: -0.07
+      y: -0.015
+      z: 0.005
+    right:
+      x: 0.0
+      y: -0.015
+      z: 0.0
+  photo_after_arrival_sec: 2.0
+  place_approach_vel_m_s: 0.35
+  place_hover_above_m: 0.06
+  place_retract_vel_m_s: 0.4
+  waist_x: 0.15
+  waist_z: 0.63
+conveyor2:
+  head_yaw_deg: 0
+  head_roll_deg: 0
+  prefer_belt: belt1
+  tcp:
+    right:
+    - 0.45
+    - -0.25
+    - -0.2
+    - 0
+    - 45
+    - 30
+    left:
+    - 0.45
+    - 0.25
+    - -0.2
+    - 0
+    - 45
+    - -30
+  place_tcp:
+    right:
+    - 0.45
+    - -0.3
+    - -0.25
+    - 0
+    - 45
+    - 60
+    left:
+    - 0.45
+    - 0.3
+    - -0.25
+    - 0
+    - 45
+    - -60
+  grasp_rpy_deg:
+    left:
+    - 0
+    - 50
+    - -45
+    right:
+    - -2
+    - 50
+    - 60
+  grasp_tcp:
+    right:
+    - 0.55
+    - -0.3
+    - -0.15
+    - 0
+    - 0
+    - 0
+    left:
+    - 0.55
+    - 0.3
+    - -0.15
+    - 0
+    - 0
+    - 0
+  grasp_descend_vel_m_s: 0.18
+  next_hand_clearance_m: 0.05
+  next_hand_clearance_timeout_s: 4.0
+  grasp_waist_yaw_deg: 0
+  grasp_ready_close_ratio: 0.3
+  yolo_roi_enable: true
+  yolo_min_conf: 0.25
+  yolo_part_class_ids:
+  - 0
+  - 2
+  use_fixed_origin_z: true
+  fixed_origin_ref_waist_z_m: 0.63
+  fixed_origin_z_m: -0.29
+  grasp_approach_vel_m_s: 0.4
+  grasp_hover_above_m: 0.09
+  grasp_offset:
+    left:
+      x: 0.04
+      y: 0.11
+      z: 0.005
+    right:
+      x: -0.03
+      y: 0.11
+      z: -0.02
+  grasp_photo_settle_sec: 1.0
+  grasp_retract_vel_m_s: 0.6
+  head_pitch_deg: 38
+  offset:
+    left:
+      x: -0.07
+      y: -0.015
+      z: 0.005
+    right:
+      x: 0.0
+      y: -0.015
+      z: -0.005
+  photo_after_arrival_sec: 2.0
+  place_approach_vel_m_s: 0.3
+  place_hover_above_m: 0.06
+  place_retract_vel_m_s: 0.4
+  waist_x: 0.15
+  waist_z: 0.63

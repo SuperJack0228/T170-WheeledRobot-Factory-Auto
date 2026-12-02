@@ -241,3 +241,5 @@
     target_link_libraries(dispatch_decision_flow_test PRIVATE t170::configuration t170::telemetry t170::dispatch_inbox t170_arm_core)
     add_test(NAME dispatch_decision_flow_test COMMAND dispatch_decision_flow_test)
     set_tests_properties(dispatch_exception_test dispatch_decision_flow_test PROPERTIES TIMEOUT 10)
+    add_test(NAME runtime_package_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/runtime_package_test.py)
+    add_test(NAME rc1_upgrade_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/rc1_upgrade_test.py $<TARGET_FILE:t170_config_dump>)

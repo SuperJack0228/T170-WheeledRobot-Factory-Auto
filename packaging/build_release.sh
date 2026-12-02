@@ -13,8 +13,23 @@ cmake --build "$build" --parallel "${T170_BUILD_JOBS:-3}"
 mkdir -p -- "$build"
 # Check exactly this install, never libraries left over from a previous release.
 stage="$(mktemp -d "$build/install-check.XXXXXX")"
-trap 'rm -rf -- "$stage"' EXIT
+archive_check=""
+trap 'rm -rf -- "$stage"; if [[ -n "$archive_check" ]]; then rm -rf -- "$archive_check"; fi' EXIT
 cmake --install "$build" --prefix "$stage"
 "${T170_PYTHON:-python3}" "$root/packaging/check_runtime.py" "$stage" "$root" "$build/environment.lock.json"
+cp -- "$build/environment.lock.json" "$stage/environment.lock.json"
+"${T170_PYTHON:-python3}" "$root/tools/verify_runtime.py" "$stage" --create
+cp -- "$stage/runtime_files.json" "$build/runtime_files.json"
+runtime_name="$("${T170_PYTHON:-python3}" -c 'import json,sys;p=json.load(open(sys.argv[1]));print("t170-factory-"+p["version"]+"-"+p["system"]+"-"+p["architecture"])' "$stage/release.json")"
+runtime="$build/runtime/$runtime_name"
+if [[ -e "$runtime" ]]; then echo "通用运行目录已存在，不覆盖：$runtime" >&2; exit 2; fi
 cpack --config "$build/CPackConfig.cmake" -G TGZ -C Release -B "$build/packages"
+archive_check="$(mktemp -d "$build/archive-check.XXXXXX")"
+tar -xzf "$build/packages/$runtime_name.tar.gz" -C "$archive_check"
+"${T170_PYTHON:-python3}" "$root/tools/verify_runtime.py" "$archive_check/$runtime_name" --native
+rm -rf -- "$archive_check"
+archive_check=""
+mkdir -p -- "$build/runtime"
+mv -- "$stage" "$runtime"
 echo "运行包及 SHA256 位于 $build/packages"
+echo "rsync 使用未建档通用目录：$runtime"

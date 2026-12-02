@@ -22,6 +22,8 @@ from t170_common.config_workspace import ConfigWorkspace, atomic_write, workspac
 from t170_common.installation import initialize, RESOURCE_NAMES, rotate_reference_pixels, template_config
 from t170_common.task_offset_migration import migrate_task_offsets
 from t170_common.maintenance_workcells import migrate_catalog
+from t170_common.config_upgrade import (check_profile, shared_baseline, update_shared,
+    fill_missing_quick_fields, remove_foreign_profiles)
 
 
 def source_identity(source):
@@ -82,12 +84,12 @@ def migrate_nominal_parent(root, templates):
     return changed
 
 
-def migrate(root, templates, old_version, stamp):
+def migrate(root, templates, old_version, stamp, preserve_parameters=True):
     retired=[];changed_robots=[];offset_robots=[]
     for manifest in sorted((root/'config/deployments').glob('*.yaml')):
         doc=yaml.safe_load(manifest.read_text());robot=doc['robot_id']
         migrate_catalog(root,templates,doc)
-        if migrate_task_offsets(root,doc):offset_robots.append(robot)
+        if migrate_task_offsets(root,doc,preserve_values=preserve_parameters):offset_robots.append(robot)
         # Site data is shared by every robot and independent of its ID.
         relative='config/sites/'+doc['site_id']+'/conveyor_heights.yaml'
         target=(root/relative).resolve()
@@ -138,7 +140,7 @@ def migrate(root, templates, old_version, stamp):
     return changed_robots, retired, offset_robots
 
 
-def upgrade(package, root, backup_parent, source=None):
+def upgrade(package, root, backup_parent, source=None, expected_robot=None, preserve_parameters=True):
     package, root = Path(package).resolve(), Path(root).resolve()
     source = Path(source).resolve() if source is not None else root
     new = json.loads((package / 'release.json').read_text())
@@ -153,16 +155,18 @@ def upgrade(package, root, backup_parent, source=None):
         for directory in sorted({root, source}, key=str):
             locks.enter_context(ConfigWorkspace(directory).locked())
         try:
-            ConfigWorkspace(source).manifest()  # A fresh package is not a source.
+            _, selected = ConfigWorkspace(source).manifest()  # A fresh package is not a source.
         except ValueError as error:
             raise ValueError('旧配置未选择机器人档案；首次升级请使用 '
                              '--from-workspace /旧运行包或旧工作区目录') from error
         old = source_identity(source)
         old_version = old['version']
+        robot = check_profile(source, selected, expected_robot)
+        baseline = shared_baseline(source, old_version)
         stamp = datetime.now().strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
         backup = Path(backup_parent) / stamp
         backup.mkdir(parents=True)
-        shutil.copytree(source / 'config', backup / 'config', symlinks=True)
+        shutil.copytree(source / 'config', backup / 'config', symlinks=False)
         (backup / 'release.json').write_text(json.dumps(old, indent=2) + '\n')
         links = {name: os.readlink(root / name) if (root / name).is_symlink() else None
                  for name in RESOURCE_NAMES}
@@ -171,16 +175,25 @@ def upgrade(package, root, backup_parent, source=None):
             had_config = (root / 'config').exists()
             if had_config:
                 shutil.copytree(root / 'config', original, symlinks=True)
-            templates = original if root == package and had_config else template_config(package)
+            templates = template_config(package)
+            if templates == root / 'config':
+                templates = original if had_config else templates
             try:
                 if source != root:
                     if had_config:
                         shutil.rmtree(root / 'config')
-                    shutil.copytree(source / 'config', root / 'config', symlinks=True)
-                changed_robots, retired, offset_robots = migrate(root, templates, old_version, stamp)
+                    shutil.copytree(source / 'config', root / 'config', symlinks=False)
+                foreign_removed = remove_foreign_profiles(root, robot)
                 nominal_changed = migrate_nominal_parent(root, templates)
+                shared_changed, conflicts = update_shared(root, templates, baseline)
+                quick_extended = fill_missing_quick_fields(root, templates, robot) if (
+                    templates / 'robots/TH-T170C-0124/quick_params.yaml').is_file() else False
+                changed_robots, retired, offset_robots = migrate(root, templates, old_version, stamp, preserve_parameters)
                 initialize(package, root)
                 result = ConfigWorkspace(root)._apply(None)
+                if preserve_parameters and result.get('pending_model_calibrations'):
+                    raise ValueError('旧任务参考与当前工具模型不兼容，升级已回滚；原始标定已保留，不能静默忽略或改写指纹: ' +
+                                     ', '.join(result['pending_model_calibrations']))
             except BaseException:
                 if (root / 'config').exists():
                     shutil.rmtree(root / 'config')
@@ -196,6 +209,10 @@ def upgrade(package, root, backup_parent, source=None):
         result.update(version=new['version'], previous_version=old_version, backup=str(backup),
                       workspace=str(root), config=str(root / 'config'), source_workspace=str(source),
                       source_kind=old['source_kind'], nominal_parent_corrected=nominal_changed,
+                      robot_id=robot, robot_model=selected['robot_model'],
+                      preserved_robot_parameters=preserve_parameters,
+                      shared_config_updated=shared_changed, preserved_shared_overrides=conflicts,
+                      foreign_profiles_removed=foreign_removed, quick_fields_added=quick_extended,
                       camera_orientation_changed=changed_robots, retired_task_references=retired,
                       task_offsets_migrated=offset_robots,
                       message='升级完成，未启动硬件。图像方向改变的机器人需通过向导重新建立抓放参考。')
@@ -210,6 +227,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace',type=Path,help='目标配置目录，默认是当前运行包根目录')
     parser.add_argument('--from-workspace',type=Path,help='导入旧运行包、持久工作区或源码目录，原目录保持不变')
+    parser.add_argument('--robot-id',help='要求旧配置选中此机器人，防止从其他机器人导入')
     parser.add_argument('--robot-port',type=int,default=8099)
     parser.add_argument('--web-port',type=int,default=8080)
     args=parser.parse_args()
@@ -221,7 +239,11 @@ def main():
                     raise ValueError(name+'端口仍在监听，请先停止主程序和网页，再升级')
             except OSError:pass
         state=Path(os.environ.get('T170_STATE_DIR',str(Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'t170')))
-        result=upgrade(PACKAGE,args.workspace or workspace_root(),state/'config_backups',args.from_workspace)
+        expected=None
+        if args.robot_id:
+            from t170_common.fleet import canonical_robot_id
+            expected=canonical_robot_id(args.robot_id)
+        result=upgrade(PACKAGE,args.workspace or workspace_root(),state/'config_backups',args.from_workspace,expected_robot=expected)
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0
     except (OSError,ValueError,yaml.YAMLError,subprocess.SubprocessError) as error:
         print(str(error),file=sys.stderr);return 2

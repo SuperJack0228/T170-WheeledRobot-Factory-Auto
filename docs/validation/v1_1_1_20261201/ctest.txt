@@ -1,0 +1,125 @@
+Test project /tmp/t170-v1-audit-20261124/build
+      Start  1: arm_model_test
+ 1/60 Test  #1: arm_model_test .......................   Passed    0.04 sec
+      Start  2: arm_motion_policy_test
+ 2/60 Test  #2: arm_motion_policy_test ...............   Passed    0.06 sec
+      Start  3: arm_motion_timing_test
+ 3/60 Test  #3: arm_motion_timing_test ...............   Passed    0.06 sec
+      Start  4: differential_ik_test
+ 4/60 Test  #4: differential_ik_test .................   Passed    0.02 sec
+      Start  5: arm_stroke_test
+ 5/60 Test  #5: arm_stroke_test ......................   Passed    0.22 sec
+      Start  6: arm_io_test
+ 6/60 Test  #6: arm_io_test ..........................   Passed    0.02 sec
+      Start  7: conveyor_heights_test
+ 7/60 Test  #7: conveyor_heights_test ................   Passed    0.01 sec
+      Start  8: conveyor_identity_test
+ 8/60 Test  #8: conveyor_identity_test ...............   Passed    0.66 sec
+      Start  9: extrinsics_test
+ 9/60 Test  #9: extrinsics_test ......................   Passed    0.01 sec
+      Start 10: config_reload_test
+10/60 Test #10: config_reload_test ...................   Passed    0.08 sec
+      Start 11: config_workspace_test
+11/60 Test #11: config_workspace_test ................   Passed    8.26 sec
+      Start 12: release_layout_test
+12/60 Test #12: release_layout_test ..................   Passed    6.57 sec
+      Start 13: image_orientation_test
+13/60 Test #13: image_orientation_test ...............   Passed    0.00 sec
+      Start 14: upgrade_workspace_test
+14/60 Test #14: upgrade_workspace_test ...............   Passed    4.57 sec
+      Start 15: tray_descent_state_test
+15/60 Test #15: tray_descent_state_test ..............   Passed    0.00 sec
+      Start 16: common_paths_test
+16/60 Test #16: common_paths_test ....................   Passed    0.00 sec
+      Start 17: visual_servo_test
+17/60 Test #17: visual_servo_test ....................   Passed    0.00 sec
+      Start 18: visual_servo_runtime_test
+18/60 Test #18: visual_servo_runtime_test ............   Passed   10.26 sec
+      Start 19: retract_trajectory_test
+19/60 Test #19: retract_trajectory_test ..............   Passed    0.01 sec
+      Start 20: retreat_gate_test
+20/60 Test #20: retreat_gate_test ....................   Passed    0.04 sec
+      Start 21: grasp_execution_test
+21/60 Test #21: grasp_execution_test .................   Passed    0.01 sec
+      Start 22: visual_servo_config_test
+22/60 Test #22: visual_servo_config_test .............   Passed    0.04 sec
+      Start 23: tray_place_latency_test
+23/60 Test #23: tray_place_latency_test ..............   Passed    0.01 sec
+      Start 24: tray_acquisition_test
+24/60 Test #24: tray_acquisition_test ................   Passed    0.29 sec
+      Start 25: tray_localizer_test
+25/60 Test #25: tray_localizer_test ..................   Passed    0.25 sec
+      Start 26: python_runtime_paths_test
+26/60 Test #26: python_runtime_paths_test ............   Passed    0.35 sec
+      Start 27: lower_body_self_test
+27/60 Test #27: lower_body_self_test .................   Passed    0.00 sec
+      Start 28: public_module_headers_test
+28/60 Test #28: public_module_headers_test ...........   Passed    0.00 sec
+      Start 29: model_registry_test
+29/60 Test #29: model_registry_test ..................   Passed    0.00 sec
+      Start 30: python_vision_package_test
+30/60 Test #30: python_vision_package_test ...........   Passed    0.70 sec
+      Start 31: module_boundaries_test
+31/60 Test #31: module_boundaries_test ...............   Passed    0.10 sec
+      Start 32: joint_motion_test
+32/60 Test #32: joint_motion_test ....................   Passed    0.00 sec
+      Start 33: pose_math_test
+33/60 Test #33: pose_math_test .......................   Passed    0.00 sec
+      Start 34: placement_calibration_math_test
+34/60 Test #34: placement_calibration_math_test ......   Passed    0.03 sec
+      Start 35: placement_calibration_web_test
+35/60 Test #35: placement_calibration_web_test .......   Passed    0.64 sec
+      Start 36: web_profiles_test
+36/60 Test #36: web_profiles_test ....................   Passed    0.33 sec
+      Start 37: fleet_web_test
+37/60 Test #37: fleet_web_test .......................   Passed    3.77 sec
+      Start 38: task_result_test
+38/60 Test #38: task_result_test .....................   Passed    0.01 sec
+      Start 39: web_command_result_test
+39/60 Test #39: web_command_result_test ..............   Passed    0.63 sec
+      Start 40: placement_calibration_session_test
+40/60 Test #40: placement_calibration_session_test ...   Passed    0.09 sec
+      Start 41: calibration_hole_test
+41/60 Test #41: calibration_hole_test ................   Passed    0.08 sec
+      Start 42: dispatch_metrics_test
+42/60 Test #42: dispatch_metrics_test ................   Passed    0.04 sec
+      Start 43: dispatch_report_test
+43/60 Test #43: dispatch_report_test .................   Passed    0.04 sec
+      Start 44: deployment_test
+44/60 Test #44: deployment_test ......................   Passed    1.64 sec
+      Start 45: web_launcher_test
+45/60 Test #45: web_launcher_test ....................   Passed    0.51 sec
+      Start 46: arm_model_geometry_test
+46/60 Test #46: arm_model_geometry_test ..............   Passed    0.20 sec
+      Start 47: skills_contract_test
+47/60 Test #47: skills_contract_test .................   Passed    0.00 sec
+      Start 48: skills_contract_json_test
+48/60 Test #48: skills_contract_json_test ............   Passed    0.03 sec
+      Start 49: conveyor_skill_test
+49/60 Test #49: conveyor_skill_test ..................   Passed    0.00 sec
+      Start 50: tray_skill_service_test
+50/60 Test #50: tray_skill_service_test ..............   Passed    0.00 sec
+      Start 51: app_policy_test
+51/60 Test #51: app_policy_test ......................   Passed    0.00 sec
+      Start 52: factory_entrypoints_test
+52/60 Test #52: factory_entrypoints_test .............   Passed    0.29 sec
+      Start 53: factory_navigation_test
+53/60 Test #53: factory_navigation_test ..............   Passed    0.00 sec
+      Start 54: factory_assignment_test
+54/60 Test #54: factory_assignment_test ..............   Passed    0.00 sec
+      Start 55: dispatch_unload_test
+55/60 Test #55: dispatch_unload_test .................   Passed    0.00 sec
+      Start 56: dispatch_adapter_test
+56/60 Test #56: dispatch_adapter_test ................   Passed    0.11 sec
+      Start 57: dispatch_exception_test
+57/60 Test #57: dispatch_exception_test ..............   Passed    0.01 sec
+      Start 58: dispatch_decision_flow_test
+58/60 Test #58: dispatch_decision_flow_test ..........   Passed    0.01 sec
+      Start 59: runtime_package_test
+59/60 Test #59: runtime_package_test .................   Passed    0.14 sec
+      Start 60: rc1_upgrade_test
+60/60 Test #60: rc1_upgrade_test .....................   Passed    2.25 sec
+
+100% tests passed out of 60
+
+Total Test time (real) =  43.57 sec

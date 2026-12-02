@@ -12,11 +12,11 @@ conveyor:
   grasp_offset:
     left:
       x: 0.05
-      y: 0.12
+      y: 0.11
       z: 0.015
     right:
-      x: -0.03
-      y: 0.12
+      x: -0.02
+      y: 0.11
       z: -0.01
   grasp_photo_settle_sec: 1
   grasp_ready_close_ratio: 0.4
@@ -30,7 +30,7 @@ conveyor:
     right:
       x: 0.0
       y: -0.015
-      z: -0.005
+      z: 0.0
   photo_after_arrival_sec: 2.0
   place_approach_vel_m_s: 0.35
   place_hover_above_m: 0.06
@@ -91,7 +91,7 @@ head_grasp:
   return_vel_m_s: 0.4
   right_goal_x_offset: 0.0
   right_goal_y_offset: 0.0
-  right_grasp_z_offset_m: -0.02
+  right_grasp_z_offset_m: -0.015
   row1_rpy_deg:
     left:
     - 0

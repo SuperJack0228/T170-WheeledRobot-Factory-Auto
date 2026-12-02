@@ -49,6 +49,20 @@ def migrate_catalog(root, templates, manifest):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(templates / Path(relative).relative_to('config'), path)
+        # Old releases kept the selected stations in quick_params. Preserve
+        # those stations rather than inheriting the build robot's group.
+        quick = root / 'config/robots' / manifest['robot_id'] / 'quick_params.yaml'
+        old = yaml.safe_load(quick.read_text()).get('chassis', {})
+        if all(key in old for key in STATION_FIELDS):
+            catalog = load_catalog(path)
+            stations = {key: old[key] for key in STATION_FIELDS}
+            match = next((row for row in catalog['groups']
+                          if all(row[key] == stations[key] for key in STATION_FIELDS)), None)
+            if match is None:
+                match = dict(group=max(row['group'] for row in catalog['groups']) + 1, **stations)
+                catalog['groups'].append(match)
+            catalog['selected_group'] = match['group']
+            atomic_write(path, yaml.safe_dump(validate_catalog(catalog), sort_keys=False))
     load_catalog(path)
     manifest['files'].setdefault(RUNTIME_FILE, relative)
     # The four task stations now have a single owner: the selected site group.

@@ -32,7 +32,7 @@ def standardize_task_offsets(quick):
             'right': dict(x=0.0, y=-0.015, z=0.0)}
 
 
-def migrate_task_offsets(root, manifest):
+def migrate_task_offsets(root, manifest, preserve_values=False):
     """Called only inside the upgrade transaction, after the full backup."""
     root = Path(root).resolve()
 
@@ -57,9 +57,9 @@ def migrate_task_offsets(root, manifest):
         path = inside(name)
         data = yaml.safe_load(path.read_text())
         before = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
-        if pending and name == relative:
+        if pending and name == relative and not preserve_values:
             standardize_task_offsets(data)
-        if correct_right_y and name == relative:
+        if correct_right_y and name == relative and not preserve_values:
             for belt in ('conveyor','conveyor2'):
                 data[belt]['offset']['right']['y'] = -0.015
         grasp = data.get('head_grasp', {})
@@ -73,10 +73,10 @@ def migrate_task_offsets(root, manifest):
         after = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
         if before != after:
             atomic_write(path, after)
-    if pending:
+    if pending and not preserve_values:
         applied.append(REVISION)
-    if correct_right_y:
+    if correct_right_y and not preserve_values:
         applied.append(RIGHT_PLACE_Y_REVISION)
-    if pending or correct_right_y:
+    if (pending or correct_right_y) and not preserve_values:
         atomic_write(receipt, yaml.safe_dump(history, sort_keys=False, allow_unicode=True))
-    return pending or correct_right_y
+    return (pending or correct_right_y) and not preserve_values

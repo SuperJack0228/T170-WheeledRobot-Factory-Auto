@@ -100,7 +100,7 @@ struct Config {
     // Compatibility field; effective model/driver limits are always enforced.
     bool enforce_sdk_joint_limits = true;
     double max_joint_excursion_rad = 0.70;
-    double max_joint_lead_rad = 0.08;
+    double max_joint_lead_rad = 0.10;
     double max_joint_speed_rad_s = 0.45;
     double max_joint_accel_rad_s2 = 2.0;
     double max_orientation_error_rad = 0.05235987756;
@@ -108,7 +108,7 @@ struct Config {
     double solver_rotation_tolerance_rad = 0.00872664626;
     int max_solver_failures = 5;
     int stable_frames = 2;
-    double min_confidence = 0.45;
+    double min_confidence = 0.30;
     // Conveyor grasp only. Tray grasp and place keep min_confidence.
     double belt_min_confidence = 0.25;
     double acquire_radius_px = 180.0;

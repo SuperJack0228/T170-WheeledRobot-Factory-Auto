@@ -1,6 +1,6 @@
-# T170 V1.1.0 部署与参数操作
+# T170 V1.1.1 部署与参数操作
 
-版本 1.1.0。程序和持久配置同目录，运行包日志及快照独立保存，源码调试日志按日期保存到 field_logs。`move_box_params.yaml` 已退出当前运行链路。当前构建、发布与首次部署见 [V1.1.0 发布部署](V1_1_RELEASE.md)，已有机器人升级见 [运行包升级说明](PACKAGE_UPGRADE.md)，十台机床高度配置见 [信息码与高度绑定](CONVEYOR_HEIGHT_BINDINGS.md)。
+版本 1.1.1。程序和持久配置同目录，运行包日志及快照独立保存，源码调试日志按日期保存到 field_logs。`move_box_params.yaml` 已退出当前运行链路。120 构建、GitHub 发布与 124 升级见 [V1.1.1 发布部署](V1_1_1_RELEASE.md)，十台机床高度配置见 [信息码与高度绑定](CONVEYOR_HEIGHT_BINDINGS.md)。旧机升级默认保留本机参数，不再自动执行历史偏置清零。
 
 ## 现场开发迭代
 

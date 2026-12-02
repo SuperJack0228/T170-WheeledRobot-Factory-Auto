@@ -12,6 +12,9 @@ from unittest.mock import patch
 from types import SimpleNamespace
 import importlib.util
 import yaml
+import platform
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'python'))
+from t170_common.runtime_package import create as create_runtime_manifest, verify as verify_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = Path(sys.argv.pop(1)).resolve()
@@ -54,7 +57,8 @@ class InstalledLayoutTest(unittest.TestCase):
             fake = fixture / 't170_factory'
             fake.write_text('#!' + sys.executable + '\nimport os,json\nfrom pathlib import Path\np=Path(os.environ["T170_ROOT"]);(p/"launch_record.json").write_text(json.dumps(dict(os.environ)))\n')
             fake.chmod(0o755)
-            (fixture / 'release.json').write_text('{"version":"layout-test","test_fixture":true}\n')
+            (fixture / 'release.json').write_text(json.dumps(dict(version='layout-test',test_fixture=True,
+                system=platform.system(),architecture=platform.machine()))+'\n')
             cmake = f'''cmake_minimum_required(VERSION 3.16)
 project(layout_test NONE)
 set(T170_PACKAGING_RESOURCES_ONLY ON)
@@ -62,6 +66,7 @@ include("{ROOT}/cmake/T170Packaging.cmake")
 t170_install_resources("{resources}")
 install(PROGRAMS "{fake}" "{CHECKER}" DESTINATION bin)
 install(FILES "{fixture}/release.json" DESTINATION .)
+install(FILES "{base / 'build'}/runtime_files.json" DESTINATION . OPTIONAL)
 set(CPACK_PACKAGE_NAME layout-test)
 set(CPACK_PACKAGE_VERSION 0.0.0)
 set(CPACK_GENERATOR TGZ)
@@ -71,6 +76,8 @@ include(CPack)
             build = base / 'build'; install = base / 'install'
             subprocess.run(['cmake','-S',str(fixture),'-B',str(build)],check=True,capture_output=True)
             subprocess.run(['cmake','--install',str(build),'--prefix',str(install)],check=True,capture_output=True)
+            create_runtime_manifest(install)
+            shutil.copyfile(install/'runtime_files.json',build/'runtime_files.json')
             subprocess.run(['cpack','--config',str(build/'CPackConfig.cmake'),'-B',str(base/'archive')],check=True,capture_output=True)
             archives=list((base/'archive').glob('*.tar.gz'))
             self.assertEqual(len(archives),1)
@@ -79,6 +86,7 @@ include(CPack)
             contents=list(extracted.iterdir());self.assertEqual(len(contents),1)
             package=base/'relocated package';contents[0].rename(package)
             shutil.rmtree(install);shutil.rmtree(fixture);shutil.rmtree(build);shutil.rmtree(resources)
+            self.assertEqual(verify_runtime(package)['version'],'layout-test')
             self.assertFalse((package / 'src').exists())
             self.assertFalse((package / 'assets/models/archive').exists())
             self.assertTrue((package / 'assets/models/best1130.pt').is_file())
@@ -90,6 +98,8 @@ include(CPack)
             self.assertTrue((package / 'docs/V1_1_RELEASE.md').is_file())
             self.assertFalse((package / 'config/.web-token').exists())
             self.assertFalse((package / 'config/.fleet-tokens.yaml').exists())
+            self.assertFalse((package / 'config/robots/TH-T170C-0120').exists())
+            self.assertTrue((package / 'share/config-template/deployment.yaml').is_file())
             self.assertTrue((package / 'config').is_dir())
             self.assertFalse((package / 'config').is_symlink())
             self.assertFalse((package / 'share/config').exists())

@@ -243,7 +243,7 @@ class UpgradeTest(unittest.TestCase):
         site=yaml.safe_load(workcells.read_text());site['conveyor2']['prefer_belt']='belt0'
         workcells.write_text(yaml.safe_dump(site))
         pixels=(robot/'reference_pixels.yaml').read_bytes()
-        result=upgrade_module.upgrade(self.new,self.root,self.base/'backups')
+        result=upgrade_module.upgrade(self.new,self.root,self.base/'backups',preserve_parameters=False)
         self.assertEqual(result['task_offsets_migrated'],['TH-T170C-0120'])
         self.assertEqual((Path(result['backup'])/'config/robots/TH-T170C-0120/quick_params.yaml').read_bytes(),before)
         data=yaml.safe_load(quick.read_text())
@@ -300,7 +300,7 @@ class UpgradeTest(unittest.TestCase):
             data[belt]['offset']['right']['y']=.015
             data[belt]['grasp_offset']['left']['x']=.051
         quick.write_text(yaml.safe_dump(data))
-        upgrade_module.upgrade(self.new,self.root,self.base/'backups')
+        upgrade_module.upgrade(self.new,self.root,self.base/'backups',preserve_parameters=False)
         data=yaml.safe_load(quick.read_text())
         self.assertEqual(data['tray']['z_ref_m'],-.625)
         for belt in ('conveyor','conveyor2'):
