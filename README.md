@@ -81,7 +81,7 @@ packaging/             安装打包预留
 | Python 依赖 | 见 [requirements.txt](python/requirements.txt) |
 | 机器人依赖 | 手臂、腰腿、设备、底盘及调度 SDK，见 [依赖清单](dependencies/README.md) |
 
-在已配置 SDK 与视觉环境的机器人主机上执行：
+在已配置 SDK 与视觉环境的机器人上执行：
 
 ```bash
 cmake -S . -B build_robot -DCMAKE_BUILD_TYPE=Release
@@ -138,7 +138,7 @@ ctest --test-dir build_tests --output-on-failure
 
 离线检查覆盖控制、轨迹交接、孔位定位、配置、标定、技能、任务接口和统计。完整 SDK 链接、实机精度、连续运行成功率及节拍单独验收。
 
-## 技术文档
+## 技术文档(快速了解或上手）
 
 | 文档 | 内容 |
 | --- | --- |
