@@ -1,6 +1,8 @@
 #pragma once
 #include <memory>
 #include <string>
+#include <array>
+#include <optional>
 
 namespace t170::integration::dispatch {
 inline constexpr char kReportRetry[] = "RETRY";
@@ -10,6 +12,12 @@ struct Snapshot {
     bool is_map_updated=false;
     std::string raw_material_point,well_done_point,standby_point,charge_point;
     std::string sequence_one_port_one,sequence_one_port_two,sequence_two_port_one,sequence_two_port_two;
+};
+struct ManipulatorStatus {
+    // Actual output-shaft device angles in degrees, never SDK model angles.
+    // Missing observations do not overwrite the SDK's last measured state.
+    std::optional<std::array<float,7>> left_joint_angles_deg,right_joint_angles_deg;
+    std::optional<bool> is_gripper_open; // true only when both sides are open.
 };
 class Client {
 public:
@@ -37,6 +45,7 @@ public:
     virtual Snapshot snapshot() const=0;
     virtual void update_pose(double x,double y,double yaw,const std::string &station)=0;
     virtual void update_battery(int percent)=0;
+    virtual void update_manipulators(const ManipulatorStatus &)=0;
     virtual void mark_map_current()=0;
 };
 std::unique_ptr<Gateway> make_robot_client_gateway();

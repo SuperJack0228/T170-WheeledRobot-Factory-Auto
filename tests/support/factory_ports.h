@@ -42,6 +42,7 @@ public:
     t170::integration::dispatch::Snapshot snapshot() const override{return state;}
     void update_pose(double,double,double,const std::string &) override{}
     void update_battery(int) override{}
+    void update_manipulators(const t170::integration::dispatch::ManipulatorStatus &) override{}
     void mark_map_current() override{state.is_map_updated=false;}
 };
 }

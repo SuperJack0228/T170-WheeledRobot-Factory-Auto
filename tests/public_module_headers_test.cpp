@@ -31,6 +31,7 @@
 #include "t170/integration/dispatch/inbox.h"
 #include "t170/telemetry/factory_status.h"
 #include "t170/telemetry/dispatch_metrics.h"
+#include "t170/telemetry/manipulator_feedback.h"
 #include <type_traits>
 #include <iostream>
 int main() {

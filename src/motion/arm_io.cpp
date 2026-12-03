@@ -8,6 +8,7 @@
 #include <thread>
 #include <iostream>
 #include "t170/motion/feedback_filter.h"
+#include "t170/telemetry/manipulator_feedback.h"
 #include <stdexcept>
 
 namespace wrist_servo {
@@ -26,6 +27,9 @@ bool read_joint_feedback(int hand,Joints &q) {
             const double now=std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
             if(filter[hand].accept(candidate,now,bounds.minimum,bounds.maximum,d.velocity)) {
                 if(rejected[hand])std::clog<<"[joint_feedback] hand="<<hand<<" recovered rejected_frames="<<rejected[hand]<<'\n';
+                std::array<double,7> measured_device;
+                for(int j=0;j<7;++j)measured_device[j]=device(j);
+                t170::telemetry::manipulator_feedback_cache().publish(hand,measured_device);
                 rejected[hand]=0;q=candidate;return true;
             }
             if(++rejected[hand]<=3 || rejected[hand]%100==0)

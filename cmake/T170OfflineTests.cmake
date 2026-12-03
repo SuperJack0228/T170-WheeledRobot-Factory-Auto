@@ -228,6 +228,12 @@
     target_include_directories(dispatch_unload_test PRIVATE include ${T170_ARM_INCLUDE_DIR} ${T170_EIGEN_INCLUDE_DIR} ${T170_LOWER_BODY_ROOT}/include ${OpenCV_INCLUDE_DIRS})
     target_link_libraries(dispatch_unload_test PRIVATE t170::configuration t170::telemetry)
     add_test(NAME dispatch_unload_test COMMAND dispatch_unload_test)
+    add_executable(dispatch_manipulator_test tests/dispatch_manipulator_test.cpp
+        src/tasks/status_reporter.cpp src/tasks/context.cpp)
+    target_include_directories(dispatch_manipulator_test PRIVATE include ${T170_ARM_INCLUDE_DIR}
+        ${T170_EIGEN_INCLUDE_DIR} ${T170_LOWER_BODY_ROOT}/include ${OpenCV_INCLUDE_DIRS})
+    target_link_libraries(dispatch_manipulator_test PRIVATE Threads::Threads)
+    add_test(NAME dispatch_manipulator_test COMMAND dispatch_manipulator_test)
     add_executable(dispatch_adapter_test tests/dispatch_adapter_test.cpp
         src/integration/dispatch/robot_client_adapter.cpp)
     # The test double MUST NOT leak into t170_dispatch_adapter/robot_platform.

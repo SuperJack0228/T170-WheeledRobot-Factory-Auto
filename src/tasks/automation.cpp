@@ -566,6 +566,11 @@ int run_dispatch_mode()
     board_begin(std::string(dispatch_msg::kDefaultHost) + ":" +
                     std::to_string(dispatch_msg::kDefaultPort),
                 ch.robot_type + " / " + ch.sequence_number);
+    // Populate measured state before the SDK starts its first POSE message,
+    // even if the background reporter is waiting on the chassis connection.
+    try {publish_dispatch_manipulators();}
+    catch(const std::exception &e){std::cerr<<"[dispatch_telemetry] initial publication skipped: "<<e.what()<<'\n';}
+    catch(...){std::cerr<<"[dispatch_telemetry] initial publication skipped\n";}
     int rc = -4;
     {
         DispatchConsole console;

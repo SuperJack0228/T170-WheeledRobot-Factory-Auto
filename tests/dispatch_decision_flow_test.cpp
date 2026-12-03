@@ -67,6 +67,7 @@ void hardware_abort_sleep_ms(int ms){
 namespace move_box {void tray1_far_band_clear(){}}
 namespace orch {
 int recover_tray_ready(){return 0;}
+void publish_dispatch_manipulators(){}
 int recover_belt_ready(const ConveyorStationConfig &){return 0;}
 
 bool read_pose_before_dispatch(double &,double &,double &){return true;}
