@@ -51,7 +51,8 @@ int main(){try {
     orch::publish_dispatch_manipulators();check(!gateway.publications,"maintenance mode published manipulator state");
     active=true;orch::publish_dispatch_manipulators();
     check(gateway.publications==1 && !gateway.latest.left_joint_angles_deg &&
-          !gateway.latest.right_joint_angles_deg && gateway.latest.is_gripper_open==true,"unmeasured arm was replaced with zeros");
+          !gateway.latest.right_joint_angles_deg && gateway.latest.is_left_gripper_open==true &&
+          gateway.latest.is_right_gripper_open==true,"unmeasured arm was replaced with zeros");
     auto &cache=manipulator_feedback_cache();
     std::array<double,7> left{-.5,.8,-1.,1.2,1.4,-1.6,2.},right{.6,-.9,1.1,-1.3,-1.5,1.7,-2.1};
     cache.publish(0,left);cache.publish(1,right);
@@ -61,11 +62,14 @@ int main(){try {
         check(std::abs(gateway.latest.right_joint_angles_deg->at(j)-right[j]*rad2deg)<1e-4,"right order/sign/degree conversion");
     }
     feedbacks[1].position_rad=1.3;orch::publish_dispatch_manipulators();
-    check(gateway.latest.is_gripper_open==false,"one closed gripper did not clear the shared switch");
+    check(gateway.latest.is_left_gripper_open==true && gateway.latest.is_right_gripper_open==false,
+          "right close changed the left gripper state");
     feedbacks[1].position_rad=3.;orch::publish_dispatch_manipulators();
-    check(gateway.latest.is_gripper_open==true,"release opening failed to set both-open");
+    check(gateway.latest.is_left_gripper_open==true && gateway.latest.is_right_gripper_open==true,
+          "right release did not update only the right gripper");
     feedbacks[0].io_ok=false;orch::publish_dispatch_manipulators();
-    check(gateway.latest.is_gripper_open==false,"missing feedback asserted both open");
+    check(!gateway.latest.is_left_gripper_open.has_value() && gateway.latest.is_right_gripper_open==true,
+          "missing left feedback cleared the right gripper or invented a left state");
     active=false;const int previous=gateway.publications;
     orch::publish_dispatch_manipulators();check(gateway.publications==previous,"publication continued after dispatch exit");
     active=true;gateway.throw_on_publish=true;
@@ -76,5 +80,5 @@ int main(){try {
     orch::stop_chassis_status_reporter();
     check(gateway.publications>=previous+2,"telemetry exception killed the background reporter");
     orch::g_hw=nullptr;t170::tasks::bind_services(nullptr);
-    std::cout<<"dispatch telemetry: measured device degrees, both-open switch, invalid samples and maintenance gating passed; no device transport linked\n";
+    std::cout<<"dispatch telemetry: measured device degrees, per-hand gripper switches, invalid samples and maintenance gating passed; no device transport linked\n";
 }catch(const std::exception &e){std::cerr<<e.what()<<'\n';return 1;}}

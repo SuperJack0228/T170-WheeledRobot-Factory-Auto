@@ -58,9 +58,4 @@ public:
         return state_;
     }
 };
-inline std::optional<bool> both_grippers_open(std::optional<bool> left,std::optional<bool> right) {
-    if((left && !*left) || (right && !*right))return false;
-    if(left && right)return *left && *right;
-    return {}; // Keep the SDK's previous value if the state is unknown.
-}
 } // namespace t170::telemetry

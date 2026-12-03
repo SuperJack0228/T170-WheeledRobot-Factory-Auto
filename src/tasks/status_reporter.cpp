@@ -51,18 +51,17 @@ void publish_dispatch_manipulators()
     }
     // feedback() only copies the gripper controller's cached state under its
     // short mutex; it never opens the port or sends a gripper command.
+    // An invalid sample leaves that hand unset; the other hand still updates.
     static t170::telemetry::GripperOpenSwitch switches[2];
-    std::optional<bool> open[2];
     if(g_hw->g) {
         const auto &cfg=g_hw->g->config();
         for(int hand=0;hand<2;++hand) {
             const auto fb=g_hw->g->feedback(hand==0?gripper::Side::Left:gripper::Side::Right);
-            open[hand]=switches[hand].update(fb.position_rad,cfg.open_position_rad,cfg.close_position_rad,
+            const auto open=switches[hand].update(fb.position_rad,cfg.open_position_rad,cfg.close_position_rad,
                 fb.have_feedback && fb.io_ok && fb.merror==0);
+            (hand==0?status.is_left_gripper_open:status.is_right_gripper_open)=open;
         }
     }
-    // The SDK has one switch. Unknown/missing feedback cannot assert both open.
-    status.is_gripper_open=t170::telemetry::both_grippers_open(open[0],open[1]).value_or(false);
     dispatch_gateway().update_manipulators(status);
 }
 
@@ -104,7 +103,7 @@ void start_chassis_status_reporter()
     if(reporter_thread.joinable()) return;
     reporter_stopping=false;
     reporter_thread=std::thread(chassis_status_loop);
-    std::cout << "[orch] 状态缓存更新已启动：2Hz 底盘/电量/站名；调度期间同步双臂实测电机角(度)和双爪开关，沿用SDK的2秒发送周期\n";
+    std::cout << "[orch] 状态缓存更新已启动：2Hz 底盘/电量/站名；调度期间同步双臂实测电机角(度)和左右夹爪开合，沿用SDK的2秒发送周期\n";
 }
 }
 

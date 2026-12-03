@@ -51,7 +51,8 @@ public:
     void update_manipulators(const ManipulatorStatus &status) override {
         if(status.left_joint_angles_deg)RobotClient::left_joint_angles=*status.left_joint_angles_deg;
         if(status.right_joint_angles_deg)RobotClient::right_joint_angles=*status.right_joint_angles_deg;
-        if(status.is_gripper_open)RobotClient::is_gripper_open=*status.is_gripper_open;
+        if(status.is_left_gripper_open)RobotClient::is_left_gripper_open=*status.is_left_gripper_open;
+        if(status.is_right_gripper_open)RobotClient::is_right_gripper_open=*status.is_right_gripper_open;
     }
     void mark_map_current() override{RobotClient::is_map_updated=false;}
 };

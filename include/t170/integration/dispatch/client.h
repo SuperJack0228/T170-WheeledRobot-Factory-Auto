@@ -17,7 +17,9 @@ struct ManipulatorStatus {
     // Actual output-shaft device angles in degrees, never SDK model angles.
     // Missing observations do not overwrite the SDK's last measured state.
     std::optional<std::array<float,7>> left_joint_angles_deg,right_joint_angles_deg;
-    std::optional<bool> is_gripper_open; // true only when both sides are open.
+    // Each side is published on its own. A missing sample leaves that side unset
+    // so the SDK keeps its last confirmed value.
+    std::optional<bool> is_left_gripper_open,is_right_gripper_open;
 };
 class Client {
 public:

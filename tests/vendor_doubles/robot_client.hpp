@@ -12,7 +12,7 @@ public:
         sequence_one_port_one,sequence_one_port_two,sequence_two_port_one,sequence_two_port_two,current_point;
     inline static float x=0,y=0,angle=0;
     inline static std::array<float,7> left_joint_angles{},right_joint_angles{};
-    inline static bool is_gripper_open=false;
+    inline static bool is_left_gripper_open=false,is_right_gripper_open=false;
     inline static int power_percent=0,last_timeout=0,acks=0;
     inline static std::string last_exception_message,next_exception_result="RETRY";
     inline static std::string last_type,last_serial;
