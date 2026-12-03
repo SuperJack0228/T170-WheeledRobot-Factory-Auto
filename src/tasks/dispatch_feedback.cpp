@@ -37,7 +37,7 @@ namespace {
 
 }
 
-int dispatch_report(DispatchClient &client, DispatchNote note, const char *what)
+static int dispatch_report_once(DispatchClient &client, DispatchNote note, const char *what)
 {
     const char *state = dispatch_msg::DONE;
     if (note == DispatchNote::PlaceHand)
@@ -64,7 +64,7 @@ int dispatch_report(DispatchClient &client, DispatchNote note, const char *what)
     return 0;
 }
 
-int dispatch_report_now(DispatchClient &client, DispatchNote note, const char *what)
+static int dispatch_report_now_once(DispatchClient &client, DispatchNote note, const char *what)
 {
     const char *state = dispatch_msg::DONE;
     if (note == DispatchNote::PlaceHand)
@@ -88,6 +88,13 @@ int dispatch_report_now(DispatchClient &client, DispatchNote note, const char *w
     }
     std::cout << "[dispatch] 已发送 " << state << std::endl;
     return 0;
+}
+
+int dispatch_report(DispatchClient &client,DispatchNote note,const char *what) {
+    return retry_action(std::string(what)+"：完成上报",[&]{return dispatch_report_once(client,note,what);});
+}
+int dispatch_report_now(DispatchClient &client,DispatchNote note,const char *what) {
+    return retry_action(std::string(what)+"：完成上报",[&]{return dispatch_report_now_once(client,note,what);});
 }
 
 namespace {
@@ -115,6 +122,9 @@ void dispatch_send(DispatchClient &client, const char *name, bool sent)
 
 int dispatch_report_ex(DispatchClient &client, const char *zh)
 {
+    if(t170::tasks::active_recovery)
+        return dispatch_recover_execution(client,zh?zh:"执行异常",-1,
+                                           t170::tasks::active_recovery->preparation);
     using t170::integration::dispatch::kReportOffline;
     using t170::integration::dispatch::kReportRetry;
     using t170::integration::dispatch::kReportSkip;
@@ -178,7 +188,7 @@ int dispatch_report_ex(DispatchClient &client, const char *zh)
 int dispatch_belt_vision_again(DispatchClient &client, int &vision_retry, const char *what)
 {
     const char *name = (what && what[0]) ? what : "传送带";
-    if (vision_retry > 0)
+    if (vision_retry > 0 && !t170::tasks::active_recovery)
     {
         --vision_retry;
         timing_event("retry","belt_perception","retrying",what?what:"");

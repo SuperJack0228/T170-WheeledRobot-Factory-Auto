@@ -12,10 +12,11 @@
 namespace orch {
 int dispatch_load(DispatchClient &client)
 {
-    const TaskPoints points = read_task_points();
-
-    if (!task_points_ready(dispatch_msg::TASK_LOAD, points))
-        return kDispatchPointsMissing;
+    TaskPoints points;
+    const int points_rc=retry_action("获取作业站点",[&]{
+        points=read_task_points();return task_points_ready(dispatch_msg::TASK_LOAD,points)?0:kDispatchPointsMissing;
+    },[]{return 0;});
+    if(points_rc!=0)return points_rc;
     StationOverride stations(g_move_cfg.chassis);
     g_move_cfg.chassis.tray_station = points.raw;
     g_move_cfg.chassis.belt_station = points.load;
@@ -50,21 +51,16 @@ int dispatch_load(DispatchClient &client)
                 [&]() { return client.apply_place_raw_material(kDispatchApplyTimeoutMs); });
         });
     };
-    int grasp_rc = 0;
-    for (int attempt = 0;; ++attempt)
-    {
-        grasp_rc = vision_grasp_existing_pipeline();
-        if (grasp_rc != kVisionQrFail)
-            break;
-        std::cerr << "[dispatch] 上料抓取 料盘二维码解算失败\n";
-        const int choice = dispatch_report_ex(client, "二维码识别错误");
-        if (choice != 0)
-        {
-            grasp_rc = choice;
-            break;
+    const int grasp_rc=retry_action("料盘抓取",[&]{
+        const int code=vision_grasp_existing_pipeline();
+        if(code==1 || code==2) {
+            if(g_hw->last_grasped_r || g_hw->last_grasped_l)return 0;
+            if(g_load_parts_seen==0)dispatch_send(client,dispatch_msg::RAW_MATERIAL_EMPTY,client.raw_material_empty());
+            g_hw->last_task_error="料盘未抓到零件，保持准备位等待处理";
+            return -35;
         }
-        board_activity("选择重试，再拍一次料盘");
-    }
+        return code;
+    },recover_tray_ready);
     g_on_grasp_depart = nullptr;
     if (grasp_rc < 0 || grasp_rc == kDispatchTaskSkip || grasp_rc == kDispatchOffline ||
         grasp_rc == kDispatchReportFailed)
@@ -83,10 +79,11 @@ int dispatch_load(DispatchClient &client)
         return grasp_rc == 0 ? 1 : grasp_rc;
     if (!g_grasp_departed)
     {
-        if (go_home(*g_hw->arm_r, *g_hw->arm_l) != 0)
-            return -5;
-        if (chassis_goto_station(g_move_cfg.chassis.belt_station) != 0)
-            return -6;
+        const int prep=retry_action("抓取后回准备位",recover_tray_ready,recover_tray_ready);
+        if(prep!=0)return prep;
+        const int travel=retry_action("去传送带一",[&]{return chassis_goto_station(g_move_cfg.chassis.belt_station);},
+            [&]{return recover_belt_ready(g_move_cfg.conveyor);});
+        if(travel!=0)return travel;
     }
     else
         std::cout << "[dispatch] 上料抓取收手时腰已在拍照前伸，底盘已经去 "

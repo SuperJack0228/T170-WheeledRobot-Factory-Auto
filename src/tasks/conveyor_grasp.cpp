@@ -63,7 +63,7 @@ static int go_belt_grasp_attempt(
     bool from_place, const ConveyorStationConfig &c, const std::string &station, const char *tag,
     int only_hand, const std::function<int(bool is_right)> &on_grasped,
     bool photo_settle, const std::string &depart_after_right,
-    const std::function<void(bool is_right)> &on_lift, int &empty_mask)
+    const std::function<void(bool is_right)> &on_lift, int &empty_mask,int &requested_mask)
 {
     empty_mask = 0;
     // 新一轮抓取先清掉上次路上降腰的标记，避免误跳过料盘二准备。
@@ -289,6 +289,7 @@ static int go_belt_grasp_attempt(
                   << "抓取点，不往码上走\n";
         return kVisionQrFail;
     }
+    requested_mask=(hand!=1?1:0) | (hand!=0 && !right_arm_motors_locked()?2:0);
     if (aborted())
         return -4;
 
@@ -405,6 +406,7 @@ static int go_belt_grasp_attempt(
             is_right?det.grasp_rx:det.grasp_lx,is_right?det.grasp_ry:det.grasp_ly,
             is_right?det.grasp_rz:det.grasp_lz,c);
         const auto result=t170::skills::execute_conveyor_grasp(context,request,{aborted,{}});
+        g_hw->last_skill_result=result;
         std::cout<<"[skill_result] "<<t170::skills::to_json(result)<<'\n';
         const auto &hand=result.hands[is_right?1:0];
         if(hand.action_completed) (is_right?g_hw->last_grasped_r:g_hw->last_grasped_l)=true;
@@ -674,12 +676,29 @@ int go_belt_grasp(
     const char *name = (tag && tag[0]) ? tag : "belt_grasp";
     int hand = only_hand;
     bool stood_retry = false;
+    int requested_mask=0;
     for (int attempt = 0;; ++attempt)
     {
         int empty_mask = 0;
-        const int rc = go_belt_grasp_attempt(
-            attempt == 0 ? from_place : true, c, station, tag, hand, on_grasped,
-            attempt == 0 ? photo_settle : true, depart_after_right, on_lift, empty_mask);
+        const int rc = retry_action(std::string(name)+"：抓取／撤离",[&]() -> int {
+            bool adapted=false;
+            for(;;){
+            if((adapted || (t170::tasks::active_recovery && t170::tasks::active_recovery->attempt>0)) && requested_mask){
+                const int held=(g_hw->last_grasped_l?1:0)|(g_hw->last_grasped_r?2:0);
+                const int pending=requested_mask & ~held;
+                if(!pending)return 0; // Both grasps completed; preparation already finished retreat.
+                hand=pending==1?0:pending==2?1:-1;
+            }
+            const int code=go_belt_grasp_attempt(
+            attempt == 0 && !adapted ? from_place : true, c, station, tag, hand, on_grasped,
+            attempt == 0 ? photo_settle : true, depart_after_right, on_lift, empty_mask,requested_mask);
+            if(code==kBeltReachFail && g_hw->last_skill_result && g_hw->last_skill_result->native_code==-41 &&
+                try_belt_reach_forward(c)){adapted=true;continue;}
+            return code;
+            }
+        },[&]{return recover_belt_ready(c);},[](int code){
+            return code>=0; // Domain events (empty/no part/QR) are resolved by dispatch_pick_pair.
+        });
         timing_event("grasp_attempt",name,rc==0 && empty_mask==0?"success":"failed",station,
                      {{"attempt",double(attempt+1)},{"code",double(rc)},{"empty_mask",double(empty_mask)}});
         if (rc != 0)

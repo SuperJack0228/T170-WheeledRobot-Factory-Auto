@@ -241,8 +241,9 @@ int play_joint_return(Arm &arm,const wrist_servo::Joints &ready,
     // This configuration is the common cap; callers may slow down, never hide
     // a 1.8x/2x increase beyond it. TCP speed is independently honoured below.
     const double scale=std::isfinite(limit_scale) && limit_scale>0 ? std::min(limit_scale,1.) : 1.;
-    const t170::motion::JointMotionLimits limits{c.max_joint_velocity_rad_s*scale,
+    t170::motion::JointMotionLimits limits{c.max_joint_velocity_rad_s*scale,
         c.max_joint_acceleration_rad_s2*scale,c.max_joint_jerk_rad_s3*scale};
+    if(std::string(stage)=="home_joint")limits=t170::motion::home_joint_limits(limits,c.home_time_scale);
     auto path=t170::motion::time_joint_path(knots,k_arm_traj_dt,limits);
     if(path.rows()<2) return -16;
     double peak_tcp=0;

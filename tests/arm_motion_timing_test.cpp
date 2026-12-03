@@ -118,6 +118,13 @@ void arrival_tests() {
     }
     auto settled=coarse_goal;settled(0,3)=.17;
     require(coarse(settled),"coarse preparation stability gate became too strict");
+    CartesianArrivalGate transit(coarse_goal,.05,.0873,.0025,.005);
+    auto drifting=coarse_goal;drifting(0,3)=.17;
+    require(!transit(drifting),"coarse transit needs a measured settling sample");
+    drifting(0,3)=.176;
+    require(!transit(drifting),"fast-moving coarse preparation was accepted");
+    drifting(0,3)=.178;
+    require(transit(drifting),"coarse transit still waits for submillimetre standstill");
     auto invalid=target;invalid(0,3)=NAN;require(!fine(invalid),"nonfinite feedback accepted");
 }
 int main(int argc,char **argv) {try {

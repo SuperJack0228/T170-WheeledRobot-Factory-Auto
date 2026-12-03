@@ -18,6 +18,7 @@ set(T170_TASK_SOURCES
     src/tasks/place_sequence.cpp
     src/tasks/preparation.cpp
     src/tasks/recovery.cpp
+    src/tasks/action_recovery.cpp
     src/tasks/runtime_state.cpp
     src/tasks/status_reporter.cpp
     src/tasks/transfer.cpp

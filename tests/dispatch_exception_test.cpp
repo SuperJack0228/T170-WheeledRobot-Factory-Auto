@@ -6,7 +6,8 @@
 #include <stdexcept>
 MoveBoxConfig g_move_cfg;
 namespace {
-bool aborted=false,io_fault=false;
+std::atomic<bool> aborted{false},io_fault{false};
+std::atomic<int> slept_ms{0};
 int clears=0;
 factory_test::Chassis chassis;
 factory_test::Gateway gateway;
@@ -28,9 +29,17 @@ struct Client : factory_test::Client {
         return response;
     }
 };
+struct DeferredClient : Client {
+    std::atomic<bool> entered{false},allow_reply{false};
+    std::string report_exception(const std::string &text) override {
+        entered=true;
+        while(!allow_reply.load())std::this_thread::yield();
+        return Client::report_exception(text);
+    }
+};
 }
 bool hardware_abort_requested(){return aborted;}
-void hardware_abort_sleep_ms(int){}
+void hardware_abort_sleep_ms(int ms){slept_ms+=ms;std::this_thread::yield();}
 bool can_io_faulted(){return io_fault;}
 std::string can_io_fault_message(){return "synthetic motor disconnect";}
 void can_io_fault_clear(){++clears;io_fault=false;}
@@ -77,6 +86,20 @@ int main(){try {
     belt.replies={"SKIP","RETRY"};
     check(dispatch_belt_vision_again(belt,budget,"belt")==kDispatchTaskSkip,"SKIP became visual retry");
     check(dispatch_belt_vision_again(belt,budget,"belt")==0 && budget==1,"RETRY did not renew visual budget");
+    // The real recovery function must prepare while SDK report_exception is
+    // still blocked, then return only the operator's decision. Fake waits count
+    // all 5000ms without running hardware or a wall-clock five-second test.
+    for(const auto &[response,expected]:std::vector<std::pair<std::string,int>>{{"RETRY",0},{"SKIP",kDispatchTaskSkip}}) {
+        DeferredClient delayed;delayed.replies={response};slept_ms=0;int preparations=0;
+        check(dispatch_recover_execution(delayed,"左手下降",-31,[&]{
+            while(!delayed.entered.load())std::this_thread::yield();
+            check(slept_ms>=5000,"preparation happened before the five-second hold");
+            ++preparations;delayed.allow_reply=true;return 0;
+        })==expected && preparations==1 && delayed.calls==1,"blocked SDK prevented preparation or decision was lost");
+    }
+    aborted=true;Client no_motion;no_motion.replies={"RETRY"};int preparations=0;
+    check(dispatch_recover_execution(no_motion,"stopped",-31,[&]{++preparations;return 0;})==-4 &&
+          !no_motion.calls && !preparations,"Stop caused recovery motion");aborted=false;
     // No hardware/real map writes: missing map or inert chassis always refuses load.
     gateway.state.is_map_updated=false;Client map;
     check(finish_dispatch_map(map,0,0,0)==0 && !map.calls,"current map prompted operator");

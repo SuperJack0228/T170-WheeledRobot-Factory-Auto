@@ -5,6 +5,7 @@
 #include "t170/tasks/context.h"
 #include "t170/tasks/factory.h"
 #include "t170/tasks/operations.h"
+#include "t170/tasks/action_retry.h"
 #include "t170/common/announcements.h"
 #include "t170/integration/dispatch/messages.h"
 #include "t170/integration/dispatch/inbox.h"
@@ -18,6 +19,8 @@
 #include <atomic>
 #include <functional>
 namespace orch {
+using t170::tasks::retry_action;
+using t170::tasks::recover_failed_action;
 using Chassis=t170::hardware::Chassis;
 inline t170::integration::dispatch::Gateway &dispatch_gateway(){return t170::tasks::services().dispatch;}
 inline constexpr int kVisionQrFail = 10;
@@ -204,6 +207,12 @@ bool dispatch_apply(
     const std::string &request, const std::string &grant, const std::string &what,
     const std::function<bool()> &call);
 int dispatch_wait_system(DispatchClient &client, const std::string &state);
+int dispatch_recover_execution(DispatchClient &client,const std::string &action,int code,
+                               const std::function<int()> &prepare);
+int recover_tray_ready();
+int recover_belt_ready(const ConveyorStationConfig &station);
+bool try_belt_reach_forward(const ConveyorStationConfig &station);
+
 std::string dispatch_exception_state();
 int dispatch_report(DispatchClient &client, DispatchNote note, const char *what);
 int dispatch_report_now(DispatchClient &client, DispatchNote note, const char *what);

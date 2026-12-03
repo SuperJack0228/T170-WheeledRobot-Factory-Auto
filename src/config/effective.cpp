@@ -156,6 +156,9 @@ YAML::Node encode(const WaistConfig &v) {
  n["ready_z_m"] = encode(v.ready_z_m);
  n["ready_forward_m"] = encode(v.ready_forward_m);
  n["far_row_forward_m"] = encode(v.far_row_forward_m);
+ n["reach_step_m"] = encode(v.reach_step_m);
+ n["reach_near_extra_m"] = encode(v.reach_near_extra_m);
+ n["reach_far_extra_m"] = encode(v.reach_far_extra_m);
  return n;
 }
 YAML::Node encode(const ConveyorXyzOffset &v) {
@@ -291,6 +294,7 @@ YAML::Node encode(const RetractMotionConfig &v) {
  n["max_joint_velocity_rad_s"] = encode(v.max_joint_velocity_rad_s);
  n["max_joint_acceleration_rad_s2"] = encode(v.max_joint_acceleration_rad_s2);
  n["max_joint_jerk_rad_s3"] = encode(v.max_joint_jerk_rad_s3);
+ n["home_time_scale"] = encode(v.home_time_scale);
  n["arrival_joint_tolerance_rad"] = encode(v.arrival_joint_tolerance_rad);
  n["settle_timeout_s"] = encode(v.settle_timeout_s);
  n["feedback_timeout_s"] = encode(v.feedback_timeout_s);

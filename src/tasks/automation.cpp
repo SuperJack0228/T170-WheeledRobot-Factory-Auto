@@ -46,6 +46,15 @@ static int run_dispatch_mode_body()
     // board_end 迟迟不跑，网页一直显示「调度中」。
     auto client_holder = dispatch_gateway().connect(ch.robot_type, ch.sequence_number);
     DispatchClient &client = *client_holder;
+    t170::tasks::ActionRecovery recovery;
+    recovery.stopped=[] {return hardware_abort_requested() || (g_hw && g_hw->abort && g_hw->abort->load());};
+    recovery.terminal=[](int code){return code==kDispatchTaskSkip || code==kDispatchOffline || code==kDispatchReportFailed;};
+    // Only a concrete action may select an arm preparation pose. Connection,
+    // assignment and unknown-control-flow errors preserve the current pose.
+    recovery.preparation=[] {return 0;};
+    recovery.resolve=[&](const std::string &action,int code,const std::function<int()> &prepare){
+        return dispatch_recover_execution(client,action,code,prepare);
+    };
     const int map_rc = finish_dispatch_map(client, map_x, map_y, map_angle);
     if (map_rc != 0)
     {
@@ -64,6 +73,7 @@ static int run_dispatch_mode_body()
         }
         return map_rc;
     }
+    t170::tasks::RecoveryScope recovery_scope(recovery);
     struct BodyMotorRestore
     {
         bool enabled = true;
@@ -434,6 +444,16 @@ static int run_dispatch_mode_body()
                 return operator_exit;
             return motor;
         }
+        bool skip_current=false;
+        while(g_hw->last_grasped_r || g_hw->last_grasped_l) {
+            const int choice=dispatch_report_ex(client,"上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务");
+            if(choice==0)continue;
+            const int op=consume_operator(choice);
+            if(op==1){skip_current=true;break;}
+            if(op==0)return operator_exit;
+            return choice;
+        }
+        if(skip_current)continue;
         g_hw->last_belt_message.clear();
         g_hw->last_tray_message.clear();
         g_dispatch_nav_fault.clear();
@@ -449,43 +469,8 @@ static int run_dispatch_mode_body()
         else
             rc = dispatch_unload(client);
         timing_event("mission_execution",current,rc==0?"success":"failed","algorithm return code",{{"code",double(rc)}});
-        if (rc == kBeltReachFail)
-        {
-            std::cout << "[dispatch] 伸手失败，上报给调度，不退出\n";
-            const int choice = dispatch_report_ex(client, "伸手失败");
-            if (choice == 0)
-            {
-                mission = current;
-                continue;
-            }
-            const int op = consume_operator(choice);
-            if (op == 1)
-                continue;
-            if (op == 0)
-                return operator_exit;
-            return choice;
-        }
-        if ((rc == -4 && !can_io_faulted()) || hardware_abort_requested())
-        {
-            board_mission_end(false, "已中止");
-            return -4;
-        }
-        // Motion also returns -4 when its stop predicate sees a latched CAN
-        // fault. That is a hardware exception, not an operator cancellation.
-        if (rc == -4 && can_io_faulted())
-        {
-            const int choice = dispatch_wait_system(client, dispatch_exception_state());
-            if (choice == 0)
-            {
-                mission = current;
-                continue;
-            }
-            const int op = consume_operator(choice);
-            if (op == 1)
-                continue;
-            if (op == 0)
-                return operator_exit;
-            return choice;
+        if(hardware_abort_requested() || (g_hw->abort && g_hw->abort->load())) {
+            board_mission_end(false,"已中止");return -4;
         }
         // Operator choices take precedence over task-specific recovery,
         // including charging. OFFLINE must never trigger home/navigation.
@@ -496,170 +481,26 @@ static int run_dispatch_mode_body()
                 continue;
             return operator_exit;
         }
-        if (current == dispatch_msg::TASK_CHARGE)
-        {
-            if (rc == kDispatchPointsMissing)
-            {
-                board_mission_end(false, "充电点未下发，未执行");
-                const int r = recover_home_ap14("充电点未下发");
-                if (r != 0)
-                {
-                    const int op = consume_operator(r);
-                    if (op == 1)
-                        continue;
-                    if (op == 0)
-                        return operator_exit;
-                    return r;
-                }
-                continue;
-            }
-            // 已达阈值并 mission_done 后，停充失败（-6）或汇报失败（-7）仍去 AP12 等指令。
-            if (rc == 0 || rc == -6 || rc == -7)
-            {
-                board_mission_end(rc == 0, rc == 0
-                                               ? ("充电完成，用时 " + spent_text())
-                                               : ("充电收尾异常 code=" + std::to_string(rc) +
-                                                  "，仍去 " + charge_wait_name() + " 等指令"));
-                const int r = recover_after_charge();
-                if (r != 0)
-                {
-                    const int op = consume_operator(r);
-                    if (op == 1)
-                        continue;
-                    if (op == 0)
-                        return operator_exit;
-                    return r;
-                }
-                continue;
-            }
-            board_mission_end(false, "充电未完成 code=" + std::to_string(rc));
-            const int r = recover_home_ap14("充电未完成 code=" + std::to_string(rc));
-            if (r != 0)
-            {
-                const int op = consume_operator(r);
-                if (op == 1)
-                    continue;
-                if (op == 0)
-                    return operator_exit;
-                return r;
-            }
+        if(current==dispatch_msg::TASK_CHARGE && rc==0) {
+            board_mission_end(true,"充电完成，用时 "+spent_text());
+            const int result=recover_after_charge();
+            if(result!=0){const int op=consume_operator(result);if(op==1)continue;if(op==0)return operator_exit;return result;}
             continue;
         }
-        if (rc == kDispatchPointsMissing)
-        {
-            board_mission_end(false, "点位未下发齐，未执行");
-            const int r = recover_home_ap14("点位未下发齐");
-            if (r != 0)
-            {
-                const int op = consume_operator(r);
-                if (op == 1)
-                    continue;
-                if (op == 0)
-                    return operator_exit;
-                return r;
-            }
-            continue;
-        }
-        if (rc == kVisionQrFail)
-        {
-            const int choice = dispatch_report_ex(client, "二维码识别错误");
-            if (choice == 0)
-            {
-                std::cout << "[dispatch] 选择重试，重新执行 " << current << "\n";
-                mission = current;
-                continue;
-            }
-            const int op = consume_operator(choice);
-            if (op == 1)
-                continue;
-            if (op == 0)
-                return operator_exit;
-            rc = choice;
-        }
-        if (rc == kDispatchNoPartStay || rc == kDispatchHoldStay || rc == kVisionQrFail ||
-            rc == kDispatchGripperStay)
-        {
-            g_dispatch_stay_at_tray2 = false;
-            const std::string why = rc == kDispatchNoPartStay ? "抓取点没有料"
-                                   : rc == kDispatchGripperStay ? "夹爪未到准备开度"
-                                   : rc == kVisionQrFail      ? "二维码识别错误"
-                                                              : "异常";
-            board_mission_end(false, why + "，原地待命");
-            if (g_hw != nullptr && !g_hw->last_chassis_station.empty())
-                wait_station = g_hw->last_chassis_station;
-            mission.clear();
-            board_clear_command();
-            dispatch_note_state(dispatch_msg::STANDBY);
-            std::cout << "[dispatch] " << why << "，停在 " << wait_station
-                      << " 待命，不回 AP14\n";
-            board_activity(why + "，原地待命");
-            for (;;)
-            {
-                if (!box.running)
-                    inbox_start(box, client);
-                std::string soon;
-                if (!inbox_wait(box, kDispatchNextMissionWaitMs, soon))
-                {
-                    if (hardware_abort_requested())
-                        return -4;
-                    std::cout << "[dispatch] 仍在 " << wait_station << " 待命\n";
-                    continue;
-                }
-                inbox_join(box);
-                if (hardware_abort_requested())
-                    return -4;
-                if (!soon.empty())
-                {
-                    std::cout << "[dispatch] 待命中收到 " << soon << "，原地执行\n";
-                    mission = soon;
-                    break;
-                }
-            }
-            continue;
-        }
-        if (rc != 0)
-        {
-            g_dispatch_stay_at_tray2 = false;
-            const std::string fault = dispatch_exception_state();
-            if (!fault.empty() &&
-                (fault == dispatch_msg::ERR_MOTOR_LOST || fault == dispatch_msg::ERR_MOTOR_DISABLE ||
-                 fault == dispatch_msg::ERR_CAMERA || fault == dispatch_msg::ERR_GRIPPER_LOST))
-            {
-                board_mission_end(false, "异常 " + fault + "，等待处理");
-                const int choice = dispatch_wait_system(client, fault);
-                if (choice == 0)
-                {
-                    std::cout << "[dispatch] 选择重试，重新执行 " << current << "\n";
-                    mission = current;
-                    continue;
-                }
-                const int op = consume_operator(choice);
-                if (op == 1)
-                    continue;
-                if (op == 0)
-                    return operator_exit;
-                return choice;
-            }
-            const bool holding = g_hw != nullptr && (g_hw->last_grasped_r || g_hw->last_grasped_l);
-            const std::string why =
-                fault.empty()
-                    ? ("任务失败 code=" + std::to_string(rc) +
-                       (holding ? "（手里有件）" : "") +
-                       (rc == kDispatchHoldStay ? "（申请超时/待命）" : "") +
-                       (rc == kVisionQrFail ? "（二维码失败）" : ""))
-                    : ("异常 " + fault);
-            board_mission_end(false, why + "，回 AP14");
-            const int r = recover_home_ap14(why);
-            if (r != 0)
-            {
-                const int op = consume_operator(r);
-                if (op == 1)
-                    continue;
-                if (op == 0)
-                    return operator_exit;
-                return r;
-            }
-            continue;
+        if(rc!=0) {
+            // Every normal execution primitive owns its retry frame. A code
+            // escaping it is a control-flow defect, never permission to replay a job.
+            // Keep the checkpoint and parts; request manual resolution in place.
+            int choice=0;
+            do {
+                choice=dispatch_recover_execution(client,
+                    "当前动作未完成（保留持件状态，禁止重放整项任务）",rc,recovery.preparation);
+                if(choice==0)board_activity("动作未完成，需人工处理后选择跳过或下线；不重放整个任务");
+            } while(choice==0 && !hardware_abort_requested());
+            const int op=consume_operator(choice);
+            if(op==1)continue;
+            if(op==0)return operator_exit;
+            return choice;
         }
 
         board_mission_end(true, "完成，用时 " + spent_text());

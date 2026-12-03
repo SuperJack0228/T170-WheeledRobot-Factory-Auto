@@ -144,6 +144,8 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
     if (g_hw == nullptr || g_hw->g == nullptr || g_hw->pipeline == nullptr)
         return -1;
 
+    const bool resume=t170::tasks::active_recovery && t170::tasks::active_recovery->attempt>0;
+    const bool resume_r=resume && g_hw->last_grasped_r,resume_l=resume && g_hw->last_grasped_l;
     auto reject_configuration=[&](const std::string &error) {
         g_hw->last_skill_result=t170::tasks::configuration_failure(t170::skills::Skill::TrayGrasp,error);
         g_hw->last_task_error=error;std::cerr<<"[grasp_preflight] "<<error<<'\n';return -30;
@@ -176,6 +178,14 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                (g_hw && g_hw->abort && g_hw->abort->load()) || can_io_faulted();
     };
 
+    auto ensure_ready_waist=[&]() -> bool {
+        if(!g_hw->waist || !g_hw->layer3)return false;
+        const bool retrying=resume || (t170::tasks::active_recovery && t170::tasks::active_recovery->attempt>0);
+        if(!retrying)return move_box::ensure_waist_ready_start(*g_hw->waist,*g_hw->layer3);
+        return move_box::sync_waist_layer3_from_encoders(*g_hw->waist,*g_hw->layer3,"重试保留前伸额度") &&
+            move_box::waist_layer3_move_z_only(*g_hw->waist,*g_hw->layer3,waist_ready_z(),false,false);
+    };
+    const int preparation_rc=retry_action("料盘抓取：到站与准备",[&]() -> int {
     const std::string here = chassis_location_station();
     const bool from_tray2 = station_name_matches(here, g_move_cfg.chassis.tray2_station);
     const bool from_belt2 =
@@ -221,7 +231,7 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                 std::cout << "[grasp] 底盘已到 " << g_move_cfg.chassis.tray_station
                           << "，开始降腰，不等停稳\n" << std::flush;
                 if (g_hw->waist == nullptr || g_hw->layer3 == nullptr ||
-                    !move_box::ensure_waist_ready_start(*g_hw->waist, *g_hw->layer3))
+                    !ensure_ready_waist())
                 {
                     early_waist_rc = hardware_abort_requested() ? -4 : -5;
                     return;
@@ -251,7 +261,7 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
             }
             if (should_abort())
                 return -4;
-            if (!settle_tray_grasp_ready(!right_arm_motors_locked(), true))
+            if (!settle_tray_grasp_ready(!right_arm_motors_locked() && !resume_r, !resume_l))
                 return refuse_unready_gripper();
             if (should_abort())
                 return -4;
@@ -262,7 +272,7 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                 std::cerr << "[grasp] 腰未初始化，拒绝进入抓取\n";
                 return -1;
             }
-            if (!move_box::ensure_waist_ready_start(*g_hw->waist, *g_hw->layer3))
+            if (!ensure_ready_waist())
             {
                 std::cerr << "[grasp] 腰未到 ready 起始位，放弃抓取\n";
                 return should_abort() ? -4 : -5;
@@ -295,6 +305,7 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
         }
         else
             prep_rc = prep_upper_and_waist(true);
+        if(prep_rc!=0 && chassis_seer().IsConnected())chassis_seer().CancelNav();
         travel_rc = travel.join();
     }
     if (early_waist.joinable())
@@ -309,7 +320,7 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
     {
         std::cout << "[grasp] 底盘停稳前没有提前降腰，现在降\n";
         if (g_hw->waist == nullptr || g_hw->layer3 == nullptr ||
-            !move_box::ensure_waist_ready_start(*g_hw->waist, *g_hw->layer3))
+            !ensure_ready_waist())
         {
             std::cerr << "[grasp] 到站后降腰失败，放弃抓取\n";
             return should_abort() ? -4 : -5;
@@ -339,6 +350,10 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
     else
         std::cout << "[grasp] 已在 " << g_move_cfg.chassis.tray_station << "，腰和底盘都到位，直接抓\n";
     board_step("料盘一抓取");
+    return 0;
+    },recover_tray_ready);
+    if(preparation_rc!=0)return preparation_rc;
+
 
     
 
@@ -352,11 +367,11 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
     int empty_streak_r = 0;
     int empty_streak_l = 0;
     const int max_empty_retry = g_move_cfg.gripper_check.max_empty_retry;
-    bool holding_r = false;
-    bool holding_l = false;
+    bool holding_r = resume_r;
+    bool holding_l = resume_l;
     g_hw->last_grasp_count = 0;
-    g_hw->last_grasped_r = false;
-    g_hw->last_grasped_l = false;
+    g_hw->last_grasped_r = holding_r;
+    g_hw->last_grasped_l = holding_l;
 
     const auto both_holding = [&]() -> bool {
         return right_arm_motors_locked() ? holding_l : (holding_r && holding_l);
@@ -426,10 +441,13 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                   << " ========\n";
         const bool open_r = !right_arm_motors_locked() && (clear_tray || !holding_r);
         const bool open_l = clear_tray || !holding_l;
-        if (!settle_tray_grasp_ready(open_r, open_l))
+        const int grip_ready_rc=retry_action("料盘抓取：夹爪准备",[&]{
+            return settle_tray_grasp_ready(open_r,open_l)?0:refuse_unready_gripper();
+        },recover_tray_ready);
+        if (grip_ready_rc!=0)
         {
             g_hw->last_grasp_count = grasped_count;
-            return refuse_unready_gripper();
+            return grip_ready_rc;
         }
         if (should_abort())
         {
@@ -454,7 +472,7 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
             clear_tray ? false : holding_r,
             clear_tray ? false : holding_l,
             {}, !clear_tray,
-            depart_after_grasp ? std::function<void()>{[&]{ start_chassis("腰已站起"); }}
+            depart_after_grasp && !t170::tasks::active_recovery ? std::function<void()>{[&]{ start_chassis("腰已站起"); }}
                                : std::function<void()>{});
 
         if (g_load_parts_seen < 0 && r.zone_count_ok)
@@ -489,18 +507,24 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                     const auto reason=wrist_servo::last_failure(hand);
                     if(!reason.empty())g_hw->last_task_error+=(hand?"；右手：":"；左手：")+reason;
                 }
-                std::cerr<<"[grasp] 终止当前任务，不重试："<<g_hw->last_task_error<<'\n';
-                return failure;
+                const int choice=recover_failed_action("料盘抓取／撤离",failure,recover_tray_ready);
+                if(choice!=0)return choice;
+                if(both_holding()){last_rc=0;break;}
+                --round;continue;
             }
         }
 
         if (r.status == move_box::GraspToStandbyStatus::ReleaseFail) {
             std::cerr << "[tray_place] 张爪未确认，停止任务，保留已确认放置的侧\n";
-            return -38;
+            const int choice=recover_failed_action("料盘抓取：夹爪确认",-38,recover_tray_ready);
+            if(choice!=0)return choice;--round;continue;
         }
         if (r.status == move_box::GraspToStandbyStatus::MotionFail) {
             std::cerr << "[retract] 收手未完成，停止当前任务，保留已持件/已放置状态\n";
-            return -37;
+            const int choice=recover_failed_action("料盘抓取：撤离",-37,recover_tray_ready);
+            if(choice!=0)return choice;
+            if(both_holding()){last_rc=0;break;}
+            --round;continue;
         }
         if (r.status == move_box::GraspToStandbyStatus::Aborted)
         {
@@ -534,6 +558,10 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                                     " 次，停止重抓，检查夹爪和零件";
             std::cerr << "[grasp] " << msg << "\n";
             board_error(msg);
+            if(t170::tasks::active_recovery){
+                const int choice=recover_failed_action("料盘抓取：连续空抓",-35,recover_tray_ready);
+                if(choice!=0)return choice;empty_streak_r=empty_streak_l=0;--round;continue;
+            }
             last_rc = 2;
             break;
         }
@@ -580,6 +608,10 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
                 g_hw->last_tray_message = "二维码解算失败";
                 std::cerr << "[grasp] 料盘二维码解算失败，本轮不伸手\n";
                 last_rc = kVisionQrFail;
+                if(t170::tasks::active_recovery){
+                    const int choice=recover_failed_action("料盘抓取：二维码识别",last_rc,recover_tray_ready);
+                    if(choice!=0)return choice;--round;continue;
+                }
                 break;
             }
             if (clear_tray)
@@ -602,6 +634,10 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
         }
 
         ++none_streak;
+        if(t170::tasks::active_recovery){
+            const int choice=recover_failed_action("料盘抓取：未完成抓取",-35,recover_tray_ready);
+            if(choice!=0)return choice;none_streak=0;--round;continue;
+        }
         std::cerr << "[grasp] 第 " << round << " 轮未夹到 code="
                   << static_cast<int>(r.status) << " 连续失败=" << none_streak
                   << " 持件 右=" << (holding_r ? 1 : 0)
@@ -640,7 +676,11 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
     }
     if ((holding_r || holding_l) && depart_after_grasp)
     {
+        const int depart_rc=retry_action("料盘抓取后：去传送带一并准备",[&]() -> int {
         board_step("去传送带一");
+        if(chassis_started && chassis_rc.load()!=0){
+            if(chassis_th.joinable())chassis_th.join();chassis_started=false;chassis_rc=0;
+        }
         start_chassis("收手已完成");
         std::cout << "[grasp] 底盘已出发，腰直接到传送带拍照前伸，不再先收回再伸出"
                   << std::endl;
@@ -656,6 +696,9 @@ int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy,
         g_photo_ready_station = next_station;
         std::cout << "[grasp] 腰和底盘已结束，已在 " << next_station
                   << "，拍照姿态已摆好" << std::endl;
+        return 0;
+        },recover_tray_ready);
+        if(depart_rc!=0)return depart_rc;
     }
     else if (holding_r || holding_l)
         std::cout << "[grasp] 抓完停在原地，底盘不走，夹爪保持合上" << std::endl;

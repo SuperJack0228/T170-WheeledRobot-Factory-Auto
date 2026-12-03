@@ -22,6 +22,7 @@ int dispatch_pick_pair(
     bool do_left, bool do_right, const char *left_what, const char *right_what,
     const std::string &depart_after_right, bool skip_apply)
 {
+    t170::tasks::PreparationScope preparation([&]{return recover_belt_ready(c);});
     if (do_left || do_right)
     {
         auto raw_apply = [&]() { return apply_pick(client, kDispatchApplyTimeoutMs); };
@@ -49,12 +50,15 @@ int dispatch_pick_pair(
         int next_hand = -1;
         for (;;)
         {
+            if(g_hw && g_hw->last_grasped_r && !g_hw->last_grasped_l)next_hand=0;
+            if(g_hw && g_hw->last_grasped_l && !g_hw->last_grasped_r)next_hand=1;
             reported = false;
             rc = go_belt_grasp(
                 true, c, station, tag, next_hand,
                 [&](bool) {
-                    reported = true;
-                    return dispatch_report_now(client, DispatchNote::PickHand, right_what);
+                    const int result=dispatch_report_now(client, DispatchNote::PickHand, right_what);
+                    reported=result==0;
+                    return result;
                 },
                 true, depart_after_right, {}, true);
             if (rc == kBeltNoPartVision || rc == kBeltFallen)
@@ -111,6 +115,11 @@ int dispatch_pick_pair(
                 const int again = dispatch_belt_vision_again(client, vision_retry, right_what);
                 if (again != 0)
                     return again;
+                continue;
+            }
+            if(rc!=0 && t170::tasks::active_recovery){
+                const int choice=recover_failed_action("传送带抓取：未完成抓取",rc,[&]{return recover_belt_ready(c);});
+                if(choice!=0)return choice;
                 continue;
             }
             break;

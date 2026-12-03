@@ -11,9 +11,6 @@
 #include "t170/motion/arm.h"
 #include "t170/common/units.h"
 namespace orch {
-namespace {
-
-}
 
 int dispatch_wait_system(DispatchClient &client, const std::string &state)
 {

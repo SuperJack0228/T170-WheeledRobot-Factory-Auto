@@ -64,11 +64,11 @@ int skill_legacy_code(const t170::skills::Result &result) {
     return result.ok()?0:-32;
 }
 
-int go_belt_station(
+static int go_belt_station_once(
     const ConveyorStationConfig &c, const char *tag,
     const std::function<int(bool is_right)> &on_hand_placed,
     bool do_right, bool do_left,
-    bool skip_ready, int photo_after_arrival_ms)
+    bool skip_ready, int photo_after_arrival_ms,bool &released_r,bool &released_l)
 {
     const char *name = (tag && tag[0]) ? tag : "belt";
     if (g_hw == nullptr || g_hw->waist == nullptr || g_hw->layer3 == nullptr)
@@ -262,8 +262,12 @@ int go_belt_station(
         request.hand=is_right?t170::skills::Hand::Right:t170::skills::Hand::Left;
         request.goal=is_right?goal_r:goal_l;request.metadata.workcell_id=c.prefer_belt;
         request.initial_part=t170::skills::PartState::Holding;context.hooks.log_gripper=log_gripper_qs;
-        context.hooks.on_released=[&]{clear_last_grasped(is_right,!is_right);};
+        context.hooks.on_released=[&]{
+            clear_last_grasped(is_right,!is_right);
+            (is_right?released_r:released_l)=true;
+        };
         const auto result=t170::skills::execute_conveyor_place(context,request,{aborted,{}});
+        g_hw->last_skill_result=result;
         std::cout<<"[skill_result] "<<t170::skills::to_json(result)<<'\n';
         return skill_legacy_code(result);
     };
@@ -366,6 +370,25 @@ int go_belt_station(
 
     std::cout << "[orch] " << name << " 双手放置结束，停在准备姿态\n";
     return 0;
+}
+
+int go_belt_station(
+    const ConveyorStationConfig &c,const char *tag,
+    const std::function<int(bool)> &on_hand_placed,bool do_right,bool do_left,
+    bool skip_ready,int photo_after_arrival_ms)
+{
+    bool released_r=false,released_l=false,adapted=false;
+    return retry_action("传送带放置／撤离",[&]() -> int {
+        for(;;){
+        const bool right=do_right && !released_r,left=do_left && !released_l;
+        if(!right && !left)return 0;
+        const int code=go_belt_station_once(c,tag,on_hand_placed,right,left,skip_ready || adapted,
+                                    photo_after_arrival_ms,released_r,released_l);
+        if(code==-5 && g_hw->last_skill_result && g_hw->last_skill_result->native_code==-41 &&
+            try_belt_reach_forward(c)){adapted=true;continue;}
+        return code;
+        }
+    },[&]{return recover_belt_ready(c);},[](int code){return code>=0;});
 }
 
 int go_belt_station()

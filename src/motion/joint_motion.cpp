@@ -8,6 +8,13 @@ namespace t170::motion {
 namespace {
 bool positive(double x) { return std::isfinite(x) && x > 0; }
 }
+JointMotionLimits home_joint_limits(const JointMotionLimits &c,double scale) {
+    if(!std::isfinite(scale) || scale<1)scale=1;
+    // Freeze the previous Home baseline independently of faster work transits.
+    // Scaling v/a/j by 1/s,1/s²,1/s³ doubles the same path duration at s=2.
+    return {std::min(c.velocity,1.8)/scale,std::min(c.acceleration,5.0)/(scale*scale),
+            std::min(c.jerk,40.0)/(scale*scale*scale)};
+}
 const char *timing_limit_name(const JointMotionLimits &peak,const JointMotionLimits &limits,
                              double tcp,double requested) {
     if(requested>0 && tcp>=requested*.97)return "tcp_speed";
@@ -104,7 +111,11 @@ Eigen::MatrixXd time_joint_path(const Eigen::MatrixXd &points, double dt,
         for(int i=degree+1;i<n;++i)knots[i]=double(i-degree)/(n-degree);
         for(int i=n;i<n+degree+1;++i)knots[i]=1;
     }
-    double duration=std::max({0.25,minimum_duration,1.9*maximum_joint_length/limit.velocity});
+    Eigen::MatrixXd best;
+    // Curvature may make cruise jerks expensive. Compare two bounded clocks;
+    // choose the shorter *validated* result rather than forcing one profile.
+    for(int profile=0;profile<2;++profile) {
+    double duration=std::max({0.25,minimum_duration,(profile==0?1.25:1.9)*maximum_joint_length/limit.velocity});
     for(int attempt=0;attempt<20 && duration<=60;++attempt) {
         const int ticks=std::max(2,static_cast<int>(std::ceil(duration/dt)));
         if(ticks>200000) return {};
@@ -113,7 +124,14 @@ Eigen::MatrixXd time_joint_path(const Eigen::MatrixXd &points, double dt,
         int interval=0;
         for(int k=0;k<=ticks;++k) {
             const double t=static_cast<double>(k)/ticks;
-            const double u=t*t*t*(10+t*(-15+6*t));
+            // C2 cosine ramps plus cruise: a long Cartesian segment should not
+            // spend its entire duration accelerating and braking. Peaks below
+            // are still checked against all velocity/acceleration/jerk limits.
+            constexpr double ramp=.20,velocity=1./(1.-ramp);
+            const double pi=std::acos(-1.);
+            auto accelerate=[&](double x){return .5*velocity*(x-ramp/pi*std::sin(pi*x/ramp));};
+            const double cruise=t<ramp?accelerate(t):t>1-ramp?1-accelerate(1-t):velocity*(t-.5*ramp);
+            const double u=profile==0?cruise:t*t*t*(10+t*(-15+6*t));
             while(interval<n-2 && u>s[interval+1]) ++interval;
             const double h=s[interval+1]-s[interval];
             const double a=std::clamp((s[interval+1]-u)/h,0.0,1.0), b=1-a;
@@ -135,10 +153,14 @@ Eigen::MatrixXd time_joint_path(const Eigen::MatrixXd &points, double dt,
         const auto peak=joint_path_peaks(out,dt);
         const double scale=std::max({peak.velocity/limit.velocity,std::sqrt(peak.acceleration/limit.acceleration),
                                      std::cbrt(peak.jerk/limit.jerk)});
-        if(scale<=1.000001) return out;
+        if(scale<=1.000001) {
+            if(best.rows()==0 || out.rows()<best.rows())best=std::move(out);
+            break;
+        }
         duration*=std::max(1.05,1.03*scale);
     }
-    return {};
+    }
+    return best;
 }
 
 int run_joint_motion(const Eigen::MatrixXd &path,double dt,const MotionFeedbackConfig &cfg,const MotionIO &io) {

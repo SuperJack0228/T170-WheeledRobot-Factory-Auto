@@ -23,6 +23,9 @@
     add_executable(differential_ik_test tests/differential_ik_test.cpp)
     target_link_libraries(differential_ik_test PRIVATE t170::motion_math)
     add_test(NAME differential_ik_test COMMAND differential_ik_test ${PROJECT_SOURCE_DIR})
+    add_executable(waist_reach_replay_test tests/waist_reach_replay_test.cpp)
+    target_link_libraries(waist_reach_replay_test PRIVATE t170_arm_core)
+    add_test(NAME waist_reach_replay_test COMMAND waist_reach_replay_test ${PROJECT_SOURCE_DIR}/tests/fixtures/reach_20261201)
     add_executable(arm_stroke_test tests/arm_stroke_test.cpp)
     target_link_libraries(arm_stroke_test PRIVATE t170_arm_core)
     add_test(NAME arm_stroke_test COMMAND arm_stroke_test ${T170_TEST_RUNTIME} ${PROJECT_SOURCE_DIR})
@@ -133,6 +136,9 @@
     add_test(NAME module_boundaries_test COMMAND ${Python3_EXECUTABLE}
         ${PROJECT_SOURCE_DIR}/tests/module_boundaries_test.py)
 
+    add_executable(action_retry_test tests/action_retry_test.cpp)
+    target_include_directories(action_retry_test PRIVATE include)
+    add_test(NAME action_retry_test COMMAND action_retry_test)
     add_executable(joint_motion_test tests/joint_motion_test.cpp)
     target_link_libraries(joint_motion_test PRIVATE t170::motion_math Threads::Threads)
     add_test(NAME joint_motion_test COMMAND joint_motion_test)
@@ -230,13 +236,13 @@
     add_test(NAME dispatch_adapter_test COMMAND dispatch_adapter_test)
     set_tests_properties(dispatch_adapter_test PROPERTIES TIMEOUT 5)
     add_executable(dispatch_exception_test tests/dispatch_exception_test.cpp
-        src/tasks/dispatch_feedback.cpp src/tasks/recovery.cpp src/tasks/map_sync.cpp
+        src/tasks/dispatch_feedback.cpp src/tasks/recovery.cpp src/tasks/action_recovery.cpp src/tasks/map_sync.cpp
         src/tasks/context.cpp src/tasks/runtime_state.cpp)
     target_include_directories(dispatch_exception_test PRIVATE include ${T170_ARM_INCLUDE_DIR} ${T170_EIGEN_INCLUDE_DIR} ${T170_LOWER_BODY_ROOT}/include ${OpenCV_INCLUDE_DIRS})
     target_link_libraries(dispatch_exception_test PRIVATE t170::configuration t170::telemetry)
     add_test(NAME dispatch_exception_test COMMAND dispatch_exception_test)
     add_executable(dispatch_decision_flow_test tests/dispatch_decision_flow_test.cpp
-        src/tasks/automation.cpp src/tasks/dispatch_feedback.cpp src/tasks/context.cpp src/tasks/runtime_state.cpp)
+        src/tasks/automation.cpp src/tasks/dispatch_feedback.cpp src/tasks/action_recovery.cpp src/tasks/context.cpp src/tasks/runtime_state.cpp)
     target_include_directories(dispatch_decision_flow_test PRIVATE include ${T170_ARM_INCLUDE_DIR} ${T170_EIGEN_INCLUDE_DIR} ${T170_LOWER_BODY_ROOT}/include ${OpenCV_INCLUDE_DIRS})
     target_link_libraries(dispatch_decision_flow_test PRIVATE t170::configuration t170::telemetry t170::dispatch_inbox t170_arm_core)
     add_test(NAME dispatch_decision_flow_test COMMAND dispatch_decision_flow_test)

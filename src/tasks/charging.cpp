@@ -83,13 +83,12 @@ int stop_chassis_charging()
 
 int run_charge_flow(DispatchClient *client, bool stop_when_charging)
 {
-    const std::string station = resolve_charge_station();
-    if (station.empty())
-    {
-        std::cerr << "[dispatch] 充电任务缺少充电点（调度 charge_point 或 yaml chassis.charge_station），"
-                     "不动作\n";
-        return kDispatchPointsMissing;
-    }
+    t170::tasks::PreparationScope preparation([]{return 0;});
+    std::string station;
+    const int station_rc=retry_action("获取充电点",[&]{
+        station=resolve_charge_station();return station.empty()?kDispatchPointsMissing:0;
+    });
+    if(station_rc!=0)return station_rc;
     if (g_hw->arm_r == nullptr || g_hw->arm_l == nullptr)
     {
         std::cerr << "[dispatch] 手臂未初始化，不充电\n";
@@ -115,7 +114,7 @@ int run_charge_flow(DispatchClient *client, bool stop_when_charging)
     board_activity("去充电：整机回 home");
 
     board_step("整机 home");
-    const int home_rc = go_home(*g_hw->arm_r, *g_hw->arm_l);
+    const int home_rc=retry_action("充电准备：回home",[&]{return go_home(*g_hw->arm_r,*g_hw->arm_l);});
     if (home_rc != 0)
     {
         std::cerr << "[dispatch] 充电前 home 失败，不继续\n";
@@ -128,8 +127,7 @@ int run_charge_flow(DispatchClient *client, bool stop_when_charging)
     board_activity("去充电：导航到 " + wait_ap);
     std::cout << "[dispatch] 充电前先到等待点 " << wait_ap << "\n";
     {
-        ChassisTravel travel(wait_ap);
-        const int wait_rc = travel.join();
+        const int wait_rc=retry_action("充电准备：导航到等待点",[&]{return chassis_goto_station(wait_ap);});
         if (wait_rc != 0)
             return wait_rc;
     }
@@ -139,11 +137,12 @@ int run_charge_flow(DispatchClient *client, bool stop_when_charging)
     board_step("挥手下垂");
     board_activity("去充电：双手挥手前下垂");
     std::cout << "[dispatch] 双手进入挥手前下垂姿态\n";
-    const int hang_rc = arm_wave_hang(*g_hw->arm_r, *g_hw->arm_l);
+    const int hang_rc=retry_action("充电准备：双臂下垂",[&]{return arm_wave_hang(*g_hw->arm_r,*g_hw->arm_l);},
+        [&]{return go_home(*g_hw->arm_r,*g_hw->arm_l);});
     if (hang_rc != 0)
     {
         std::cerr << "[dispatch] 挥手前下垂失败 code=" << hang_rc << "，不充电\n";
-        return hang_rc == -4 || hardware_abort_requested() ? -4 : -5;
+        return hang_rc;
     }
     if (hardware_abort_requested())
         return -4;
@@ -153,30 +152,30 @@ int run_charge_flow(DispatchClient *client, bool stop_when_charging)
     std::cout << std::fixed << std::setprecision(4)
               << "[dispatch] 腰降到抓取高度 x=" << waist_ready_x()
               << " z=" << waist_ready_z() << "\n";
-    if (g_hw->waist == nullptr || g_hw->layer3 == nullptr ||
-        !move_box::ensure_waist_ready_start(*g_hw->waist, *g_hw->layer3))
-    {
-        std::cerr << "[dispatch] 腰未能降到抓取高度，不充电\n";
-        return hardware_abort_requested() ? -4 : -5;
-    }
+    const int waist_rc=retry_action("充电准备：腰部下降",[&]{
+        return g_hw->waist && g_hw->layer3 && move_box::ensure_waist_ready_start(*g_hw->waist,*g_hw->layer3)?0:-5;
+    });
+    if(waist_rc!=0)return waist_rc;
     if (hardware_abort_requested())
         return -4;
 
     board_step("失能电机");
     board_activity("去充电：失能后导航到充电点");
-    if (set_body_motors(false) != 0)
-    {
-        set_body_motors(true);
-        return -5;
-    }
+    const int disable_rc=retry_action("充电准备：电机失能",[]{return set_body_motors(false);});
+    if(disable_rc!=0)return disable_rc;
     struct ReenableMotors
     {
+        bool enabled=true;
         ~ReenableMotors()
         {
-            if (g_body_disabled_for_charge)
+            if (enabled && !hardware_abort_requested() && g_body_disabled_for_charge)
                 set_body_motors(true);
         }
     } reenable;
+    auto charge_result=[&](int code){
+        if(t170::tasks::active_recovery && code!=0)reenable.enabled=false;
+        return code;
+    };
     // 准备点已经到位，底盘出发去充电点。commuting 只记在本机面板。
     board_step("去充电路上");
     if (client != nullptr)
@@ -184,9 +183,9 @@ int run_charge_flow(DispatchClient *client, bool stop_when_charging)
     std::cout << "[dispatch] 导航去充电点 " << station << "\n";
     board_step("去充电点");
     board_activity("去充电路上 → " + station);
-    const int nav = chassis_goto_station(station);
+    const int nav=retry_action("导航去充电点",[&]{return chassis_goto_station(station);});
     if (nav != 0)
-        return nav;
+        return charge_result(nav);
     board_step(stop_when_charging ? "等待吸合" : "充电中");
     if (stop_when_charging)
         std::cout << "[dispatch] 已到充电点 " << station << "，等待检测到开始充电后结束指令\n";
@@ -272,16 +271,12 @@ int run_charge_flow(DispatchClient *client, bool stop_when_charging)
     std::cout << "[dispatch] 电量 " << static_cast<int>(std::lround(last_pct)) << "% 达到阈值 "
               << static_cast<int>(std::lround(last_done_pct)) << "%，汇报充电完成\n";
     board_step("汇报完成");
-    const bool reported = client->mission_done();
-    board_report(dispatch_msg::DONE, "充电完成", reported);
-    if (!reported)
-        std::cerr << "[dispatch] 汇报充电完成失败，仍停止充电\n";
-    else
-        std::cout << "[dispatch] 已汇报充电完成\n";
-    const int stop = stop_chassis_charging();
-    if (!reported)
-        return -7;
-    return stop;
+    const int report_rc=retry_action("充电完成上报",[&]{
+        const bool ok=client->mission_done();board_report(dispatch_msg::DONE,"充电完成",ok);return ok?0:-7;
+    });
+    if(report_rc!=0)return charge_result(report_rc);
+    return charge_result(retry_action("停止充电",stop_chassis_charging));
+
 }
 
 int dispatch_charge(DispatchClient &client)

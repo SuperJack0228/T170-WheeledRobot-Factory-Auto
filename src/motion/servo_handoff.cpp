@@ -131,7 +131,12 @@ ArmLineMoveResult arm_dual_line_then_line_nostop(
         // Continue from the held command, not a lagged encoder sample; otherwise
         // the player must insert a second connector or refuse a stale handoff.
         wrist_servo::peek_final_hold(arm_hand_side(arm),q);
-        const int code=arm.Approach_Stroke(Eigen::MatrixXd(q),mid,goal,trajectory,vel_first_m_s);
+        const double lift=hand_target_class==1?g_move_cfg.tray2_place.retract_lift_m:g_move_cfg.head_grasp.lift_after_grasp_z;
+        const int native=arm.Approach_Stroke(Eigen::MatrixXd(q),mid,goal,trajectory,vel_first_m_s,lift);
+        // A local IK -4 is a planning failure, not an operator Stop.
+        const int code=native==-4?-41:native;
+        if(code!=0)std::cerr<<"[arm_plan_failed] side="<<arm.definition().side
+            <<" native="<<native<<" code="<<code<<" guide="<<mid<<" finish="<<goal<<'\n';
         if(code==0) g_planned_descent_row[arm_hand_side(arm)]=static_cast<int>(trajectory.rows());
         // Execute the SDK approach up to its bounded handoff region; the local
         // reference controller rounds the guide and owns all subsequent motion.
@@ -142,9 +147,9 @@ ArmLineMoveResult arm_dual_line_then_line_nostop(
     if ((move_r && out.ret_r != 0) || (move_l && out.ret_l != 0))
     {
         if (move_r && out.ret_r == 0)
-            out.ret_r = -14;
+            out.ret_r = -42; // Peer planning failed; this arm was NOT executed.
         if (move_l && out.ret_l == 0)
-            out.ret_l = -14;
+            out.ret_l = -42;
         return out;
     }
     if (before_move)

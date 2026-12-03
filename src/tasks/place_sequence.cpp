@@ -18,6 +18,7 @@ int dispatch_place_belt(
     bool hold_right, bool hold_left, const char *place_what,
     bool skip_ready, bool already_granted)
 {
+    t170::tasks::PreparationScope preparation([&]{return recover_belt_ready(c);});
     if (!hold_right && !hold_left)
     {
         std::cout << "[dispatch] 手里没有件，跳过" << place_what << "\n";
@@ -80,21 +81,15 @@ int dispatch_place_belt(
                   << " 放置确认通过，发送 "
                   << dispatch_msg::PLACE_DONE << " 和 " << dispatch_msg::DONE << "\n";
         board_step("汇报完成");
-        const bool place_ok = client.place_done();
-        board_report(dispatch_msg::PLACE_DONE, place_what, place_ok);
-        if (!place_ok)
-        {
-            std::cerr << "[dispatch] 发送 " << dispatch_msg::PLACE_DONE << " 失败\n";
-            return -7;
-        }
+        const int place_report_rc=retry_action("传送带放置完成上报",[&]{
+            const bool ok=client.place_done();board_report(dispatch_msg::PLACE_DONE,place_what,ok);return ok?0:-7;
+        });
+        if(place_report_rc!=0)return place_report_rc;
         std::cout << "[dispatch] 已发送 " << dispatch_msg::PLACE_DONE << "\n";
-        const bool done_ok = client.mission_done();
-        board_report(dispatch_msg::DONE, "任务完成", done_ok);
-        if (!done_ok)
-        {
-            std::cerr << "[dispatch] 发送 " << dispatch_msg::DONE << " 失败\n";
-            return -7;
-        }
+        const int done_report_rc=retry_action("任务完成上报",[&]{
+            const bool ok=client.mission_done();board_report(dispatch_msg::DONE,"任务完成",ok);return ok?0:-7;
+        });
+        if(done_report_rc!=0)return done_report_rc;
         std::cout << "[dispatch] 已发送 " << dispatch_msg::DONE << "\n";
         return 0;
     }
@@ -106,6 +101,7 @@ int place_while_driving(
     const std::string &station, const ConveyorStationConfig &c, const char *tag,
     bool hold_right, bool hold_left, const char *place_what)
 {
+    t170::tasks::PreparationScope preparation([&]{return recover_belt_ready(c);});
     if (!hold_right && !hold_left)
     {
         std::cout << "[dispatch] 手里没有件，跳过" << place_what << "\n";
@@ -124,14 +120,25 @@ int place_while_driving(
     {
         ChassisTravel travel(station);
         ready_rc = go_belt_ready(*g_hw->arm_r, *g_hw->arm_l, c, tag);
+        if(ready_rc!=0 && chassis_seer().IsConnected())chassis_seer().CancelNav();
         ch_rc = travel.join();
     }
     if (apply_th.joinable())
         apply_th.join();
-    if (ch_rc != 0)
-        return ch_rc;
-    if (ready_rc != 0)
-        return ready_rc;
+    if(ch_rc!=0) {
+        const int choice=retry_action("去放置传送带",[&]() -> int {
+            const int previous=ch_rc;ch_rc=0;
+            return previous?previous:chassis_goto_station(station);
+        },[&]{return recover_belt_ready(c);});
+        if(choice!=0)return choice;
+    }
+    if(ready_rc!=0) {
+        const int choice=retry_action("传送带放置准备",[&]() -> int {
+            const int previous=ready_rc;ready_rc=0;
+            return previous?previous:go_belt_ready(*g_hw->arm_r,*g_hw->arm_l,c,tag);
+        },[&]{return recover_belt_ready(c);});
+        if(choice!=0)return choice;
+    }
     if (!granted.load())
     {
         std::cout << "[dispatch] " << place_what
@@ -172,13 +179,10 @@ int place_while_driving(
     }
     std::cout << "[dispatch] " << place_what << " 放置确认通过，发送 "
               << dispatch_msg::PLACE_DONE << "\n";
-    const bool place_ok = client.place_done();
-    board_report(dispatch_msg::PLACE_DONE, place_what, place_ok);
-    if (!place_ok)
-    {
-        std::cerr << "[dispatch] 发送 " << dispatch_msg::PLACE_DONE << " 失败\n";
-        return -7;
-    }
+    const int place_report_rc=retry_action("传送带放置完成上报",[&]{
+            const bool ok=client.place_done();board_report(dispatch_msg::PLACE_DONE,place_what,ok);return ok?0:-7;
+        });
+    if(place_report_rc!=0)return place_report_rc;
     std::cout << "[dispatch] 已发送 " << dispatch_msg::PLACE_DONE << "\n";
     return 0;
 }
