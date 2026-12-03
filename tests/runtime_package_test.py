@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'python'))
-from t170_common.runtime_package import create,verify,native_dependencies
+from t170_common.runtime_package import create,verify,native_dependencies,validate_sdk_requirements
 
 
 class RuntimePackageTest(unittest.TestCase):
@@ -48,7 +48,26 @@ class RuntimePackageTest(unittest.TestCase):
         with patch('t170_common.runtime_package.platform.system',return_value='Linux'),patch(
                 't170_common.runtime_package.subprocess.run',return_value=subprocess.CompletedProcess(
                     [],0,stdout='undefined symbol: report_exception\n',stderr='')):
-            with self.assertRaisesRegex(ValueError,'SDK 1.12'):native_dependencies(self.root)
+            with self.assertRaisesRegex(ValueError,'undefined symbol'):native_dependencies(self.root)
+
+    def test_new_sdk_version_is_required_before_native_install_checks(self):
+        shutil.copyfile(ROOT/'packaging/runtime_requirements.json',self.root/'runtime_requirements.json')
+        package='ti5-jindi-faactory-robot-client'
+        def run(command, **kwargs):
+            if command[0]=='dpkg-query':
+                return subprocess.CompletedProcess(command,0,stdout='install ok installed\t1.12.0',stderr='')
+            return subprocess.CompletedProcess(command,1,stdout='',stderr='')
+        with patch('t170_common.runtime_package.platform.system',return_value='Linux'),patch(
+                't170_common.runtime_package.subprocess.run',side_effect=run) as calls:
+            with self.assertRaisesRegex(ValueError,'1.13.0'):native_dependencies(self.root)
+            self.assertEqual(calls.call_count,2)
+        with patch('t170_common.runtime_package.subprocess.run',side_effect=[
+                subprocess.CompletedProcess([],0,stdout='install ok installed\t1.13.0-1',stderr=''),
+                subprocess.CompletedProcess([],0,stdout='',stderr='')]):
+            self.assertEqual(validate_sdk_requirements(self.root),{package:'1.13.0-1'})
+        with patch('t170_common.runtime_package.subprocess.run',return_value=
+                subprocess.CompletedProcess([],1,stdout='',stderr='')):
+            with self.assertRaisesRegex(ValueError,'未确认完整安装'):validate_sdk_requirements(self.root)
 
     def test_release_templates_do_not_contain_no120_or_task_references(self):
         output=self.root/'pristine'

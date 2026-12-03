@@ -9,6 +9,40 @@ import subprocess
 MANIFEST = 'runtime_files.json'
 
 
+def validate_sdk_requirements(root):
+    """Validate native SDK packages without loading libraries or touching devices.
+
+    Inline SDK fields can link against an older serializer without undefined
+    symbols, so ldd -r alone cannot establish the digital-twin contract.
+    Old packages without an explicit requirements file retain their old checks.
+    """
+    path = Path(root) / 'runtime_requirements.json'
+    if not path.is_file():
+        return {}
+    document = json.loads(path.read_text())
+    packages = document.get('deb_packages')
+    if (document.get('schema_version') != 1 or not isinstance(packages, dict) or not packages):
+        raise ValueError('运行依赖声明无效: ' + str(path))
+    installed = {}
+    for package, minimum in packages.items():
+        if not isinstance(package, str) or not package or package.startswith('-') or not isinstance(minimum, str) or not minimum:
+            raise ValueError('运行依赖声明中的包名或最低版本无效')
+        try:
+            result = subprocess.run(['dpkg-query', '-W', '-f=${Status}\t${Version}', package],
+                                    capture_output=True, text=True, timeout=10)
+            status, separator, version = result.stdout.strip().partition('\t')
+            if result.returncode or status != 'install ok installed' or not separator or not version:
+                raise ValueError(f'需要安装 {package} >= {minimum}，当前未确认完整安装')
+            comparison = subprocess.run(['dpkg', '--compare-versions', version, 'ge', minimum],
+                                        capture_output=True, text=True, timeout=10)
+            if comparison.returncode:
+                raise ValueError(f'{package} 版本不兼容：当前 {version}，本运行包要求 >= {minimum}；请配套更新 SDK 头文件和动态库')
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise ValueError(f'无法检查 {package} 的安装版本: {error}') from error
+        installed[package] = version
+    return installed
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open('rb') as stream:
@@ -81,6 +115,7 @@ def native_dependencies(root):
     root = Path(root).resolve()
     if platform.system() != 'Linux':
         raise ValueError('机器人依赖检查需要在 Linux 执行')
+    validate_sdk_requirements(root)
     environment = dict(os.environ, LD_LIBRARY_PATH=str(root / 'lib') +
                        (':' + os.environ['LD_LIBRARY_PATH'] if os.environ.get('LD_LIBRARY_PATH') else ''))
     for name in ('t170_factory','t170_config_dump'):
@@ -88,4 +123,4 @@ def native_dependencies(root):
                                 text=True, capture_output=True, timeout=30)
         output = result.stdout + result.stderr
         if result.returncode or 'not found' in output or 'undefined symbol' in output:
-            raise ValueError('运行依赖不兼容，请检查 SDK 1.12 和视觉环境:\n' + output)
+            raise ValueError('运行依赖不兼容，请检查调度 SDK 与视觉环境:\n' + output)

@@ -28,6 +28,7 @@ function(t170_install_resources root)
     install(PROGRAMS "${root}/tools/resolve_deployment.py" "${root}/tools/active_runtime.py"
         "${root}/tools/apply_config.py" "${root}/tools/setup_robot.py" "${root}/tools/upgrade_robot.py"
         "${root}/tools/verify_runtime.py" DESTINATION tools)
+    install(FILES "${root}/packaging/runtime_requirements.json" DESTINATION .)
     install(FILES "${root}/docs/deployment/V1_QUICK_START.md" "${root}/docs/deployment/PACKAGE_UPGRADE.md"
         "${root}/docs/deployment/CONVEYOR_HEIGHT_BINDINGS.md"
         "${root}/docs/deployment/OFFSET_AUDIT_20261125.md"
@@ -36,6 +37,9 @@ function(t170_install_resources root)
         "${root}/docs/deployment/V1_1_PRE_RELEASE_REVIEW.md"
         "${root}/docs/deployment/DISPATCH_SDK_1_12_REVIEW.md"
         "${root}/docs/deployment/V1_1_1_RELEASE.md"
+        "${root}/docs/deployment/V1_1_3_RELEASE.md"
+        "${root}/docs/deployment/DISPATCH_DIGITAL_TWIN_20261203.md"
+        "${root}/docs/PRODUCTION_RECOVERY_AND_MOTION_20261203.md"
         "${root}/packaging/RELEASE_NOTES_${resource_version}.md" DESTINATION docs)
 endfunction()
 

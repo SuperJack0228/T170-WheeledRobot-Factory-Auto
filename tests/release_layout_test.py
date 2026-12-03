@@ -23,6 +23,16 @@ dependency_check = importlib.util.module_from_spec(spec); spec.loader.exec_modul
 
 
 class NativeDependencyPolicyTest(unittest.TestCase):
+    def test_build_stage_rejects_old_dispatch_serializer_before_ldd(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            stage=Path(temporary)/'stage';stage.mkdir()
+            shutil.copyfile(ROOT/'packaging/runtime_requirements.json',stage/'runtime_requirements.json')
+            results=[SimpleNamespace(returncode=0,stdout='install ok installed\t1.12.0',stderr=''),
+                     SimpleNamespace(returncode=1,stdout='',stderr='')]
+            with patch.object(dependency_check.subprocess,'run',side_effect=results) as calls:
+                with self.assertRaisesRegex(ValueError,'1.13.0'):dependency_check.check(stage,Path(temporary)/'source')
+                self.assertEqual(calls.call_count,2)
+
     def test_installed_dependency_policy(self):
         stage = Path('/tmp/installed package'); source = Path('/tmp/source')
         for output, accepted in [
@@ -95,6 +105,10 @@ include(CPack)
             self.assertTrue((package / 'docs/V1_RELEASE_AND_FIRST_DEPLOYMENT.md').is_file())
             version=(ROOT/'packaging/VERSION').read_text().strip()
             self.assertTrue((package / ('docs/RELEASE_NOTES_'+version+'.md')).is_file())
+            self.assertTrue((package / 'docs/V1_1_3_RELEASE.md').is_file())
+            self.assertTrue((package / 'docs/DISPATCH_DIGITAL_TWIN_20261203.md').is_file())
+            self.assertEqual(json.loads((package/'runtime_requirements.json').read_text())['deb_packages'],
+                {'ti5-jindi-faactory-robot-client':'1.13.0'})
             self.assertTrue((package / 'docs/V1_1_RELEASE.md').is_file())
             self.assertFalse((package / 'config/.web-token').exists())
             self.assertFalse((package / 'config/.fleet-tokens.yaml').exists())
@@ -114,6 +128,7 @@ include(CPack)
                 env.pop(key,None)
             subprocess.run([sys.executable,str(package/'tools/setup_robot.py'),'TH-T170C-0125','--model','3',
                             '--head-serial','test-head','--left-serial','test-left','--right-serial','test-right'],env=env,check=True,capture_output=True)
+            self.assertEqual((workspace/'runtime_requirements.json').resolve(),(package/'runtime_requirements.json').resolve())
             camera=yaml.safe_load((workspace/'config/robots/TH-T170C-0125/cameras/realsense_cameras.yaml').read_text())['realsense']
             self.assertEqual(camera['left_hand']['image_rotation_deg'],0)
             self.assertEqual(camera['right_hand']['image_rotation_deg'],180)

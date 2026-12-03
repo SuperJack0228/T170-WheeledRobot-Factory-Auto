@@ -7,9 +7,13 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
+from t170_common.runtime_package import validate_sdk_requirements
+
 
 def check(stage, source):
     stage, source = stage.resolve(), source.resolve()
+    validate_sdk_requirements(stage)
     environment = dict(os.environ, LD_LIBRARY_PATH=str(stage / 'lib') +
                        (':' + os.environ['LD_LIBRARY_PATH'] if os.environ.get('LD_LIBRARY_PATH') else ''))
     records = {}
