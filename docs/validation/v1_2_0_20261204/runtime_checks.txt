@@ -1,0 +1,8 @@
+bash -n: all deploy/*.sh and packaging/*.sh passed
+model: assets/models/best1015.pt size=5537498 sha256=0aa83e3f4ef3b6672fd6efdc6b7a9caaaf20367781c55b68c42e15ab15f64211 passed
+model: assets/models/best1130.pt size=5536410 sha256=3bd264bc299e204e04422627cf6aa3f09748a8f5d03cfbbccb40607e86a322b3 passed
+git diff --check: passed
+src/, include/, config/: no local modifications
+SDK release matching: 1.13.0, -1, +20261204, ~20261204, .20261204, 2:1.13.0-ubuntu1 accepted in isolated tests
+SDK version/installation errors and undefined native symbols remain rejected
+CPack relocation: real TGZ, short archive/directory names and SHA256 verified by release_layout_test

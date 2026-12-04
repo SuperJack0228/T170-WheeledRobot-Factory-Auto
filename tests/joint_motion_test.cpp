@@ -66,6 +66,15 @@ int main() {
         check_limits(slow,dt,limits);
         require(joint_path_peaks(slow,dt).velocity<joint_path_peaks(cruise,dt).velocity*.51,
                 "explicit minimum duration did not slow the transit");
+        const JointMotionLimits old_work{1.8,5,40},fast_work{1.8,8,100};
+        const auto old_home=time_joint_path(long_move,dt,old_work);
+        const auto new_home=time_joint_path(long_move,dt,home_joint_limits(fast_work,2));
+        const double ratio=double(new_home.rows()-1)/(old_home.rows()-1);
+        require(ratio>1.98 && ratio<2.02,"Home no longer takes twice the previous duration");
+        const auto old_transit=time_joint_path(knots,dt,old_work);
+        const auto fast_transit=time_joint_path(knots,dt,fast_work);
+        check_limits(fast_transit,dt,fast_work);
+        require(fast_transit.rows()<old_transit.rows(),"work transit failed to accelerate");
         auto micro=direct;micro.row(1)*=.0001;
         check_limits(time_joint_path(micro,dt,limits),dt,limits);
         for(int i=0;i<line.rows();++i)

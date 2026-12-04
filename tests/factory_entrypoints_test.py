@@ -18,7 +18,9 @@ class FactoryEntrypoints(unittest.TestCase):
         catalog = json.loads(subprocess.check_output([str(POLICY), "--dump"], text=True))
         names = {entry["name"] for entry in catalog}
         old = set(json.loads((ROOT / "tests/fixtures/factory_commands_before_split.json").read_text()))
-        self.assertEqual(names, old | {"capabilities"})
+        self.assertEqual(names, old | {"capabilities", "endurance"})
+        endurance = next(entry for entry in catalog if entry["name"] == "endurance")
+        self.assertFalse(endurance["production"], "endurance test must remain a maintenance command")
         spec = importlib.util.spec_from_file_location("debug_client", ROOT / "tools/debug_client.py")
         client = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(client)

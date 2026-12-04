@@ -37,7 +37,7 @@
 | 标定运维 | 料盘抓放补偿与参考点校准、Web 单步控制和状态显示 |
 | 运行统计 | 伺服 CSV、调度事件、阶段耗时与离线报告 |
 
-当前源码冻结为 V1.1.1，现场算法基线为 e4e98d0。源码与安装包共用启动入口，参数永久保存并支持空闲热更新。120 构建、GitHub 发布及 rsync 更新 124 见 [V1.1.1 发布部署](docs/deployment/V1_1_1_RELEASE.md)，常用操作见 [快速入口](docs/deployment/V1_QUICK_START.md)。No.120 当前版本已获现场基本稳定反馈；124 从旧 rc 的迁移仍需按本版步骤实机验证。
+当前部署版本为 V1.2.0，包含调度任务与动作级恢复、双臂视觉伺服、运动计时优化及数字孪生状态上报。No.120 已完成现场调度测试；源码与运行包共用启动入口，本机参数独立保存。运行包命名为 `t170-factory-1.2.0.tar.gz`，调度 SDK 按 `1.13.0` 主版本匹配，允许构建后缀不同。构建、GitHub 发布与多机升级见 [V1.2.0 发布部署](docs/deployment/V1_2_0_RELEASE.md)，常用操作见 [快速入口](docs/deployment/V1_QUICK_START.md)，变更见 [发布说明](packaging/RELEASE_NOTES_1.2.0.md)。
 
 手臂后端已接入 Ti5_Robotics 20261109，支持独立选择 V2.0 3 kg / 5 kg 模型，No.124 当前使用 3 kg。No.124 已有现场动作记录；5 kg 与新机仍需对应实机确认。步骤见 [SDK 接入与验证](docs/deployment/ARM_SDK_MIGRATION.md)。
 
@@ -66,7 +66,7 @@ tools/                 控制客户端、预检及日志分析
 tests/                 离线回归与测试样本
 examples/skills/       标准技能接口示例
 docs/                  架构、部署、算法与验证文档
-packaging/             安装打包预留
+packaging/             版本、运行依赖、构建与发布说明
 ```
 
 模块边界见 [仓库指南](docs/architecture/REPOSITORY_GUIDE.md)，技能契约见 [接口规范](docs/architecture/SKILLS_INTERFACE_V1.md)。

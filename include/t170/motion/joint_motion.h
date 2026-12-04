@@ -8,13 +8,15 @@ using JointVector = Eigen::Matrix<double, 1, 7>;
 struct JointMotionLimits {
     double velocity = 0.9, acceleration = 2.5, jerk = 20.0;
 };
+JointMotionLimits home_joint_limits(const JointMotionLimits &common,double time_scale);
 // Sampled joint derivatives, including the stationary tails.
 JointMotionLimits joint_path_peaks(const Eigen::MatrixXd &path, double dt);
 const char *timing_limit_name(const JointMotionLimits &peak,const JointMotionLimits &limits,
                              double peak_tcp_speed,double requested_tcp_speed);
 // Natural cubic path, or a convex-hull-preserving C2 clamped B-spline when
 // preserve_knot_bounds is requested. Two-knot transits use cosine velocity
-// ramps with an optional cruise phase; curved paths use a quintic clock.
+// ramps with an optional cruise phase; curved paths select the shorter validated
+// C2 cruise or quintic clock, accounting for curvature and derivative limits.
 // Limits apply to the sampled position stream, including the stationary tails.
 Eigen::MatrixXd time_joint_path(const Eigen::MatrixXd &waypoints, double dt,
                                const JointMotionLimits &limits, double minimum_duration = 0.0,

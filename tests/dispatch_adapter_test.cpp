@@ -18,6 +18,24 @@ int main(){
         require(gateway->snapshot().raw_material_point=="tray-A" && gateway->snapshot().sequence_one_port_two=="machine-5","SDK points not mapped");
         gateway->update_pose(1.5,-2.25,.5,"station");gateway->update_pose(0,0,0,{});gateway->update_battery(83);
         require(RobotClient::current_point=="station" && RobotClient::power_percent==83,"status publication changed");
+        ManipulatorStatus body;
+        body.left_joint_angles_deg=std::array<float,7>{-90,12,33,-45,60,150,-179};
+        body.right_joint_angles_deg=std::array<float,7>{91,-15,-32,46,-61,-151,178};
+        body.is_left_gripper_open=true;body.is_right_gripper_open=false;gateway->update_manipulators(body);
+        require(RobotClient::left_joint_angles==*body.left_joint_angles_deg &&
+                RobotClient::right_joint_angles==*body.right_joint_angles_deg &&
+                RobotClient::is_left_gripper_open && !RobotClient::is_right_gripper_open,
+                "actual device degree arrays or per-hand gripper switches not mapped");
+        body.left_joint_angles_deg.reset();body.right_joint_angles_deg.reset();
+        body.is_left_gripper_open.reset();body.is_right_gripper_open=true;
+        const auto prior_left=RobotClient::left_joint_angles,prior_right=RobotClient::right_joint_angles;
+        gateway->update_manipulators(body);
+        require(RobotClient::is_left_gripper_open && RobotClient::is_right_gripper_open &&
+                RobotClient::left_joint_angles==prior_left && RobotClient::right_joint_angles==prior_right,
+                "missing left sample overwrote its last open state or the joint angles");
+        gateway->update_manipulators({});
+        require(RobotClient::is_left_gripper_open && RobotClient::is_right_gripper_open &&
+                RobotClient::left_joint_angles==prior_left,"empty sample corrupted last status");
         RobotClient::is_map_updated=true;gateway->mark_map_current();require(!RobotClient::is_map_updated,"map completion flag lost");
         auto client=gateway->connect("T170","synthetic-robot");
         require(RobotClient::last_type=="T170" && RobotClient::last_serial=="synthetic-robot","identity lost");

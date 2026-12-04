@@ -81,7 +81,7 @@ int main() {
         require(result.ok() && result.hands[1].part==PartState::Empty && released==1 && opens==1,
                 "place result did not preserve legacy open behavior");
         reset();opened=false;result=execute_conveyor_place(context,place);
-        require(result.error==Error::ReleaseUnconfirmed && result.native_code==0 &&
+        require(result.error==Error::ReleaseUnconfirmed && result.native_code==-38 && released==1 &&
                 result.hands[1].part==PartState::Unknown && !result.hands[1].action_completed,
                 "unconfirmed release was marked complete");
         reset();ConveyorRetreatRequest retreat;retreat.initial_part=PartState::Holding;lift_code=-16;

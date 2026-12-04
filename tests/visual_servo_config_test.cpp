@@ -17,7 +17,8 @@ int main(int argc,char **argv) {
         std::string config_error;
         if(!load_move_box_config(argv[1],full,config_error)) throw std::runtime_error(config_error);
         require(full.head_grasp.retract_lift_vel_m_s==.4,"grasp lift configuration not loaded");
-        require(full.tray2_place.retract_lift_vel_m_s==.4 && full.tray2_place.pre_open_settle_sec==0,
+        // The Dec 1 field upload added a 200ms placement settle; retain it.
+        require(full.tray2_place.retract_lift_vel_m_s==.4 && full.tray2_place.pre_open_settle_sec==.2,
                 "tray placement motion configuration not loaded");
         require(std::abs(full.retract_motion.ready_right(1)-root["retract_motion"]["ready_right_deg"][1].as<double>()*M_PI/180)<1e-9,
                 "fixed ready joints not converted from degrees");

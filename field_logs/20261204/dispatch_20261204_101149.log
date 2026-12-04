@@ -1,0 +1,82 @@
+== 10:11:49  完整日志 /home/ti5robot/t170-releases/t170-dev/field_logs/20261204/dispatch_20261204_101149.log，终端只显示调度事件和警告
+== 10:11:49  调度前坐标 x=4.3066 y=1.5532 angle=-1.5093 站点=AP4
+== 10:11:49  地图检查：上报底盘当前地图名 FINAL_AGV_m_1201
+== 10:11:49  正在连接调度并核对地图
+10:11:49   [dispatch] 系统对接模式，调度 192.168.122.120:8080 型号 T170C2.0 编号 TH-T170C-0120。底盘点位由系统下发。无任务时去调度 standby_point，还没有则去 AP5
+10:11:49   [dispatch] 连接调度前记录当前地图位姿 调度前坐标 x=4.3066 y=1.5532 angle=-1.5093 站点=AP4
+10:11:49   [dispatch] 连接调度前上报底盘地图名 FINAL_AGV_m_1201
+10:11:49   [dispatch] 正在连接调度并核对地图
+10:11:49 E 地图已更新 2946343 字节
+== 10:11:49  地图检查：调度下发了新地图，开始载入
+== 10:11:50  地图更新：已载入 FINAL_AGV_m_1201.smap
+== 10:11:50  重定位：用更新前坐标 x=4.3066 y=1.5532 angle=-1.5093
+== 10:11:50  重定位成功，进入调度
+== 10:11:50  本机状态 STANDBY（待命）
+== 10:11:50  调度启动，原地回 home
+== 10:11:50  本机状态 WORKING（工作中）
+10:11:56   [dispatch] 地图检查：调度下发了新地图，开始载入
+10:11:56   [dispatch] 已载入调度地图 FINAL_AGV_m_1201.smap
+10:11:56   [dispatch] 重定位：用更新前坐标 x=4.3066 y=1.5532 angle=-1.5093
+10:11:56   [dispatch] 新地图重定位成功，进入调度
+10:11:56   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+10:11:56   [dispatch] 调度启动 → 原地 home，底盘留在 AP4，不去待命点
+10:11:56   [dispatch] 本机状态 WORKING（站点随 POSE 的 current_point 上报）
+10:11:56   [announce] dispatch
+10:11:58   [orch] home：头部标定姿态，双臂关节轨迹回固定 Home，再腰 yaw=0，先回 x 再升到 layer3_home
+10:11:58   [head] 通道 can0 电机 ID 30(偏航)/31(俯仰)/32(横滚) 清错并使能
+10:11:58   [head] 偏航 id=30 q=-0.0 deg  limit=[-90.0,90.0] run=8 err=0x0 ok
+10:11:58   [head] 俯仰 id=31 q=40.0 deg  limit=[-30.0,52.0] run=8 err=0x0 ok
+10:11:58   [head] 横滚 id=32 q=0.0 deg  limit=[-30.0,30.0] run=8 err=0x0 ok
+10:11:58   [head] 当前 yaw=-0.0 pitch=40.0 roll=0.0 → 目标 0.0,40.0,0.0 deg
+10:11:58   [head] 已在目标姿态，不下发轨迹，写位置锁住
+10:11:58   [head] 已锁位置 yaw=0.0 pitch=40.0 roll=0.0 deg（用手扳不动才算使能）
+10:11:58   [home_joint] fixed targets model_deg right= -2.7 -25.2  28.2 118.7  29.0 -34.9  11.9 left= -2.7  25.2 -28.2 118.7 -28.9 -34.9 -12.1 nominal_s right=0.2 left=0.2
+10:11:58   [motion_timing] hand=0 stage=home_joint requested_tcp_m_s=0.0 planned_peak_tcp_m_s=0.0 limited_by=short_move_or_path
+10:11:58   [retract] hand=0 stage=home_joint target_model_rad=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 duration_s=0.0 limit_scale=1.0
+10:11:58   [retract] hand=0 stage=home_joint duration_s=0.0 joint_limits=1.8,8.0,100.0 ready_tolerance_rad=0.1
+10:11:58   [retract] hand=0 stage=home_joint event=start elapsed_s=0.0 nominal_s=0.0 row=0/1 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+10:11:58   [motion_timing] hand=1 stage=home_joint requested_tcp_m_s=0.0 planned_peak_tcp_m_s=0.0 limited_by=short_move_or_path
+10:11:58   [retract] hand=1 stage=home_joint target_model_rad=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 duration_s=0.0 limit_scale=1.0
+== 10:11:58  本机状态 STANDBY（待命）
+== 10:11:58  到 AP4，执行缓存任务
+== 10:11:58  收到指令 TASK_LOAD（上料）
+== 10:11:58  [上料] ====== 开始任务 上料 ======
+10:11:58   [retract] hand=1 stage=home_joint duration_s=0.0 joint_limits=1.8,8.0,100.0 ready_tolerance_rad=0.1
+10:11:58   [retract] hand=1 stage=home_joint event=start elapsed_s=0.0 nominal_s=0.0 row=0/1 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+10:11:58   [retract] hand=0 stage=home_joint event=command_complete elapsed_s=0.0 nominal_s=0.0 row=1/1 lag_deg=0.0
+10:11:58   [retract] hand=1 stage=home_joint event=command_complete elapsed_s=0.0 nominal_s=0.0 row=1/1 lag_deg=0.0
+10:11:58   [retract] hand=0 stage=home_joint event=measured_arrival elapsed_s=0.2 nominal_s=0.0 row=1/1 lag_deg=0.1 actual_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2 command_q=-0.0  0.4 -0.5  2.1 -0.5 -0.6 -0.2
+10:11:58   [motion_timing] hand=0 stage=home_joint nominal_s=0.0 actual_s=0.2 measured_peak_tcp_m_s=0.0 result=0
+10:11:58   [retract] hand=1 stage=home_joint event=measured_arrival elapsed_s=0.2 nominal_s=0.0 row=1/1 lag_deg=0.1 actual_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2 command_q=-0.0 -0.4  0.5  2.1  0.5 -0.6  0.2
+10:11:58   [motion_timing] hand=1 stage=home_joint nominal_s=0.0 actual_s=0.2 measured_peak_tcp_m_s=0.0 result=0
+10:11:58   [home_joint] measured_result right=0 left=0
+10:11:58   [orch] home 腰先平移回 x=0.0000，再竖直到 z=0.6000
+10:11:58   [waist] 回腰前 layer3 已按编码器同步 x=-0.0001 y=0.0000 z=0.5998（home z=0.6000 偏差=-0.0002 m）
+10:11:58   [waist] 回腰前 几何deg 踝/膝/髋/滚/回=[31.0,-50.5,19.5,-0.0,-0.0]
+10:11:58   [waist] 回腰前 姿态 pitch=-0.00° roll=-0.03° yaw=-0.00°
+10:11:58   [waist] 已在 home x=-0.0001 m，不回退
+10:11:58   [waist] 使能 4踝/3膝/2髋/5侧倾/1回转（LowerBody 五轴位置模式）
+10:11:58   [waist] 竖直升降前 layer3 已按编码器同步 x=-0.0001 y=0.0000 z=0.5998（home z=0.6000 偏差=-0.0002 m）
+10:11:58   [waist] 竖直升降前 几何deg 踝/膝/髋/滚/回=[31.0,-50.5,19.5,-0.0,-0.0]
+10:11:58   [waist] 竖直升降前 姿态 pitch=-0.00° roll=-0.03° yaw=-0.00°
+10:11:58   [waist] 竖直 Z 已在 0.5998 m，跳过
+10:11:58   [waist] 到位读角度 layer3 已按编码器同步 x=-0.0001 y=0.0000 z=0.5998（home z=0.6000 偏差=-0.0002 m）
+10:11:58   [waist] 到位读角度 几何deg 踝/膝/髋/滚/回=[31.0,-50.5,19.5,-0.0,-0.0]
+10:11:58   [waist] 到位读角度 姿态 pitch=-0.00° roll=-0.03° yaw=-0.00°
+10:11:58   [waist] 实时位姿用于基座 xyz=(-0.0001,0.0000,0.5998) m pitch=-0.00° roll=-0.03° yaw=-0.00°
+10:11:58   [dispatch] 原地 home 完成，在 AP4 待命
+10:11:58   [announce] standby
+10:11:59   [dispatch] 本机状态 STANDBY（站点随 POSE 的 current_point 上报）
+10:11:59   [dispatch] 到 AP4 发现缓存任务 TASK_LOAD，立刻执行
+10:11:59   [dispatch] 收到任务 TASK_LOAD
+10:11:59 E [action_recovery] 上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务失败，code=-1；native phase returned failure，阶段=align_descend，原始码=-35；左手：place_B_alignment_timeout；原地上报，5秒后回本动作准备位，不回home、不导航
+== 10:11:59  [上料] 上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务失败，code=-1；native phase returned failure，阶段=align_descend，原始码=-35；左手：place_B_alignment_timeout
+== 10:11:59  [上料] 异常等待处理：上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务失败，code=-1；native phase returned failure，阶段=align_descend，原始码=-35；左手：place_B_alignment_timeout
+== 10:12:04  [上料] 上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务异常已上报，返回本动作准备姿态
+== 10:12:04  [上料] 已回准备姿态，等待调度重试／跳过／下线
+== 10:12:07  [上料] 汇报 OFFLINE（上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务失败，code=-1；native phase returned failure，阶段=align_descend，原始码=-35；左手：place_B_alignment_timeout）已发送
+== 10:12:07  [上料] ====== 上料 下线 ======
+== 10:12:07  下线，退出调度
+10:12:07   [dispatch] 上报「上一任务仍有持件，请人工处理后重试；禁止清空持件记录直接开始新任务失败，code=-1；native phase returned failure，阶段=align_descend，原始码=-35；左手：place_B_alignment_timeout」，结果=OFFLINE（下线）
+10:12:07   [dispatch] 下线，退出调度，不再申请任务
+10:12:07   [dispatch] 退出调度：断开调度连接，解除等待任务

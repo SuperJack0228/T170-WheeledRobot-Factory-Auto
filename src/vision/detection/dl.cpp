@@ -93,7 +93,7 @@ DlResult BridgeDlEngine::run_full_frame(
     else if (model_key == "tray_parts" || model_key == "belt_presence")
         engine_id = SegEngineId::Head;
     const PoseRunResult raw = bridge_.run_yolo(
-        frame, algo, opts.show_visualization, opts.vis_slot, -1, engine_id);
+        frame, algo, opts.show_visualization, opts.vis_slot, -1, engine_id, opts.use_depth);
     return dl_from_pose_run(raw, model_key);
 }
 

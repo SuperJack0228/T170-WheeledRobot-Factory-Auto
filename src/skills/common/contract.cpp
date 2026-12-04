@@ -154,6 +154,11 @@ Result Execution::finish() {
 void report(Stage stage, bool right, bool left) {if(active_execution) active_execution->stage(stage,{left,right});}
 void report_native(int right_code,int left_code,bool right,bool left,Stage stage) {
     if(!active_execution) return;
+    // Preserve the initiating failure rather than the successful peer's cancellation.
+    if(right && left && right_code==-42 && left_code!=0 && left_code!=-42){
+        active_execution->native(left_code,{true,false},stage);
+        active_execution->native(right_code,{false,true},stage);return;
+    }
     if(right) active_execution->native(right_code,{false,true},stage);
     if(left) active_execution->native(left_code,{true,false},stage);
 }

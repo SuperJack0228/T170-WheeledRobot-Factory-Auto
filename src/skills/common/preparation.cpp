@@ -1,6 +1,7 @@
 #include "t170/vision/tray_localizer.h"
 #include "../internal/legacy_helpers.h"
 #include "t170/motion/servo.h"
+#include "t170/motion/joint_motion.h"
 
 #include <algorithm>
 #include <atomic>
@@ -120,7 +121,10 @@ bool retract_joint_to_standby(
         auto execute=[&](Arm &arm,const Eigen::MatrixXd &path,int &code) {
             try {
                 t170::motion::CartesianArrivalGate gate(arm.Forward_Kinematics(path.bottomRows(1)),
-                    kJointHomeArriveXyzM,kRetractSkipRpyRad);
+                    kJointHomeArriveXyzM,kRetractSkipRpyRad,.0025,.005);
+                // A coarse ready pose must not wait for a teaching-jog level
+                // 0.5mm/0.001rad standstill. Keep measured settling, using
+                // 2.5mm/0.005rad between 50ms samples for this transit only.
                 code=arm_execute_joint_path(arm,path,"standby_transit",[&](const wrist_servo::Joints &q) {
                     return gate(arm.Forward_Kinematics(q));
                 });
@@ -452,8 +456,15 @@ bool move_arms_to_home(Arm &arm_r, Arm &arm_l)
         Eigen::Matrix<double,1,7> start_r=qr;
         if(move_r)start_r=arm_get_joint_pos(arm_r);
         const auto start_l=arm_get_joint_pos(arm_l);
-        const int plan_r=move_r?arm_r.Joint_Trajectory(start_r,qr,path_r):0;
-        const int plan_l=arm_l.Joint_Trajectory(start_l,ql,path_l);
+        const auto &m=g_move_cfg.retract_motion;
+        const auto limits=t170::motion::home_joint_limits(
+            {m.max_joint_velocity_rad_s,m.max_joint_acceleration_rad_s2,m.max_joint_jerk_rad_s3},m.home_time_scale);
+        auto plan=[&](const wrist_servo::Joints &start,const wrist_servo::Joints &goal,Eigen::MatrixXd &path){
+            Eigen::MatrixXd points(2,7);points<<start,goal;
+            path=t170::motion::time_joint_path(points,.005,limits);return path.rows()<2?-16:0;
+        };
+        const int plan_r=move_r?plan(start_r,qr,path_r):0;
+        const int plan_l=plan(start_l,ql,path_l);
         if(plan_r!=0 || plan_l!=0) {
             std::cerr<<"[home_joint] preflight failed right_code="<<plan_r<<" left_code="<<plan_l
                      <<" start_model_deg right="<<start_r/rad<<" left="<<start_l/rad

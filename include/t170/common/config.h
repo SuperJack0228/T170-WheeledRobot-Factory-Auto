@@ -140,6 +140,9 @@ struct WaistConfig
     double ready_forward_m = 0.06;
     /** 远三排 / waist2：相对 layer3_home.x 再向前伸的距离（米）。抓完不收回。 */
     double far_row_forward_m = 0.15;
+    double reach_step_m = 0.02;
+    double reach_near_extra_m = 0.05;
+    double reach_far_extra_m = 0.02;
 };
 
 /** 传送带工位 XYZ 偏置（米，基座系）。叠在 tcp 上，右手不取反。 */
@@ -332,8 +335,9 @@ struct RetractMotionConfig
 {
     Eigen::Matrix<double,1,7> ready_right, ready_left;
     double max_joint_velocity_rad_s = 1.8;
-    double max_joint_acceleration_rad_s2 = 5.0;
-    double max_joint_jerk_rad_s3 = 40.0;
+    double max_joint_acceleration_rad_s2 = 8.0;
+    double max_joint_jerk_rad_s3 = 100.0;
+    double home_time_scale = 2.0;
     double arrival_joint_tolerance_rad = 0.12;
     double settle_timeout_s = 4.0;
     double feedback_timeout_s = 0.5;

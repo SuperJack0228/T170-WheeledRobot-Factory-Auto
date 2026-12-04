@@ -1,0 +1,15 @@
+-- The CXX compiler identification is AppleClang 17.0.0.17000603
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Python3: /Users/superjack/Ti5/T170-field-review-20261103/build/offline/python-env/bin/python3 (found version "3.13.3") found components: Interpreter
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenCV: /opt/homebrew/Cellar/opencv/4.11.0_1 (found version "4.11.0") found components: core imgproc imgcodecs calib3d
+-- Found OpenCV: /opt/homebrew/Cellar/opencv/4.11.0_1 (found version "4.11.0") found components: core imgproc imgcodecs calib3d objdetect
+-- Configuring done (0.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/t170-v113-audit-20261203/build

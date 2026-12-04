@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-04",
+  "version": "1.2.0",
+  "branch": "deployment1117",
+  "base_commit": "a5f7d140bd0d42ab76410896799aa2ec33309a4c",
+  "local_preparation_uncommitted": true,
+  "native_linux_build_performed": false,
+  "github_release_published": false,
+  "ctest": {
+    "passed": 63,
+    "total": 63,
+    "seconds": 11.27
+  },
+  "files": {
+    "README.md": "26a78412195c883c22dcf0201f735b411ec74734e5048228046c821e1a49dddc",
+    "cmake/T170Packaging.cmake": "8ca08b64a0e3e0224adf101dd3e7cec023566a9626422781367297dd46792c25",
+    "docs/README.md": "24ba891a4d8e7e07d8645243262f3eecece9934b09611fc96078549119ad0ffe",
+    "docs/deployment/V1_2_0_RELEASE.md": "8c9cecd15d6b16c80ff6bfc2c264a17f092a9253136610e4ae82647231aad4d1",
+    "docs/deployment/V1_QUICK_START.md": "4dbc19923e37418649a4eb11aa8625844abc67396ffa8b5fff205345227158e9",
+    "packaging/RELEASE_NOTES_1.2.0.md": "ace91bee19726753d63f0a15cb7dfcfffc19f6097ad96327286a3fcc903fb97e",
+    "packaging/VERSION": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d",
+    "packaging/build_release.sh": "250bce0d432617d34acf97ed65b89345d4fd6ee8cd8f645f4fca974f21ada3ef",
+    "packaging/check_runtime.py": "40a8e0a28a42f6e0089b21b9aae31738c93ed66afe86d7e4e1d0b3b3cfe62e59",
+    "packaging/runtime_requirements.json": "c81e91df30234fd2ef066668296b34c6c2a2274703f79d57e2804ef5d328f92a",
+    "python/t170_common/runtime_package.py": "9f48fab919702ef3f694a81cc3acf95d3d96889ed67cfb10f90c074d8587723c",
+    "tests/deployment_test.py": "ec130ce612769596ec73099c682c324236be6e10e48a7bc41fdbf867456fa8cc",
+    "tests/dispatch_decision_flow_test.cpp": "24dacb75a4655b887897135ba47e71feb2ca34254df6c5e15876300551153a76",
+    "tests/factory_entrypoints_test.py": "e0148f34e7c41650ccedc6f608c73928944935f36e4f6d9675e5da27c459b4e4",
+    "tests/release_layout_test.py": "3264e975d63782a0aedac19e0db7d7d861b170ccc29309a996ebbbdd7ba8322b",
+    "tests/runtime_package_test.py": "210fb8ec4bb1c936819dbda18d501a8a0dba54a4cd6d4deb812d9af6a43ddb3e"
+  }
+}

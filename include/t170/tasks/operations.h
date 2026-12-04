@@ -21,6 +21,8 @@ int vision_place_tray2(bool allow_right = true, bool allow_left = true, bool ret
 int vision_grasp_existing_pipeline(bool depart_after_grasp = true);
 void start_chassis_status_reporter();
 void stop_chassis_status_reporter();
+// Read-only dispatch publication; no CAN queries or actuator commands.
+void publish_dispatch_manipulators();
 bool live_gripper_holding(bool is_right);
 void clear_last_grasped(bool right, bool left);
 }

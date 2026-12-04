@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 from .config_workspace import atomic_write
 
-RESOURCE_NAMES = ('bin','lib','assets','python','web_debug','tools','deploy','share','release.json','environment.lock.json')
+RESOURCE_NAMES = ('bin','lib','assets','python','web_debug','tools','deploy','share','release.json','environment.lock.json','runtime_requirements.json')
 
 
 def template_config(package):

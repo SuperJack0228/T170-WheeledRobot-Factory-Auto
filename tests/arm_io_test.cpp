@@ -1,5 +1,6 @@
 #include "t170/motion/arm.h"
 #include "t170/motion/servo.h"
+#include "t170/telemetry/manipulator_feedback.h"
 #include <map>
 #include <iostream>
 #include <stdexcept>
@@ -19,8 +20,16 @@ int main(int argc,char **argv){
         for(int j=0;j<7;++j)state[d.can_ids[j]]=raw(j);
         wrist_servo::Joints actual;
         check(wrist_servo::read_joint_feedback(hand,actual) && actual.isApprox(q,1e-12),"feedback did not convert device to model exactly once");
+        const auto measured=t170::telemetry::manipulator_feedback_cache().read(hand);
+        check(bool(measured),"accepted feedback did not reach the telemetry cache");
+        for(int j=0;j<7;++j)check(std::abs(measured->device_rad[j]-raw(j))<1e-12,
+            "telemetry cached model or command angles instead of raw device feedback");
         wrist_servo::send_joint_reference(hand,q);
         for(int j=0;j<7;++j)check(std::abs(writes.at(d.can_ids[j])-raw(j))<1e-12,"command zero/sign or units mismatch");
+        wrist_servo::send_joint_reference(hand,q+t170::motion::ArmJoints::Constant(.01));
+        const auto after_command=t170::telemetry::manipulator_feedback_cache().read(hand);
+        check(after_command && after_command->generation==measured->generation && after_command->device_rad==measured->device_rad,
+            "sending a target replaced measured telemetry with commanded angles");
         const auto bounds=t170::motion::effective_arm_bounds(d);
         {std::lock_guard lock(d.limits->mutex);d.limits->bounds.maximum(6)=q(6)-.01;}
         const auto previous_writes=writes;bool rejected=false;
@@ -32,7 +41,11 @@ int main(int argc,char **argv){
         check(wrist_servo::read_joint_feedback(hand,actual) && actual==healthy && reads-prior_reads==14,
             "zero-filled frame was accepted or no complete retry occurred");
         corrupt_frames=10;
+        const auto prior_frame=t170::telemetry::manipulator_feedback_cache().read(hand);
         check(!wrist_servo::read_joint_feedback(hand,actual) && actual==healthy,"persistent bad frames replaced feedback");
+        const auto rejected_frame=t170::telemetry::manipulator_feedback_cache().read(hand);
+        check(prior_frame && rejected_frame && rejected_frame->generation==prior_frame->generation,
+            "invalid feedback was published as a fresh telemetry frame");
         corrupt_frames=0;
         check(wrist_servo::read_joint_feedback(hand,actual) && actual==healthy,"feedback did not recover after invalid samples");
         const auto before=actual;fail_id=d.can_ids[3];

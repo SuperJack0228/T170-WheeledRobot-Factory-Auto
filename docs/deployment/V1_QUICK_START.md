@@ -1,10 +1,10 @@
-# T170 V1.1.1 部署与参数操作
+# T170 V1.2.0 部署与参数操作
 
-版本 1.1.1。程序和持久配置同目录，运行包日志及快照独立保存，源码调试日志按日期保存到 field_logs。`move_box_params.yaml` 已退出当前运行链路。120 构建、GitHub 发布与 124 升级见 [V1.1.1 发布部署](V1_1_1_RELEASE.md)，十台机床高度配置见 [信息码与高度绑定](CONVEYOR_HEIGHT_BINDINGS.md)。旧机升级默认保留本机参数，不再自动执行历史偏置清零。
+版本 1.2.0。程序和持久配置同目录，运行包日志及快照独立保存，源码调试日志按日期保存到 field_logs。`move_box_params.yaml` 已退出当前运行链路。120 构建、GitHub 发布与 124 升级见 [V1.2.0 发布部署](V1_2_0_RELEASE.md)，十台机床高度配置见 [信息码与高度绑定](CONVEYOR_HEIGHT_BINDINGS.md)。旧机升级默认保留本机参数，不再自动执行历史偏置清零。
 
 ## 现场开发迭代
 
-当前源码适配调度 SDK 1.12：report_exception 接收文字，返回 RETRY／SKIP／OFFLINE 或空字符串。机器人上的头文件和动态库需同步匹配，旧的整数异常接口不兼容。若现场 apt 源已经提供该版本，已有安装可更新：
+当前源码使用调度 SDK 1.13.0 主版本，允许发行修订号或构建后缀不同；头文件和动态库仍需配套：report_exception 接收文字，返回 RETRY／SKIP／OFFLINE 或空字符串；双臂上报实际电机角（度），左右夹爪独立上报开合。机器人上的头文件和动态库需同步匹配，旧的整数异常接口不兼容。若现场 apt 源已经提供该版本，已有安装可更新：
 
 ```bash
 sudo apt update
@@ -12,7 +12,7 @@ sudo apt install --only-upgrade ti5-jindi-faactory-robot-client
 dpkg-query -W ti5-jindi-faactory-robot-client
 ```
 
-若仓库尚未提供对应版本，安装同事交付的 1.12 SDK；不要只换头文件或只换动态库。源码联调步骤见 [V1.1.0 源码验证](V1_1_RELEASE.md#0-当前先用源码验证)。
+若仓库尚未提供对应版本，安装同事交付的配套 1.13.0 SDK；不要只换头文件或只换动态库。源码联调步骤见 [V1.1.0 源码验证](V1_1_RELEASE.md#0-当前先用源码验证)。
 
 尚在调试的机器人采用源码模式。Mac 修改并推送当前开发分支，测试机器人直接拉取、增量编译并启动，不经过 124 中转，不生成 TGZ，不修改版本号或建立标签。正式验收通过后再统一打包发布。
 
@@ -107,7 +107,7 @@ conda activate human_interaction_env
 
 ### 伸手与收手速度
 
-快捷参数中的速度单位为 m/s，作为 TCP 目标峰值。通用关节上限在 `config/defaults/factory_baseline.yaml` 的 `retract_motion` 中统一设置：速度 1.8 rad/s、加速度 5 rad/s²、jerk 40 rad/s³。该组合与此前料盘抓取返回阶段乘 2 后使用的上限相同；新实现去除调用处的隐藏加倍，并使伸手、抬升和返回使用统一上限。视觉下降控制器保留自身的在线约束。
+快捷参数中的速度单位为 m/s，作为 TCP 目标峰值。通用关节上限在 `config/defaults/factory_baseline.yaml` 的 `retract_motion` 中统一设置：速度 1.8 rad/s、加速度 8 rad/s²、jerk 100 rad/s³；伸手、抬升和返回使用统一上限。Home 通过 `retract_motion.home_time_scale: 2` 延长关节路径计划时间。视觉下降控制器保留自身的在线约束。
 
 两点关节中转使用平滑加减速及可用的匀速段。抓取/放置结束后的抬升优先尝试较快的关节路径，逐点检查限位、向上高度、8 mm 横向走廊和 0.08 rad 姿态误差；不合格则使用原精密直线路径。此走廊仅用于操作完成后的抬升，视觉对准和下降仍使用各自的精度要求。
 

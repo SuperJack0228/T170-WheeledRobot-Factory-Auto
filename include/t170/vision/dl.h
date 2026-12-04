@@ -41,6 +41,8 @@ struct DlResult
 struct DlRunOpts
 {
     int algorithm_id = -1;
+    /** 传送带零件坐标由像素交到码平面得到，不读取深度图。 */
+    bool use_depth = true;
     bool show_visualization = false;
     CameraSlot vis_slot = CameraSlot::Head;
     SegEngineId engine_id = SegEngineId::Default;

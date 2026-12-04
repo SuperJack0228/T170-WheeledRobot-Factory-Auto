@@ -1,0 +1,171 @@
+[
+  {
+    "path": "field_logs/20261203/dispatch_metrics/run_1796287580532105_56908.jsonl",
+    "records": 8,
+    "start": "2026-12-03T08:46:20.535Z",
+    "last": "2026-12-03T08:46:49.995Z",
+    "build_identity": "server=192.168.122.120:8080;git=v1.1.1-3-g1f887b3e4fb8-dirty;build=Release;config=/home/ti5robot/t170-releases/t170-dev/field_logs/20261203/dispatch_metrics/run_1796287580532105_56908_config",
+    "mission_end": {},
+    "fault_reports": 1,
+    "run_end": null
+  },
+  {
+    "path": "field_logs/20261203/dispatch_metrics/run_1796288021865284_6475.jsonl",
+    "records": 1161,
+    "start": "2026-12-03T08:53:41.867Z",
+    "last": "2026-12-03T09:29:32.842Z",
+    "build_identity": "server=192.168.122.120:8080;git=v1.1.1-3-g1f887b3e4fb8-dirty;build=Release;config=/home/ti5robot/t170-releases/t170-dev/field_logs/20261203/dispatch_metrics/run_1796288021865284_6475_config",
+    "mission_end": {
+      "success": 26,
+      "failed": 1
+    },
+    "fault_reports": 5,
+    "run_end": {
+      "schema_version": 2,
+      "seq": 1161,
+      "type": "run_end",
+      "run_id": "1796288021865284_6475",
+      "mission_id": "",
+      "mission": "",
+      "step": "",
+      "name": "",
+      "status": "aborted",
+      "detail": "",
+      "wall": "2026-12-03T09:29:32.842Z",
+      "steady_ms": 2443328,
+      "metrics": {
+        "code": -4,
+        "dropped_events": 0,
+        "dur_ms": 2150977,
+        "writer_healthy": 1
+      }
+    }
+  },
+  {
+    "path": "field_logs/20261204/dispatch_metrics/run_1796349343430045_7244.jsonl",
+    "records": 754,
+    "start": "2026-12-04T01:55:43.432Z",
+    "last": "2026-12-04T02:11:26.463Z",
+    "build_identity": "server=192.168.122.120:8080;git=v1.1.1-3-g1f887b3e4fb8-dirty;build=Release;config=/home/ti5robot/t170-releases/t170-dev/field_logs/20261204/dispatch_metrics/run_1796349343430045_7244_config",
+    "mission_end": {
+      "success": 15,
+      "failed": 2,
+      "interrupted": 1
+    },
+    "fault_reports": 7,
+    "run_end": {
+      "schema_version": 2,
+      "seq": 754,
+      "type": "run_end",
+      "run_id": "1796349343430045_7244",
+      "mission_id": "",
+      "mission": "",
+      "step": "",
+      "name": "",
+      "status": "aborted",
+      "detail": "",
+      "wall": "2026-12-04T02:11:26.463Z",
+      "steady_ms": 1993572,
+      "metrics": {
+        "code": -4,
+        "dropped_events": 0,
+        "dur_ms": 943033,
+        "writer_healthy": 1
+      }
+    }
+  },
+  {
+    "path": "field_logs/20261204/dispatch_metrics/run_1796350309176241_7244.jsonl",
+    "records": 11,
+    "start": "2026-12-04T02:11:49.178Z",
+    "last": "2026-12-04T02:12:07.646Z",
+    "build_identity": "server=192.168.122.120:8080;git=v1.1.1-3-g1f887b3e4fb8-dirty;build=Release;config=/home/ti5robot/t170-releases/t170-dev/field_logs/20261204/dispatch_metrics/run_1796350309176241_7244_config",
+    "mission_end": {
+      "failed": 1
+    },
+    "fault_reports": 1,
+    "run_end": {
+      "schema_version": 2,
+      "seq": 11,
+      "type": "run_end",
+      "run_id": "1796350309176241_7244",
+      "mission_id": "",
+      "mission": "",
+      "step": "",
+      "name": "",
+      "status": "completed",
+      "detail": "",
+      "wall": "2026-12-04T02:12:07.646Z",
+      "steady_ms": 2034755,
+      "metrics": {
+        "code": 0,
+        "dropped_events": 0,
+        "dur_ms": 18470,
+        "writer_healthy": 1
+      }
+    }
+  },
+  {
+    "path": "field_logs/20261204/dispatch_metrics/run_1796350358508958_7244.jsonl",
+    "records": 171,
+    "start": "2026-12-04T02:12:38.511Z",
+    "last": "2026-12-04T02:20:25.971Z",
+    "build_identity": "server=192.168.122.120:8080;git=v1.1.1-3-g1f887b3e4fb8-dirty;build=Release;config=/home/ti5robot/t170-releases/t170-dev/field_logs/20261204/dispatch_metrics/run_1796350358508958_7244_config",
+    "mission_end": {
+      "success": 3,
+      "failed": 2
+    },
+    "fault_reports": 2,
+    "run_end": {
+      "schema_version": 2,
+      "seq": 171,
+      "type": "run_end",
+      "run_id": "1796350358508958_7244",
+      "mission_id": "",
+      "mission": "",
+      "step": "",
+      "name": "",
+      "status": "completed",
+      "detail": "",
+      "wall": "2026-12-04T02:20:25.971Z",
+      "steady_ms": 2533080,
+      "metrics": {
+        "code": 0,
+        "dropped_events": 0,
+        "dur_ms": 467462,
+        "writer_healthy": 1
+      }
+    }
+  },
+  {
+    "path": "field_logs/20261204/dispatch_metrics/run_1796350864747015_7244.jsonl",
+    "records": 468,
+    "start": "2026-12-04T02:21:04.749Z",
+    "last": "2026-12-04T02:31:19.933Z",
+    "build_identity": "server=192.168.122.120:8080;git=v1.1.1-3-g1f887b3e4fb8-dirty;build=Release;config=/home/ti5robot/t170-releases/t170-dev/field_logs/20261204/dispatch_metrics/run_1796350864747015_7244_config",
+    "mission_end": {
+      "success": 11
+    },
+    "fault_reports": 0,
+    "run_end": {
+      "schema_version": 2,
+      "seq": 468,
+      "type": "run_end",
+      "run_id": "1796350864747015_7244",
+      "mission_id": "",
+      "mission": "",
+      "step": "",
+      "name": "",
+      "status": "aborted",
+      "detail": "",
+      "wall": "2026-12-04T02:31:19.933Z",
+      "steady_ms": 3187042,
+      "metrics": {
+        "code": -4,
+        "dropped_events": 0,
+        "dur_ms": 615186,
+        "writer_healthy": 1
+      }
+    }
+  }
+]

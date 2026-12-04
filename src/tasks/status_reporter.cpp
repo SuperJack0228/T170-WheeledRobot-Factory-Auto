@@ -1,5 +1,8 @@
 #include "internal/runtime.h"
 #include "t170/telemetry/dispatch_metrics.h"
+#include "t170/telemetry/manipulator_feedback.h"
+#include "t170/common/units.h"
+#include "t170/hardware/gripper.hpp"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -29,11 +32,51 @@ void publish_dispatch_battery(double level)
     dispatch_gateway().update_battery(static_cast<int>(std::lround(pct)));
 }
 
+void publish_dispatch_manipulators()
+{
+    if(!dispatch_board_snapshot().active || !g_hw)return;
+    // Dispatch entry also seeds the fields before constructing the SDK client.
+    // Serialize these two publishers without ever waiting on motion/control.
+    static std::mutex publication_mutex;
+    std::unique_lock publication(publication_mutex,std::try_to_lock);
+    if(!publication)return;
+    t170::integration::dispatch::ManipulatorStatus status;
+    auto &cache=t170::telemetry::manipulator_feedback_cache();
+    for(int hand=0;hand<2;++hand) {
+        const auto actual=cache.read(hand);
+        if(!actual)continue; // Never fabricate a zero pose or use commanded angles.
+        std::array<float,7> degrees;
+        for(int j=0;j<7;++j)degrees[j]=static_cast<float>(actual->device_rad[j]*rad2deg);
+        (hand==0?status.left_joint_angles_deg:status.right_joint_angles_deg)=degrees;
+    }
+    // feedback() only copies the gripper controller's cached state under its
+    // short mutex; it never opens the port or sends a gripper command.
+    // An invalid sample leaves that hand unset; the other hand still updates.
+    static t170::telemetry::GripperOpenSwitch switches[2];
+    if(g_hw->g) {
+        const auto &cfg=g_hw->g->config();
+        for(int hand=0;hand<2;++hand) {
+            const auto fb=g_hw->g->feedback(hand==0?gripper::Side::Left:gripper::Side::Right);
+            const auto open=switches[hand].update(fb.position_rad,cfg.open_position_rad,cfg.close_position_rad,
+                fb.have_feedback && fb.io_ok && fb.merror==0);
+            (hand==0?status.is_left_gripper_open:status.is_right_gripper_open)=open;
+        }
+    }
+    dispatch_gateway().update_manipulators(status);
+}
+
 namespace {
 void chassis_status_loop()
 {
     while (!reporter_stopping.load())
     {
+        // Independent of chassis connectivity, task waits and the hardware
+        // action mutex. The existing SDK POSE sender owns the 2-second wire cycle.
+        try {publish_dispatch_manipulators();}
+        catch(const std::exception &e) {
+            std::cerr<<"[dispatch_telemetry] manipulator publication failed: "<<e.what()<<'\n';
+        }
+        catch(...) {std::cerr<<"[dispatch_telemetry] manipulator publication failed\n";}
         if (ensure_chassis())
         {
             Chassis &robot = chassis_seer();
@@ -60,7 +103,7 @@ void start_chassis_status_reporter()
     if(reporter_thread.joinable()) return;
     reporter_stopping=false;
     reporter_thread=std::thread(chassis_status_loop);
-    std::cout << "[orch] 底盘状态上报已启动，2Hz 写入位置、电量和当前站名\n";
+    std::cout << "[orch] 状态缓存更新已启动：2Hz 底盘/电量/站名；调度期间同步双臂实测电机角(度)和左右夹爪开合，沿用SDK的2秒发送周期\n";
 }
 }
 

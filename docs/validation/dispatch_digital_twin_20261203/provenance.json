@@ -1,0 +1,31 @@
+{
+  "base_commit": "eab61e85962fa94c32ef35f392efc461c2493d90",
+  "state": "local uncommitted changes",
+  "result": "63/63 offline CTest passed; actual SDK adapter compiled against explicit contract double",
+  "contract": {
+    "angles": "actual device/output-shaft degrees; J1..J7 per arm binding",
+    "is_gripper_open": "true only when both grippers have valid open feedback",
+    "transport": "existing SDK status sender; application cache refreshed at 2 Hz"
+  },
+  "motion_isolation": "no additional periodic CAN requests, actuator writes, FK/IK, task gating or parameter changes; read-only try_lock feedback cache",
+  "limits": "angles retain last valid measured sample when idle; live SDK serialization, 2-second wire period and real-robot operation need field verification",
+  "source_sha256": {
+    "cmake/T170OfflineTests.cmake": "8275af6b830181b5151e545b7d3972f407c644f7f78cc25314ecdadf02116cc1",
+    "docs/deployment/DISPATCH_DIGITAL_TWIN_20261203.md": "68a9a7b017a6208ca8146bf07617f7ce3c577836f306ad081bc4fea082d75a95",
+    "include/t170/integration/dispatch/client.h": "de87eb077ed12640c84736511f24f7224746257789318430aba6eedd66864558",
+    "include/t170/tasks/operations.h": "20be9c6d0d1a54c78e50f75d054642ea9ea037cf85baf67e76a734c9c59ce547",
+    "include/t170/telemetry/manipulator_feedback.h": "b96a59c63b38860f17671b425878218eb3983539c953f2fded83cc4a2d0a0087",
+    "src/app/hardware_factory.cpp": "4d3acb6cbb5f35e59113c404a30798cf60bf8ac0ccc4653d0c004db33badedd3",
+    "src/integration/dispatch/robot_client_adapter.cpp": "fb310ff305152ab34b45c273f7ad74ccdba1b791310edf800afdb941b44612c1",
+    "src/motion/arm_io.cpp": "4190ebc73cf2382751ed6268dc5e523961934d8f3b41e4056fd9d49d5a7d2120",
+    "src/tasks/automation.cpp": "f729574fd8e3e225c1450595d6f3584750becaac76e23aeb97df6d2c2c0b6348",
+    "src/tasks/status_reporter.cpp": "7d66b50e821277eba74f6846c6f1c4b4378196d6b5a81b993968eede2a4766c0",
+    "tests/arm_io_test.cpp": "ea2c793211de65648de44a64c2d10316278e2cd6673b5f101d76e93e5dd684b4",
+    "tests/dispatch_adapter_test.cpp": "684a30550e0b4b96658edcf1fefd032f4cda645c63d66c7b6c7c9a6f50cf781b",
+    "tests/dispatch_decision_flow_test.cpp": "ef9489fa48a0865d669c0875e7438b9120e6b4484df0ffd93415d830e1e9d1c8",
+    "tests/dispatch_manipulator_test.cpp": "6c2d52903c678c608e8e326c01011d93e95fca96e0d0e1896ec27f13b1cfab54",
+    "tests/public_module_headers_test.cpp": "8913008e06d26b68b09e5f57b3b3da8d7c1ef2bc7213774da8c361d0b78bf997",
+    "tests/support/factory_ports.h": "8101716f86b1d9361b098e1b362f7d1aba53808103c3e919c372ee597a567371",
+    "tests/vendor_doubles/robot_client.hpp": "41066916061faa59adb74ef94489fd4d2601f55b2823ec2bfe8752654f94f9e6"
+  }
+}

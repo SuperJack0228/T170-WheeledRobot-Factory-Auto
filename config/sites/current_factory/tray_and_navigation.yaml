@@ -73,6 +73,9 @@ tray:
   z_refine_max_m: 0.003
   fuse_frames: 3
 waist:
+  reach_step_m: 0.02
+  reach_near_extra_m: 0.05
+  reach_far_extra_m: 0.02
   stagger_step_x: 0.0556
   stagger_max_steps: 0
   x_min: -0.3

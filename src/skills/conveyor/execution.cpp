@@ -155,6 +155,7 @@ int contact(ConveyorContext &context,const ConveyorPlaceRequest &request,detail:
                 auto &state=run.result.hands[index(request.hand)];
                 state.error=Error::ReleaseUnconfirmed;state.failure_stage=Stage::Gripper;
                 run.fail(Error::ReleaseUnconfirmed,"belt open wait did not confirm release");
+                return -38;
             }
             if(context.hooks.on_released) context.hooks.on_released();
             if (aborted())

@@ -3,11 +3,13 @@
 
 #include "t170/telemetry/factory_status.h"
 #include "t170/telemetry/dispatch_metrics.h"
+#include "t170/telemetry/dispatch_metrics.h"
 #include "t170/motion/arm.h"
 #include "t170/common/units.h"
 #include "t170/motion/cartesian_tracking.h"
 #include "t170/motion/kinematics_adapter.h"
 #include "t170/motion/retreat.h"
+#include "t170/motion/waist_reach.h"
 #include "t170/motion/servo_handoff.h"
 #include "t170/vision/wrist_observer.h"
 #include "t170/motion/servo.h"
@@ -512,5 +514,40 @@ int drive_belt_ready(const std::string &station, const ConveyorStationConfig &c,
         return ch_rc != 0 ? ch_rc : 0;
     }
     return ch_rc;
+}
+}
+
+namespace orch {
+int recover_tray_ready() {
+    if(hardware_abort_requested() || (g_hw && g_hw->abort && g_hw->abort->load()))return -4;
+    if(can_io_faulted() || !g_hw || !g_hw->arm_l || !g_hw->arm_r)return -2;
+    // Preserve waist X/Z and confirmed gripper state. Existing retract first
+    // lifts out of the tray before turning towards this action's standby pose.
+    return move_box::move_arms_to_standby(*g_hw->arm_r,*g_hw->arm_l,0,
+        move_box::tray_hole_task()==move_box::TrayHoleTask::PlaceEmpty)?0:-5;
+}
+int recover_belt_ready(const ConveyorStationConfig &station) {
+    if(hardware_abort_requested() || (g_hw && g_hw->abort && g_hw->abort->load()))return -4;
+    if(can_io_faulted() || !g_hw || !g_hw->arm_l || !g_hw->arm_r)return -2;
+    return move_box::move_arms_to_belt_ready(*g_hw->arm_r,*g_hw->arm_l,station)?0:-5;
+}
+bool try_belt_reach_forward(const ConveyorStationConfig &station) {
+    if(hardware_abort_requested() || can_io_faulted() || !g_hw || !g_hw->waist || !g_hw->layer3 ||
+       !g_hw->arm_r || !g_hw->arm_l || !std::isfinite(g_hw->last_belt_z))return false;
+    const double clear_z=g_hw->last_belt_z+.04;
+    if((!right_arm_motors_locked() && arm_get_tcp_pos(*g_hw->arm_r)(2)<clear_z) ||
+        arm_get_tcp_pos(*g_hw->arm_l)(2)<clear_z)return false;
+    if(!move_box::sync_waist_layer3_from_encoders(*g_hw->waist,*g_hw->layer3,"传送带规划前伸"))return false;
+    const auto &w=g_move_cfg.waist;const double before=(*g_hw->layer3)(0);
+    const double delta=t170::motion::reach_forward_delta(before,station.waist_x,w.reach_near_extra_m,w.reach_step_m,w.x_max);
+    if(delta<.002)return false;
+    std::ostringstream log;
+    log<<std::fixed<<std::setprecision(4)<<"[waist_reach] conveyor x="<<before<<" -> "<<before+delta
+        <<" cap="<<std::min(station.waist_x+w.reach_near_extra_m,w.x_max)<<"; reobserve QR after shift";
+    std::cout<<log.str()<<'\n';
+    if(!move_box::waist_layer3_move_x_only(*g_hw->waist,*g_hw->layer3,before+delta,true,false))return false;
+    timing_event("waist_reach","conveyor","retrying","reobserve QR; retain completed hands",
+        {{"delta_m",(*g_hw->layer3)(0)-before},{"current_x_m",(*g_hw->layer3)(0)}});
+    return (*g_hw->layer3)(0)>before+.002;
 }
 }

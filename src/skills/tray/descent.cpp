@@ -62,6 +62,8 @@ ArmLineMoveResult run_hand_approach_and_grasp(
         wrist_servo::stage_tray_target(1,{});
         if(hs.move_r) wrist_servo::invalidate_result(1);
         if(hs.move_l) wrist_servo::invalidate_result(0);
+        const bool last_two_place = place && st.zone_count_ok &&
+                                    st.zone_right + st.zone_left <= 2;
         log_phase_banner(straight_descent
                              ? "抓取流程：直线到孔正上方，再竖直下降"
                              : "抓取流程：从上方下压夹取");
@@ -120,7 +122,8 @@ ArmLineMoveResult run_hand_approach_and_grasp(
             wrist_servo::stage_tray_grasp(hand,feature_z);
         }
 
-        if(place && straight_descent && g_move_cfg.cameras.hand_descent_correct &&
+        if(place && straight_descent && !last_two_place &&
+           g_move_cfg.cameras.hand_descent_correct &&
            g_move_cfg.visual_servo.tray_place.enabled) {
             wrist_servo::TrayBoardGeometry board; std::string error;
             const auto path=std::filesystem::path(g_move_cfg.visual_servo.tray_place.board_config);
@@ -167,9 +170,14 @@ ArmLineMoveResult run_hand_approach_and_grasp(
         // 料盘抓取：hand_descent_correct 即可进伺服。
         // Manual XY teaching remains active through target_policy in either mode.
         const bool use_visual_descent =
+            !last_two_place &&
             g_move_cfg.cameras.hand_descent_correct &&
             (!place || g_move_cfg.visual_servo.tray_place.enabled);
-        if (!use_visual_descent) {
+        if (last_two_place) {
+            std::cout << "[tray_place] 剩余空孔不超过两个（右=" << st.zone_right
+                      << " 左=" << st.zone_left
+                      << "），使用头相机坐标直线下放，不接手相机伺服\n";
+        } else if (!use_visual_descent) {
             std::cout << "[tray] 手相机修正关闭：使用本机示教 XY 补偿执行直线抓放，不使用像素参考点\n";
         }
         ArmLineMoveResult out;

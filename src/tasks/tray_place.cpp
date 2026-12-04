@@ -99,6 +99,15 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
     } task_guard;
     move_box::set_tray_hole_task(move_box::TrayHoleTask::PlaceEmpty);
 
+    const bool resume=t170::tasks::active_recovery && t170::tasks::active_recovery->attempt>0;
+    auto ensure_ready_waist=[&]() -> bool {
+        if(!g_hw->waist || !g_hw->layer3)return false;
+        const bool retrying=resume || (t170::tasks::active_recovery && t170::tasks::active_recovery->attempt>0);
+        if(!retrying)return move_box::ensure_waist_ready_start(*g_hw->waist,*g_hw->layer3);
+        return move_box::sync_waist_layer3_from_encoders(*g_hw->waist,*g_hw->layer3,"重试保留前伸额度") &&
+            move_box::waist_layer3_move_z_only(*g_hw->waist,*g_hw->layer3,waist_ready_z(),false,false);
+    };
+    const int preparation_rc=retry_action("料盘放置：到站与准备",[&]() -> int {
     board_step("去料盘二");
     const bool prep_done = g_tray2_place_prep_done;
     g_tray2_place_prep_done = false;
@@ -131,13 +140,14 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
                 std::cerr << "[tray2] 腰未初始化，拒绝进入放置\n";
                 prep_rc = -1;
             }
-            else if (!move_box::ensure_waist_ready_start(*g_hw->waist, *g_hw->layer3))
+            else if (!ensure_ready_waist())
             {
                 std::cerr << "[tray2] 腰未到 ready 起始位，放弃放置\n";
                 prep_rc = should_abort() ? -4 : -5;
             }
             else
                 move_box::waist_layer3_set_synced(true);
+            if(prep_rc!=0 && chassis_seer().IsConnected())chassis_seer().CancelNav();
             travel_rc = travel.join();
         }
     }
@@ -158,6 +168,10 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
     else
         std::cout << "[tray2] 已在 " << g_move_cfg.chassis.tray2_station
                   << "，直接进入放置\n";
+
+    return 0;
+    },recover_tray_ready);
+    if(preparation_rc!=0)return preparation_rc;
 
     constexpr int kMaxRounds = 40;
     constexpr int kMaxNoneStreak = 2;
@@ -263,17 +277,24 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
                     const auto reason=wrist_servo::last_failure(hand);
                     if(!reason.empty())g_hw->last_task_error+=(hand?"；右手：":"；左手：")+reason;
                 }
-                std::cerr<<"[tray2] 终止当前任务，不重试："<<g_hw->last_task_error<<'\n';return failure;
+                const int choice=recover_failed_action("料盘放置／撤离",failure,recover_tray_ready);
+                if(choice!=0)return choice;
+                if(both_placed()){last_rc=0;break;}
+                --round;continue;
             }
         }
 
         if (r.status == move_box::GraspToStandbyStatus::ReleaseFail) {
             std::cerr << "[tray_place] 张爪未确认，停止任务，保留已确认放置的侧\n";
-            return -38;
+            const int choice=recover_failed_action("料盘放置：张爪确认",-38,recover_tray_ready);
+            if(choice!=0)return choice;--round;continue;
         }
         if (r.status == move_box::GraspToStandbyStatus::MotionFail) {
             std::cerr << "[retract] 收手未完成，停止当前任务，保留已持件/已放置状态\n";
-            return -37;
+            const int choice=recover_failed_action("料盘放置：撤离",-37,recover_tray_ready);
+            if(choice!=0)return choice;
+            if(both_placed()){last_rc=0;break;}
+            --round;continue;
         }
         if (r.status == move_box::GraspToStandbyStatus::Aborted)
         {
@@ -310,6 +331,10 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
                 g_hw->last_tray_message = "二维码解算失败";
                 std::cerr << "[tray2] 料盘二维码解算失败，本轮不伸手\n";
                 last_rc = kVisionQrFail;
+                if(t170::tasks::active_recovery){
+                    const int choice=recover_failed_action("料盘放置：二维码识别",last_rc,recover_tray_ready);
+                    if(choice!=0)return choice;--round;continue;
+                }
                 break;
             }
             if (both_placed())
@@ -321,10 +346,18 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
                       << " 右=" << (placed_r ? 1 : 0)
                       << " 左=" << (placed_l ? 1 : 0) << "，结束循环\n";
             last_rc = (placed_r || placed_l) ? 2 : 1;
+            if(t170::tasks::active_recovery){
+                const int choice=recover_failed_action("料盘放置：无可用空孔",last_rc,recover_tray_ready);
+                if(choice!=0)return choice;--round;continue;
+            }
             break;
         }
 
         ++none_streak;
+        if(t170::tasks::active_recovery){
+            const int choice=recover_failed_action("料盘放置：未完成放置",-35,recover_tray_ready);
+            if(choice!=0)return choice;none_streak=0;--round;continue;
+        }
         std::cerr << "[tray2] 第 " << round << " 轮未放到 code="
                   << static_cast<int>(r.status) << " 连续失败=" << none_streak
                   << " 已放 右=" << (placed_r ? 1 : 0)
@@ -387,6 +420,7 @@ int vision_place_tray2(bool allow_right, bool allow_left, bool return_to_tray)
         return last_rc;
     }
 
+    if(t170::tasks::active_recovery)return last_rc?last_rc:-35;
     std::cout << "[tray2] 本轮没有放下，仍按原顺序站起\n";
     const int home_rc = go_home(*g_hw->arm_r, *g_hw->arm_l);
     if (home_rc != 0)

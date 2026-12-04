@@ -208,10 +208,11 @@ int Arm::approach_to_joints(const Eigen::MatrixXd &start,Eigen::Matrix<double,1,
     return Line_Trajectory(start,p,out,std::nullopt,end);
 }
 int Arm::Approach_Stroke(const Eigen::MatrixXd &start,Eigen::Matrix<double,1,6> guide,
-    const Eigen::Matrix<double,1,6> &finish,Eigen::MatrixXd &out,double speed) {
+    const Eigen::Matrix<double,1,6> &finish,Eigen::MatrixXd &out,double speed,double retreat_lift_m) {
     out.resize(0,7);
     if(start.rows()!=1 || start.cols()!=7 || !start.allFinite() || Check_Joint_Limit(start.row(0)) ||
-       !guide.allFinite() || !finish.allFinite() || !std::isfinite(speed) || speed<=0)return -10;
+       !guide.allFinite() || !finish.allFinite() || !std::isfinite(speed) || speed<=0 ||
+       !std::isfinite(retreat_lift_m) || retreat_lift_m<0)return -10;
     const auto begin=t170::motion::arm_pose_transform(guide),end=t170::motion::arm_pose_transform(finish);
     const double distance=(begin.topRightCorner<3,1>()-end.topRightCorner<3,1>()).norm();
     const double angle=Eigen::AngleAxisd(begin.topLeftCorner<3,3>()*end.topLeftCorner<3,3>().transpose()).angle();
@@ -220,20 +221,30 @@ int Arm::Approach_Stroke(const Eigen::MatrixXd &start,Eigen::Matrix<double,1,6> 
         const auto initial=Forward_Kinematics(q);const Eigen::Quaterniond a(initial.topLeftCorner<3,3>()),b(end.topLeftCorner<3,3>());
         const int n=std::max(1,int(std::ceil(std::max(distance/.005,angle/.03))));
         double sum=0,peak=0,length=0;
-        for(int i=1;i<=n;++i) {
+        const int lift_samples=static_cast<int>(std::ceil(retreat_lift_m/.005));
+        for(int i=1;i<=n+lift_samples;++i) {
             const double u=double(i)/n;Eigen::Matrix4d target=Eigen::Matrix4d::Identity();
-            target.topRightCorner<3,1>()=(1-u)*initial.topRightCorner<3,1>()+u*end.topRightCorner<3,1>();
-            target.topLeftCorner<3,3>()=a.slerp(u,b).toRotationMatrix();
+            if(i<=n){
+                target.topRightCorner<3,1>()=(1-u)*initial.topRightCorner<3,1>()+u*end.topRightCorner<3,1>();
+                target.topLeftCorner<3,3>()=a.slerp(u,b).toRotationMatrix();
+            }else{
+                target=end;target(2,3)+=retreat_lift_m*double(i-n)/lift_samples;
+            }
             auto policy=ik_policy(target);policy.preferred=q;policy.posture_gain=.1;
             policy.iterations=60;policy.posture_iterations=4;policy.null_step_rad=.01;
             policy.minimum=policy.minimum.cwiseMax(q-ArmJoints::Constant(.25));
             policy.maximum=policy.maximum.cwiseMin(q+ArmJoints::Constant(.25));
             ArmJoints next;t170::motion::IKReport report;
-            if(!t170::motion::solve_bounded_ik(q,target,[&](const ArmJoints &v){return Forward_Kinematics(v);},policy,{},next,report))return false;
+            if(!t170::motion::solve_bounded_ik(q,target,[&](const ArmJoints &v){return Forward_Kinematics(v);},policy,{},next,report)){
+                std::clog<<"[arm_stroke_reject] side="<<definition_.side<<" phase="<<(i<=n?"descent":"lift")
+                    <<" sample="<<i<<" xyz_error_mm="<<report.position_error*1000
+                    <<" rotation_error_deg="<<report.rotation_error*180/M_PI<<" nearest_bound_joint="<<report.bound_joint+1
+                    <<" reason="<<report.reason<<'\n';return false;
+            }
             const double cost=posture_cost(next,target,ArmJoints(start.row(0)));
             sum+=cost;peak=std::max(peak,cost);length+=(next-q).norm();q=next;
         }
-        score=sum/n+peak+.02*length;return true;
+        score=sum/(n+lift_samples)+peak+.02*length;return true;
     };
     const auto candidates=inverse_candidates(guide,ArmJoints(start.row(0)));
     std::vector<std::pair<double,ArmJoints>> ranked;

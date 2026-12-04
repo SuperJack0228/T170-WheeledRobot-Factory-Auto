@@ -20,7 +20,7 @@ cmake --install "$build" --prefix "$stage"
 cp -- "$build/environment.lock.json" "$stage/environment.lock.json"
 "${T170_PYTHON:-python3}" "$root/tools/verify_runtime.py" "$stage" --create
 cp -- "$stage/runtime_files.json" "$build/runtime_files.json"
-runtime_name="$("${T170_PYTHON:-python3}" -c 'import json,sys;p=json.load(open(sys.argv[1]));print("t170-factory-"+p["version"]+"-"+p["system"]+"-"+p["architecture"])' "$stage/release.json")"
+runtime_name="t170-factory-$version"
 runtime="$build/runtime/$runtime_name"
 if [[ -e "$runtime" ]]; then echo "通用运行目录已存在，不覆盖：$runtime" >&2; exit 2; fi
 cpack --config "$build/CPackConfig.cmake" -G TGZ -C Release -B "$build/packages"

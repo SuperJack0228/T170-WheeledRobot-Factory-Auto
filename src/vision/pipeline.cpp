@@ -155,6 +155,7 @@ HeadBeltPerception perceive_belt(
         {
             DlRunOpts dl_opts;
             dl_opts.algorithm_id = 2;
+            dl_opts.use_depth = false;
             dl_opts.show_visualization = false;
             dl_res = dl->run(out.frame, "belt_presence", dl_opts);
         }

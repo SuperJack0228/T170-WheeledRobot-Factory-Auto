@@ -12,10 +12,11 @@
 namespace orch {
 int dispatch_unload(DispatchClient &client)
 {
-    const TaskPoints points = read_task_points();
-
-    if (!task_points_ready(dispatch_msg::TASK_UNLOAD, points))
-        return kDispatchPointsMissing;
+    TaskPoints points;
+    const int points_rc=retry_action("获取作业站点",[&]{
+        points=read_task_points();return task_points_ready(dispatch_msg::TASK_UNLOAD,points)?0:kDispatchPointsMissing;
+    },[]{return 0;});
+    if(points_rc!=0)return points_rc;
     StationOverride stations(g_move_cfg.chassis);
     g_move_cfg.chassis.out_station = points.unload;
     g_move_cfg.chassis.tray2_station = points.well;
@@ -26,18 +27,21 @@ int dispatch_unload(DispatchClient &client)
     board_step("去传送带二");
     if (!belt_ready_to_pick(g_move_cfg.chassis.out_station, g_move_cfg.conveyor2, "下料"))
     {
-        const int ready_rc = drive_belt_ready(
-            g_move_cfg.chassis.out_station, g_move_cfg.conveyor2, "dispatch_unload");
+        const int ready_rc = retry_action("传送带抓取：导航与准备",[&]{return drive_belt_ready(
+            g_move_cfg.chassis.out_station, g_move_cfg.conveyor2, "dispatch_unload");},
+            [&]{return recover_belt_ready(g_move_cfg.conveyor2);});
         if (ready_rc != 0)
             return ready_rc;
     }
-    g_hw->last_grasped_r = false;
-    g_hw->last_grasped_l = false;
-    const int pick_rc = dispatch_pick_pair(
+    const int pick_rc=retry_action("传送带抓取",[&]{
+        const int code=dispatch_pick_pair(
         client, apply_pick_well, dispatch_msg::APPLY_PICK_WELL, dispatch_msg::PICK_WELL,
         g_move_cfg.conveyor2, g_move_cfg.chassis.out_station, "belt2_grasp",
         true, true, "下料左手抓取", "下料右手抓取",
         g_move_cfg.chassis.tray2_station, true);
+        if(code==0 && !g_hw->last_grasped_r && !g_hw->last_grasped_l)return -35;
+        return code;
+    },[&]{return recover_belt_ready(g_move_cfg.conveyor2);});
     if (pick_rc != 0)
         return pick_rc;
     const bool hold_r = g_hw->last_grasped_r;
@@ -45,19 +49,18 @@ int dispatch_unload(DispatchClient &client)
     int place_rc = 0;
     if (hold_r || hold_l)
     {
-        for (int attempt = 0;; ++attempt)
-        {
-            place_rc = vision_place_tray2(hold_r, hold_l, false);
-            if (place_rc != kVisionQrFail)
-                break;
-            std::cerr << "[dispatch] 下料放置 料盘二维码解算失败\n";
-            const int choice = dispatch_report_ex(client, "二维码识别错误");
-            if (choice != 0)
-                return choice;
-            board_activity("选择重试，再拍一次料盘");
-        }
-        if (place_rc < 0)
-            return place_rc;
+        bool released_r=false,released_l=false;
+        place_rc=retry_action("料盘放置",[&]() -> int {
+            const bool right=hold_r && !released_r,left=hold_l && !released_l;
+            if(!right && !left)return 0;
+            const int code=vision_place_tray2(right,left,false);
+            released_r=released_r || g_hw->last_placed_r;
+            released_l=released_l || g_hw->last_placed_l;
+            g_hw->last_placed_r=released_r;g_hw->last_placed_l=released_l;
+            if(code==0 && ((right && !released_r) || (left && !released_l)))return -38;
+            return code;
+        },recover_tray_ready);
+        if(place_rc!=0)return place_rc;
         if (g_unload_empty_known && g_unload_empty_right + g_unload_empty_left <= 0)
         {
             std::cout << "[dispatch] 下料盘已经没有空孔\n";

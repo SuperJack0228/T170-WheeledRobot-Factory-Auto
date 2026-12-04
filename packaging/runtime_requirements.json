@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "deb_version_match": "release",
+  "deb_packages": {
+    "ti5-jindi-faactory-robot-client": "1.13.0"
+  },
+  "dispatch_fields": [
+    "left_joint_angles",
+    "right_joint_angles",
+    "is_left_gripper_open",
+    "is_right_gripper_open"
+  ]
+}

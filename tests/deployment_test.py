@@ -27,7 +27,11 @@ class DeploymentTest(unittest.TestCase):
   # match the field baseline. The C++ snapshot no longer contains retired fields.
   baseline['tray']['z_ref_m']=-.623
   baseline['retract_motion'].update(max_joint_velocity_rad_s=1.8,
-    max_joint_acceleration_rad_s2=5.,max_joint_jerk_rad_s3=40.)
+    max_joint_acceleration_rad_s2=8.,max_joint_jerk_rad_s3=100.,home_time_scale=2.)
+  baseline['tray2_place']['pre_open_settle_sec']=.2 # 2026-12-01 field upload.
+  baseline['tray2_place']['rpy_deg']['left'][2]=-40
+  baseline['tray2_place']['rpy_deg']['right'][2]=40
+  baseline['visual_servo'].update(max_joint_lead_rad=.1,min_confidence=.3)
   for key in ('goal_x_offset','goal_y_offset','grasp_z_offset_m',
               'right_goal_x_offset','right_goal_y_offset','right_grasp_z_offset_m'):
    baseline['head_grasp'][key]=0.
@@ -40,6 +44,7 @@ class DeploymentTest(unittest.TestCase):
   baseline['visual_servo'].update(belt_grasp_enabled=True,max_xy_speed_m_s=.08)
   baseline['conveyor']['grasp_rpy_deg']['left'][2]=-40
   baseline['conveyor2']['grasp_rpy_deg']['right'][2]=60 # 2026-11-30 field upload.
+  baseline['conveyor2']['grasp_rpy_deg']['left'][2]=-55 # 2026-12-04 production field upload.
   for key in ('tray_station','belt_station','out_station','tray2_station'):
    baseline['chassis'][key]=current['chassis'][key] # Workcell selector tested separately.
   (out/'config/baseline.yaml').write_text(yaml.safe_dump(baseline))

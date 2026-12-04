@@ -120,6 +120,21 @@ if (cmd == "grasp_ready" || cmd == "grasp_ready1" || cmd == "grasp_ready2" ||
         }
         return out;
     }
+if (cmd == "endurance")
+    {
+        const int rc = orch::go_endurance();
+        const bool ok = rc == 0 || rc == 1;
+        const char *why = rc == 1 ? "电量降至5%或以下，续航测试结束"
+                           : rc == -4 ? "续航测试已中止"
+                           : rc == -6 ? "读不到底盘电量，未开始"
+                                      : "续航测试失败";
+        Json::Value out = reply(ok, ok ? std::string() : (std::string(why) + "，code=" + std::to_string(rc)));
+        out["code"] = rc;
+        out["detail"] = why;
+        if (rc == 1)
+            out["stop"] = "battery";
+        return out;
+    }
 if (cmd == "waist_cycle")
     {
         const int rc = orch::go_waist_cycle();

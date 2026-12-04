@@ -7,6 +7,8 @@
 #include "t170/motion/retreat.h"
 #include "t170/motion/servo_handoff.h"
 #include "t170/motion/servo.h"
+#include "t170/motion/waist_reach.h"
+#include "t170/telemetry/dispatch_metrics.h"
 #include "t170/hardware/head.h"
 #include "t170/hardware/device_bus.h"
 
@@ -14,6 +16,7 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <sstream>
 #include <mutex>
 #include <thread>
 #include <sys/select.h>
@@ -57,6 +60,7 @@ GraspToStandbyResult run_tray_cycle_impl(
     bool allow_waist_rise,
     const std::function<void()> &on_waist_up)
 {
+    bool waist_adjusted=false;
     auto head_approach = [&](Arm &right,Arm &left,HeadAssignState &state,bool move_right,bool move_left) {
         const auto result = run_head_approach_selective(right,left,state,move_right,move_left);
         t170::skills::detail::report_native(result.ret_r,result.ret_l,move_right,move_left,t170::skills::Stage::Approach);
@@ -64,7 +68,41 @@ GraspToStandbyResult run_tray_cycle_impl(
     };
     auto contact = [&](gripper::Gripper &gripper, Arm &right, Arm &left,
                        HeadAssignState &state, HandMoveState &hands) {
-        const auto result=run_hand_approach_and_grasp(gripper,right,left,state,hands);
+        // Retry planning only, before any descent is executed. Once motion/servo
+        // has started, the dispatcher owns recovery rather than moving the waist low.
+        auto original=state;
+        ArmLineMoveResult result;
+        for(;;){
+            result=run_hand_approach_and_grasp(gripper,right,left,state,hands);
+            const bool rejected=result.ret_r==-41 || result.ret_l==-41;
+            if(!rejected || aborting(should_abort))break;
+            const auto &w=g_move_cfg.waist;
+            if(!sync_waist_layer3_from_encoders(waist,posup_down_3_layer,"规划补偿腰前伸前"))break;
+            const bool far=(hands.move_r && tray_row_is_far(state.row_r)) ||
+                           (hands.move_l && tray_row_is_far(state.row_l));
+            const double nominal=far?w.layer3_home(0)+(tray_hole_task()==TrayHoleTask::PlaceEmpty?
+                g_move_cfg.tray2_place.far_row_forward_m:w.far_row_forward_m):waist_ready_x();
+            const double allowance=far?w.reach_far_extra_m:w.reach_near_extra_m;
+            const double before=posup_down_3_layer(0);
+            const double delta=t170::motion::reach_forward_delta(before,nominal,allowance,w.reach_step_m,w.x_max);
+            if(delta<.002){std::cerr<<"[waist_reach] allowance exhausted far="<<far<<" current_x="<<before<<'\n';break;}
+            const double clearance=tray_z_ref_now()+.04;
+            if((!right_arm_motors_locked() && arm_get_tcp_pos(right)(2)<clearance) || arm_get_tcp_pos(left)(2)<clearance){
+                std::cerr<<"[waist_reach] 腕部尚未离开料盘，交调度恢复后重试，不低位平移腰\n";break;
+            }
+            std::ostringstream log;
+            log<<std::fixed<<std::setprecision(4)<<"[waist_reach] plan rejected; far="<<far<<" x="<<before<<" -> "<<before+delta
+                <<" absolute_cap="<<std::min(nominal+allowance,w.x_max)<<" previous_forward="<<std::max(0.,before-nominal);
+            std::cout<<log.str()<<'\n';
+            if(!waist_layer3_move_x_only(waist,posup_down_3_layer,before+delta,true,false))break;
+            const double actual=posup_down_3_layer(0)-before;
+            if(actual<.002)break;
+            state=original; // Contact changed B into C; restore B before compensation.
+            apply_grasp_stagger_waist_comp(state,actual);
+            original=state;waist_adjusted=true;
+            orch::timing_event("waist_reach","tray","retrying","same world hole; shoulder-relative X compensated",
+                {{"delta_m",actual},{"current_x_m",posup_down_3_layer(0)},{"cap_x_m",std::min(nominal+allowance,w.x_max)}});
+        }
         t170::skills::detail::report_native(result.ret_r,result.ret_l,hands.move_r,hands.move_l,
                                            t170::skills::Stage::AlignDescend);
         return result;
@@ -91,8 +129,9 @@ GraspToStandbyResult run_tray_cycle_impl(
     // 远三排记忆或腰已前伸：开拍前就摆远排腰/头，避免先近排拍再切远排重拍。
     const bool grasp_parts = tray_hole_task() == TrayHoleTask::GraspParts;
     const bool far_memory = grasp_parts && tray1_far_band_active();
-    bool started_at_far_pose =
-        posup_down_3_layer(0) > waist_ready_x() + 0.02;
+    const double nominal_far_x=g_move_cfg.waist.layer3_home(0)+(grasp_parts?
+        g_move_cfg.waist.far_row_forward_m:g_move_cfg.tray2_place.far_row_forward_m);
+    bool started_at_far_pose=posup_down_3_layer(0)>=nominal_far_x-.01;
     {
         if (far_memory && !started_at_far_pose)
         {
@@ -106,8 +145,7 @@ GraspToStandbyResult run_tray_cycle_impl(
                 out.status = GraspToStandbyStatus::Aborted;
                 return out;
             }
-            started_at_far_pose =
-                posup_down_3_layer(0) > waist_ready_x() + 0.02;
+            started_at_far_pose=posup_down_3_layer(0)>=nominal_far_x-.01;
         }
         // 腰还停在远排前伸时，头必须是 far_pitch。补抓不能把头拉回标定 40°，
         // 否则近处两个码会切出画面。到位后再拍照，外参由 load_head_cam2robot 按编码器现算。
@@ -189,7 +227,7 @@ GraspToStandbyResult run_tray_cycle_impl(
         return out;
     }
 
-    bool waist_adjusted = out.waist_adjusted;
+    waist_adjusted = out.waist_adjusted;
     {
         const bool far_r = st.move_r && tray_row_is_far(st.row_r);
         const bool far_l = st.move_l && tray_row_is_far(st.row_l);

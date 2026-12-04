@@ -504,13 +504,13 @@ int plan_line_then_line(
         arm,mid,vel_first_m_s,q_start,traj_mid,true) :
         arm.Approach_Stroke(q_start,mid,goal,traj_mid,vel_first_m_s);
     if (rc_mid != 0)
-        return rc_mid;
+        return rc_mid==-4?-41:rc_mid;
     Eigen::MatrixXd q_mid(1, traj_mid.cols());
     q_mid.row(0) = traj_mid.row(traj_mid.rows() - 1);
     Eigen::MatrixXd traj_goal;
     const int rc_goal = plan_arm_line_from(arm, goal, vel_second_m_s, q_mid, traj_goal);
     if (rc_goal != 0)
-        return rc_goal;
+        return rc_goal==-4?-41:rc_goal;
     const int ib = lift_then_retract ? 0 : 1;
     const int n_tail = static_cast<int>(traj_goal.rows()) - ib;
     traj_out = lift_then_retract ? stitch_lift_then_return(arm, traj_mid, traj_goal)

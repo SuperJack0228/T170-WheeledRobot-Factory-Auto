@@ -2,6 +2,7 @@
 #include "t170/config/access.h"
 #include "t170/common/logging.h"
 #include "t170/hardware/device_bus.h"
+#include "t170/motion/servo.h"
 #include "t170/vision/debug.h"
 #include <cmath>
 #include <cstdlib>
@@ -53,6 +54,15 @@ bool init_hardware(std::string &err)
                 <<" effective_model_max_deg="<<bounds.maximum*180/M_PI<<'\n';
             if(arm->Check_Joint_Limit(arm->definition().home))
                 throw std::runtime_error("Configured joint Home outside effective limits: "+arm->definition().side);
+            // Seed read-only dispatch telemetry before any task/control loop.
+            // Failure only postpones telemetry; normal motion owns its IO checks.
+            try {
+                wrist_servo::Joints actual;
+                if(!wrist_servo::read_joint_feedback(arm->definition().hand,actual))
+                    std::cerr<<"[dispatch_telemetry] initial arm feedback unavailable side="<<arm->definition().side<<'\n';
+            } catch(const std::exception &e) {
+                std::cerr<<"[dispatch_telemetry] initial sample skipped side="<<arm->definition().side<<" reason="<<e.what()<<'\n';
+            }
             auto node=snapshot[arm->definition().side];node["can_ids"]=arm->can_id_list;
             for(int j=0;j<7;++j) {
                 node["device_min_rad"].push_back(low(j));node["device_max_rad"].push_back(high(j));

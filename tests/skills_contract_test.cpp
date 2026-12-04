@@ -77,6 +77,14 @@ int main(int argc,char **) {
             require(unknown.result.hands[0].part==PartState::Unknown && !unknown.result.hands[0].native_code,
                     "unknown state was initialized as a successful release");
         }
+        {
+            Execution run(Skill::TrayPlace,{}, {true,true},{},7);
+            detail::ExecutionScope scope(run);
+            detail::report_native(-42,-41,true,true,Stage::AlignDescend);
+            const auto result=run.finish();
+            require(result.native_code && *result.native_code==-41 && result.error==Error::Motion,
+                "peer rejection masked left planning root or became Stop");
+        }
         require(from_native_code(-38,Stage::Gripper)==Error::ReleaseUnconfirmed,"release error translation wrong");
         require(from_native_code(-16,Stage::Lift)==Error::Motion,"motion error translation wrong");
         std::cout<<"skills contract: leases, overlap, partial effects, cancellation, progress and failure stages passed\n";

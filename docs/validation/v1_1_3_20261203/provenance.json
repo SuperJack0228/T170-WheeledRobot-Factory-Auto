@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-03",
+  "base_commit": "0e756d68dcd469e2bbdd3cb0331c462cb4e06e40",
+  "branch": "deployment1117",
+  "version": "1.1.3",
+  "state": "release preparation edits are local and uncommitted; no v1.1.3 tag or GitHub Release created",
+  "offline_build": "fresh Release build at /tmp/t170-v113-audit-20261203/build; production source compilation, reference/test SDK backends only",
+  "ctest": "63/63 passed; includes real CPack resource TGZ relocation, installed/external workspace, rc.1 migration and rsync/config isolation regressions",
+  "native_dependency_contract": {
+    "schema_version": 1,
+    "deb_packages": {
+      "ti5-jindi-faactory-robot-client": "1.13.0"
+    },
+    "dispatch_fields": [
+      "left_joint_angles",
+      "right_joint_angles",
+      "is_left_gripper_open",
+      "is_right_gripper_open"
+    ]
+  },
+  "models": [
+    {
+      "path": "assets/models/best1015.pt",
+      "size_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "assets/models/best1130.pt",
+      "size_ok": true,
+      "sha256_ok": true
+    }
+  ],
+  "shell_syntax": "all deploy/*.sh and packaging/*.sh passed bash -n",
+  "field_log_scope": {
+    "path": "field_logs/20261203/startup.log",
+    "successful_skill_results": 18,
+    "non_success_skill_results": 0,
+    "dispatch_sessions": 0,
+    "qualification": "software skill-result records; not physical success rate or dispatch production acceptance"
+  },
+  "pending": [
+    "commit and exact v1.1.3 tag",
+    "native Linux build on compatible robot host",
+    "installed SDK >=1.13.0 and ldd -r against actual libraries",
+    "test exact release artifact and live dispatch status/RETRY/SKIP/OFFLINE",
+    "GitHub artifact publication"
+  ],
+  "changed_source_sha256": {
+    "README.md": "6eaa196f4b07e22fc1bf13994c08e05db3764a9b3b99ee09ed2c4d36ebaf23b0",
+    "cmake/T170Packaging.cmake": "f0cbf550c0cb046fb459d56ef20f2c7075b60e4770ac9d78978ece33d282b99b",
+    "docs/deployment/V1_1_3_RELEASE.md": "bbe3de84479991d91de932b76fad423c074acc4bb2da257872fa765ee840a4bc",
+    "docs/deployment/V1_QUICK_START.md": "8c6287e20ab9b972f0c78ad8ff16ba2fbc5605c288564420a2a38e380a2109fc",
+    "packaging/RELEASE_NOTES_1.1.3.md": "02d345840dbf1a2e588598b4d5fffa2024141632056224cdb0da2c4c036f8052",
+    "packaging/VERSION": "5dae0c0a5ed3cdaa78704e25bb38d72c31018311e933283d06ed4f93360bfc6c",
+    "packaging/check_runtime.py": "976af0da99a55a144160090ce37f90a7626d04c24904df3c14b10ef1637f285a",
+    "packaging/runtime_requirements.json": "6ab4da6394d20333c3a4033059b5968262d7236e1e693e4b83dd898ac6fc15d3",
+    "python/t170_common/installation.py": "f2dbf862a257878b6de5d32c0de3895f75843763cbb18aa8e0d4cd4066270691",
+    "python/t170_common/runtime_package.py": "645782bd51a2387f72bf0358d81155ae74a2e88417e23c387a5585d6802db567",
+    "tests/release_layout_test.py": "0660701082a3ea6b562217037e0db3ffda73da815990f6adbb3ca19243a6a570",
+    "tests/runtime_package_test.py": "d27ee74bcccba69528688f9a9ceb91b837b65814a8caa730685399c4b373994e"
+  }
+}

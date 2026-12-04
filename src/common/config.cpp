@@ -311,6 +311,9 @@ bool parse_move_box_config(const std::string &path, MoveBoxConfig &cfg, std::str
             read_value(node,"max_joint_velocity_rad_s",c.max_joint_velocity_rad_s);
             read_value(node,"max_joint_acceleration_rad_s2",c.max_joint_acceleration_rad_s2);
             read_value(node,"max_joint_jerk_rad_s3",c.max_joint_jerk_rad_s3);
+            read_value(node,"home_time_scale",c.home_time_scale);
+            if(!std::isfinite(c.home_time_scale) || c.home_time_scale<1.0 || c.home_time_scale>5.0)
+                throw std::runtime_error("home_time_scale 必须在 [1,5]");
             read_value(node,"arrival_joint_tolerance_rad",c.arrival_joint_tolerance_rad);
             read_value(node,"settle_timeout_s",c.settle_timeout_s);
             read_value(node,"feedback_timeout_s",c.feedback_timeout_s);
@@ -623,6 +626,13 @@ bool parse_move_box_config(const std::string &path, MoveBoxConfig &cfg, std::str
         read_value(waist, "ready_z_m", cfg.waist.ready_z_m);
         read_value(waist, "ready_forward_m", cfg.waist.ready_forward_m);
         read_value(waist, "far_row_forward_m", cfg.waist.far_row_forward_m);
+        read_value(waist, "reach_step_m", cfg.waist.reach_step_m);
+        read_value(waist, "reach_near_extra_m", cfg.waist.reach_near_extra_m);
+        read_value(waist, "reach_far_extra_m", cfg.waist.reach_far_extra_m);
+        if(!std::isfinite(cfg.waist.reach_step_m) || cfg.waist.reach_step_m<=0 ||
+           !std::isfinite(cfg.waist.reach_near_extra_m) || cfg.waist.reach_near_extra_m<0 || cfg.waist.reach_near_extra_m>.05 ||
+           !std::isfinite(cfg.waist.reach_far_extra_m) || cfg.waist.reach_far_extra_m<0 || cfg.waist.reach_far_extra_m>.02)
+            throw std::runtime_error("腰部规划补偿：步长须为正，近排上限≤0.05m，远排上限≤0.02m");
 
         load_conveyor_station(root["conveyor"], cfg.conveyor, "conveyor");
         cfg.conveyor2 = cfg.conveyor;
