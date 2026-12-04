@@ -1,0 +1,9 @@
+# Runtime SDKs used by this repository; APT installs their transitive dependencies.
+ti5-device-sdk
+ti5-motor-codec
+ti5-serial
+ti5-can-mini
+ti5-rohand-codec
+ti5-dex1-codec
+ti5-agv-seer
+ti5-jindi-faactory-robot-client

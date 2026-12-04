@@ -20,3 +20,9 @@ set(T170_SERVO_RUNTIME_SOURCES
     src/motion/final_hold.cpp
     src/motion/servo_executor.cpp
 )
+
+function(t170_add_waist_bootstrap)
+    add_library(t170_waist_bootstrap_plan STATIC src/motion/waist_bootstrap.cpp)
+    target_include_directories(t170_waist_bootstrap_plan PUBLIC include)
+    target_link_libraries(t170_waist_bootstrap_plan PUBLIC LowerBody::lower_body)
+endfunction()

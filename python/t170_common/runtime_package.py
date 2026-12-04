@@ -135,7 +135,10 @@ def native_dependencies(root):
     validate_sdk_requirements(root)
     environment = dict(os.environ, LD_LIBRARY_PATH=str(root / 'lib') +
                        (':' + os.environ['LD_LIBRARY_PATH'] if os.environ.get('LD_LIBRARY_PATH') else ''))
-    for name in ('t170_factory','t170_config_dump'):
+    names = ['t170_factory', 't170_config_dump']
+    if (root / 'bin/t170_waist_bootstrap').is_file():
+        names.append('t170_waist_bootstrap')
+    for name in names:
         result = subprocess.run(['ldd','-r',str(root/'bin'/name)], env=environment,
                                 text=True, capture_output=True, timeout=30)
         output = result.stdout + result.stderr

@@ -1,0 +1,5 @@
+All deploy/*.sh and packaging/*.sh: bash -n passed
+Model SHA256/size passed: assets/models/best1015.pt
+Model SHA256/size passed: assets/models/best1130.pt
+Existing robot profiles, selector and task/skill/hardware execution unchanged
+git diff --check passed
