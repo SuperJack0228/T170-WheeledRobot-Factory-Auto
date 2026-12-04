@@ -13,7 +13,8 @@ from t170_common.runtime_package import validate_sdk_requirements
 
 def check(stage, source):
     stage, source = stage.resolve(), source.resolve()
-    validate_sdk_requirements(stage)
+    for package, version in validate_sdk_requirements(stage).items():
+        print(f'SDK 检查通过: {package} {version}')
     environment = dict(os.environ, LD_LIBRARY_PATH=str(stage / 'lib') +
                        (':' + os.environ['LD_LIBRARY_PATH'] if os.environ.get('LD_LIBRARY_PATH') else ''))
     records = {}

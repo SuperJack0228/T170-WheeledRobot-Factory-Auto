@@ -1,0 +1,80 @@
+[  1%] Built target t170_pose_math
+[  2%] Built target t170_skill_contract
+[  2%] Built target t170_app_policy
+[  4%] Built target t170_common
+[  4%] Built target t170_dispatch_inbox
+[  4%] Built target t170_lifecycle
+[  5%] Built target retract_trajectory_test
+[  5%] Built target image_orientation_test
+[  5%] Built target action_retry_test
+[  7%] Built target pose_math_test
+[  7%] Built target retreat_gate_test
+[  8%] Built target grasp_execution_test
+[ 10%] Built target lower_body
+[ 10%] Built target skills_examples_compilecheck
+[ 10%] Built target skills_contract_test
+[ 12%] Built target conveyor_skill_test
+[ 13%] Built target app_policy_test
+[ 14%] Built target lower_body_self_test
+[ 15%] Built target dispatch_adapter_test
+[ 17%] Built target dispatch_manipulator_test
+[ 18%] Built target t170_model_registry
+[ 18%] Built target lower_body_traj_print
+[ 19%] Built target t170_telemetry
+[ 20%] Built target t170_control
+[ 22%] Built target t170_arm_configuration
+[ 22%] Built target t170_servo_trace
+[ 23%] Built target common_paths_test
+[ 25%] Built target t170_tray_geometry
+[ 25%] Built target dispatch_metrics_emitter
+[ 26%] Built target model_registry_test
+[ 27%] Built target public_module_headers_test
+[ 28%] Built target tray_skill_service_test
+[ 29%] Built target arm_io_test
+[ 31%] Built target t170_motion_math
+[ 32%] Built target tray_localizer_test
+[ 35%] Built target t170_configuration
+[ 36%] Built target tray_acquisition_test
+[ 37%] Built target calibration_hole_test
+[ 38%] Built target t170_arm_core
+[ 39%] Built target differential_ik_test
+[ 39%] Built target t170_config_dump
+[ 39%] Built target conveyor_heights_test
+[ 39%] Built target extrinsics_test
+[ 40%] Built target config_reload_test
+[ 41%] Built target visual_servo_test
+[ 42%] Built target tray_descent_state_test
+[ 47%] Built target visual_servo_config_test
+[ 48%] Built target visual_servo_runtime_test
+[ 50%] Built target t170_motion_compilecheck
+[ 50%] Built target joint_motion_test
+[ 50%] Built target tray_localizer_replay
+[ 51%] Built target tray_place_latency_test
+[ 58%] Built target t170_skills_compilecheck
+[ 59%] Built target task_result_test
+[ 60%] Built target placement_calibration_math_test
+[ 62%] Built target placement_calibration_session_test
+[ 64%] Built target factory_navigation_test
+[ 66%] Built target factory_assignment_test
+[ 69%] Built target dispatch_unload_test
+[ 72%] Built target dispatch_exception_test
+[ 72%] Building CXX object CMakeFiles/dispatch_decision_flow_test.dir/tests/dispatch_decision_flow_test.cpp.o
+[ 72%] Built target t170_arm_vendor_compilecheck
+[ 95%] Built target t170_factory_compilecheck
+[ 95%] Built target arm_model_test
+[ 95%] Building CXX object CMakeFiles/arm_motion_policy_test.dir/tests/arm_motion_policy_test.cpp.o
+[ 95%] Building CXX object CMakeFiles/arm_motion_timing_test.dir/tests/arm_motion_timing_test.cpp.o
+[ 95%] Building CXX object CMakeFiles/waist_reach_replay_test.dir/tests/waist_reach_replay_test.cpp.o
+[ 96%] Linking CXX executable waist_reach_replay_test
+[ 96%] Built target waist_reach_replay_test
+[ 96%] Building CXX object CMakeFiles/arm_stroke_test.dir/tests/arm_stroke_test.cpp.o
+[ 96%] Linking CXX executable dispatch_decision_flow_test
+[ 98%] Built target dispatch_decision_flow_test
+[ 99%] Building CXX object CMakeFiles/arm_sdk_check_compilecheck.dir/tools/arm_sdk_check.cpp.o
+[100%] Linking CXX executable arm_motion_policy_test
+[100%] Built target arm_motion_policy_test
+[100%] Linking CXX executable arm_motion_timing_test
+[100%] Built target arm_motion_timing_test
+[100%] Linking CXX executable arm_stroke_test
+[100%] Built target arm_sdk_check_compilecheck
+[100%] Built target arm_stroke_test

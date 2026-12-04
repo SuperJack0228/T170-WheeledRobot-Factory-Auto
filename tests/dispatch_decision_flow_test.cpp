@@ -15,7 +15,7 @@ struct Script {
     std::deque<std::string> missions,replies;
     std::deque<int> results;
     std::vector<std::string> tasks,messages;
-    int homes=0,navigations=0,closes=0,map_result=0,motor_calls=0;
+    int homes=0,navigations=0,closes=0,map_result=0,motor_calls=0,gripper_opens=0;
     bool hold_on_first_task=false;
     bool closed=false,stop_on_failed_report=false,start_disabled=false,enable_fails=false,fault_on_first_task=false,stop_on_first_task=false;
 };
@@ -65,7 +65,18 @@ void hardware_abort_sleep_ms(int ms){
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
 }
 namespace move_box {void tray1_far_band_clear(){}}
+// Inert gripper port: exercise SKIP without linking a motor SDK.
+namespace gripper {
+struct Gripper::SideImpl {};
+Gripper::Gripper(const Config &config):config_(config){}
+Gripper::~Gripper()=default;
+void Gripper::openBoth(){++script->gripper_opens;}
+}
 namespace orch {
+void clear_last_grasped(bool right,bool left){
+    if(right)g_hw->last_grasped_r=false;
+    if(left)g_hw->last_grasped_l=false;
+}
 int recover_tray_ready(){return 0;}
 void publish_dispatch_manipulators(){}
 int recover_belt_ready(const ConveyorStationConfig &){return 0;}
@@ -136,6 +147,17 @@ int main(){try {
         s.fault_on_first_task=s.stop_on_first_task=true;
         check(run(s)==-4 && s.tasks.size()==1 && s.messages.empty() && !s.navigations,
               "operator stop lost priority over CAN failure");
+    }
+    {
+        gripper::Gripper gripper;hardware.g=&gripper;
+        Script s;s.missions={dispatch_msg::TASK_LOAD,dispatch_msg::TASK_UNLOAD};
+        s.results={kDispatchTaskSkip,kDispatchOffline};s.hold_on_first_task=true;
+        check(run(s)==0 && s.tasks==std::vector<std::string>{"load","unload"},
+              "SKIP with an attached gripper did not accept the next mission");
+        check(s.gripper_opens==1 && !hardware.last_grasped_l && !hardware.last_grasped_r,
+              "SKIP did not command both grippers open and clear held-state");
+        check(s.homes==1 && !s.navigations,"SKIP caused extra Home or navigation");
+        hardware.g=nullptr;
     }
     {
         Script s;s.missions={dispatch_msg::TASK_LOAD,dispatch_msg::TASK_UNLOAD};

@@ -60,14 +60,40 @@ class RuntimePackageTest(unittest.TestCase):
         with patch('t170_common.runtime_package.platform.system',return_value='Linux'),patch(
                 't170_common.runtime_package.subprocess.run',side_effect=run) as calls:
             with self.assertRaisesRegex(ValueError,'1.13.0'):native_dependencies(self.root)
-            self.assertEqual(calls.call_count,2)
-        with patch('t170_common.runtime_package.subprocess.run',side_effect=[
-                subprocess.CompletedProcess([],0,stdout='install ok installed\t1.13.0-1',stderr=''),
-                subprocess.CompletedProcess([],0,stdout='',stderr='')]):
-            self.assertEqual(validate_sdk_requirements(self.root),{package:'1.13.0-1'})
+            self.assertEqual(calls.call_count,1)
+        for version in ('1.13.0','1.13.0-1','1.13.0+20261204','1.13.0~20261204',
+                        '1.13.0.20261204','2:1.13.0-ubuntu1'):
+            with self.subTest(version=version), patch('t170_common.runtime_package.subprocess.run',
+                    return_value=subprocess.CompletedProcess([],0,stdout='install ok installed\t'+version,stderr='')) as calls:
+                self.assertEqual(validate_sdk_requirements(self.root),{package:version})
+                self.assertEqual(calls.call_count,1)
+        for version in ('1.12.0','1.13.1','1.14.0','11.13.0','1.13.00broken','unknown'):
+            with self.subTest(version=version), patch('t170_common.runtime_package.subprocess.run',
+                    return_value=subprocess.CompletedProcess([],0,stdout='install ok installed\t'+version,stderr='')):
+                with self.assertRaisesRegex(ValueError,'版本不兼容'):validate_sdk_requirements(self.root)
         with patch('t170_common.runtime_package.subprocess.run',return_value=
                 subprocess.CompletedProcess([],1,stdout='',stderr='')):
             with self.assertRaisesRegex(ValueError,'未确认完整安装'):validate_sdk_requirements(self.root)
+
+    def test_legacy_minimum_policy_and_missing_sdk_tool(self):
+        (self.root/'runtime_requirements.json').write_text(json.dumps(
+            dict(schema_version=1,deb_packages={'legacy-sdk':'1.12.0'})))
+        with patch('t170_common.runtime_package.subprocess.run',side_effect=[
+                subprocess.CompletedProcess([],0,stdout='install ok installed\t1.13.0-1',stderr=''),
+                subprocess.CompletedProcess([],0,stdout='',stderr='')]) as calls:
+            self.assertEqual(validate_sdk_requirements(self.root),{'legacy-sdk':'1.13.0-1'})
+            self.assertEqual(calls.call_args.args[0],['dpkg','--compare-versions','1.13.0-1','ge','1.12.0'])
+        with patch('t170_common.runtime_package.subprocess.run',side_effect=FileNotFoundError('dpkg-query')):
+            with self.assertRaisesRegex(ValueError,'无法检查'):validate_sdk_requirements(self.root)
+
+    def test_matching_sdk_suffix_does_not_bypass_native_symbols(self):
+        shutil.copyfile(ROOT/'packaging/runtime_requirements.json',self.root/'runtime_requirements.json')
+        with patch('t170_common.runtime_package.platform.system',return_value='Linux'), patch(
+                't170_common.runtime_package.subprocess.run',side_effect=[
+                    subprocess.CompletedProcess([],0,stdout='install ok installed\t1.13.0~20261204',stderr=''),
+                    subprocess.CompletedProcess([],0,stdout='undefined symbol: report_exception',stderr='')]) as calls:
+            with self.assertRaisesRegex(ValueError,'undefined symbol'):native_dependencies(self.root)
+            self.assertEqual(calls.call_args.args[0][0:2],['ldd','-r'])
 
     def test_release_templates_do_not_contain_no120_or_task_references(self):
         output=self.root/'pristine'

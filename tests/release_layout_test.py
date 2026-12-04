@@ -31,7 +31,7 @@ class NativeDependencyPolicyTest(unittest.TestCase):
                      SimpleNamespace(returncode=1,stdout='',stderr='')]
             with patch.object(dependency_check.subprocess,'run',side_effect=results) as calls:
                 with self.assertRaisesRegex(ValueError,'1.13.0'):dependency_check.check(stage,Path(temporary)/'source')
-                self.assertEqual(calls.call_count,2)
+                self.assertEqual(calls.call_count,1)
 
     def test_installed_dependency_policy(self):
         stage = Path('/tmp/installed package'); source = Path('/tmp/source')
@@ -77,10 +77,8 @@ t170_install_resources("{resources}")
 install(PROGRAMS "{fake}" "{CHECKER}" DESTINATION bin)
 install(FILES "{fixture}/release.json" DESTINATION .)
 install(FILES "{base / 'build'}/runtime_files.json" DESTINATION . OPTIONAL)
-set(CPACK_PACKAGE_NAME layout-test)
-set(CPACK_PACKAGE_VERSION 0.0.0)
-set(CPACK_GENERATOR TGZ)
-include(CPack)
+file(STRINGS "{resources}/packaging/VERSION" release_version LIMIT_COUNT 1)
+t170_configure_archive("${{release_version}}")
 '''
             (fixture / 'CMakeLists.txt').write_text(cmake)
             build = base / 'build'; install = base / 'install'
@@ -91,9 +89,17 @@ include(CPack)
             subprocess.run(['cpack','--config',str(build/'CPackConfig.cmake'),'-B',str(base/'archive')],check=True,capture_output=True)
             archives=list((base/'archive').glob('*.tar.gz'))
             self.assertEqual(len(archives),1)
+            version=(ROOT/'packaging/VERSION').read_text().strip()
+            package_name='t170-factory-'+version
+            self.assertEqual(archives[0].name,package_name+'.tar.gz')
+            checksum=Path(str(archives[0])+'.sha256')
+            self.assertTrue(checksum.is_file())
+            import hashlib
+            self.assertEqual(checksum.read_text().split()[0],hashlib.sha256(archives[0].read_bytes()).hexdigest())
             extracted=base/'extracted';extracted.mkdir()
             subprocess.run(['tar','-xzf',str(archives[0]),'-C',str(extracted)],check=True,capture_output=True)
             contents=list(extracted.iterdir());self.assertEqual(len(contents),1)
+            self.assertEqual(contents[0].name,package_name)
             package=base/'relocated package';contents[0].rename(package)
             shutil.rmtree(install);shutil.rmtree(fixture);shutil.rmtree(build);shutil.rmtree(resources)
             self.assertEqual(verify_runtime(package)['version'],'layout-test')
@@ -106,9 +112,11 @@ include(CPack)
             version=(ROOT/'packaging/VERSION').read_text().strip()
             self.assertTrue((package / ('docs/RELEASE_NOTES_'+version+'.md')).is_file())
             self.assertTrue((package / 'docs/V1_1_3_RELEASE.md').is_file())
+            self.assertTrue((package / 'docs/V1_2_0_RELEASE.md').is_file())
             self.assertTrue((package / 'docs/DISPATCH_DIGITAL_TWIN_20261203.md').is_file())
             self.assertEqual(json.loads((package/'runtime_requirements.json').read_text())['deb_packages'],
                 {'ti5-jindi-faactory-robot-client':'1.13.0'})
+            self.assertEqual(json.loads((package/'runtime_requirements.json').read_text())['deb_version_match'],'release')
             self.assertTrue((package / 'docs/V1_1_RELEASE.md').is_file())
             self.assertFalse((package / 'config/.web-token').exists())
             self.assertFalse((package / 'config/.fleet-tokens.yaml').exists())

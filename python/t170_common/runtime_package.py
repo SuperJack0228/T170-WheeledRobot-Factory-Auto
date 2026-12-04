@@ -4,9 +4,16 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import subprocess
 
 MANIFEST = 'runtime_files.json'
+
+
+def sdk_release(version):
+    """Extract major.minor.patch, ignoring Debian epoch and build suffixes."""
+    match = re.fullmatch(r'(?:[0-9]+:)?([0-9]+)\.([0-9]+)\.([0-9]+)(?:[-+~.][0-9A-Za-z.+~:-]+)?', version)
+    return tuple(map(int, match.groups())) if match else None
 
 
 def validate_sdk_requirements(root):
@@ -21,22 +28,32 @@ def validate_sdk_requirements(root):
         return {}
     document = json.loads(path.read_text())
     packages = document.get('deb_packages')
-    if (document.get('schema_version') != 1 or not isinstance(packages, dict) or not packages):
+    version_match = document.get('deb_version_match', 'minimum')
+    if (document.get('schema_version') != 1 or not isinstance(packages, dict) or not packages
+            or version_match not in ('minimum', 'release')):
         raise ValueError('运行依赖声明无效: ' + str(path))
     installed = {}
-    for package, minimum in packages.items():
-        if not isinstance(package, str) or not package or package.startswith('-') or not isinstance(minimum, str) or not minimum:
-            raise ValueError('运行依赖声明中的包名或最低版本无效')
+    for package, required in packages.items():
+        if (not isinstance(package, str) or not package or package.startswith('-')
+                or not isinstance(required, str) or not required
+                or (version_match == 'release' and sdk_release(required) is None)):
+            raise ValueError('运行依赖声明中的包名或版本无效')
+        requirement = required + '（忽略构建后缀）' if version_match == 'release' else '>= ' + required
         try:
             result = subprocess.run(['dpkg-query', '-W', '-f=${Status}\t${Version}', package],
                                     capture_output=True, text=True, timeout=10)
             status, separator, version = result.stdout.strip().partition('\t')
             if result.returncode or status != 'install ok installed' or not separator or not version:
-                raise ValueError(f'需要安装 {package} >= {minimum}，当前未确认完整安装')
-            comparison = subprocess.run(['dpkg', '--compare-versions', version, 'ge', minimum],
-                                        capture_output=True, text=True, timeout=10)
-            if comparison.returncode:
-                raise ValueError(f'{package} 版本不兼容：当前 {version}，本运行包要求 >= {minimum}；请配套更新 SDK 头文件和动态库')
+                raise ValueError(f'需要安装 {package} {requirement}，当前未确认完整安装')
+            if version_match == 'release':
+                compatible = sdk_release(version) == sdk_release(required)
+            else:
+                # Preserve the minimum-version policy declared by older packages.
+                comparison = subprocess.run(['dpkg', '--compare-versions', version, 'ge', required],
+                                            capture_output=True, text=True, timeout=10)
+                compatible = comparison.returncode == 0
+            if not compatible:
+                raise ValueError(f'{package} 版本不兼容：当前 {version}，本运行包要求 {requirement}；请配套更新 SDK 头文件和动态库')
         except (OSError, subprocess.TimeoutExpired) as error:
             raise ValueError(f'无法检查 {package} 的安装版本: {error}') from error
         installed[package] = version

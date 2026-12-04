@@ -2,7 +2,8 @@
 
 当前代码与配置是事实来源，历史文档仅用于现场溯源。
 
-- **[V1 候选版快速入口](deployment/V1_QUICK_START.md)**：快捷参数、统一应用、新机理论手眼、安装包与维护/生产启动。
+- **[V1.2.0 构建发布与部署](deployment/V1_2_0_RELEASE.md)**：冻结标签、120 构建、GitHub Release 和多机接收。
+- **[V1.2.0 快速入口](deployment/V1_QUICK_START.md)**：快捷参数、统一应用、新机理论手眼、安装包与维护/生产启动。
 - **[运行包升级与 No.120 迁移](deployment/PACKAGE_UPGRADE.md)**：自动备份、保留本机参数、相机方向迁移及抓放参考更新。
 - **[机床信息码与高度绑定](deployment/CONVEYOR_HEIGHT_BINDINGS.md)**：五组十台机床的二维码、测量高度、参考基准及统一抓放高度计算。
 - **[同环境新机快速部署与调参](deployment/NEW_ROBOT_DEPLOYMENT_GUIDE.md)**：机型/编号、相机 SN、四份抓放参考及 SDK 安装。
