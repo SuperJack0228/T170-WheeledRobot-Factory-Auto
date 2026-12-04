@@ -101,7 +101,8 @@ public:
         bool show_visualization = false,
         CameraSlot vis_slot = CameraSlot::Head,
         int vis_panel = -1,
-        SegEngineId engine_id = SegEngineId::Default);
+        SegEngineId engine_id = SegEngineId::Default,
+        bool use_depth = true);
 
     /** 稳定业务名：YOLO / 料盘 / 传送带（实现仍走 run / run_tray_annotate* / run_belt_detect）。 */
     PoseRunResult run_yolo(
@@ -110,9 +111,10 @@ public:
         bool show_visualization = false,
         CameraSlot vis_slot = CameraSlot::Head,
         int vis_panel = -1,
-        SegEngineId engine_id = SegEngineId::Default)
+        SegEngineId engine_id = SegEngineId::Default,
+        bool use_depth = true)
     {
-        return run(frame, algorithm_id, show_visualization, vis_slot, vis_panel, engine_id);
+        return run(frame, algorithm_id, show_visualization, vis_slot, vis_panel, engine_id, use_depth);
     }
 
     TrayDetectResult run_tray(

@@ -33,6 +33,7 @@ const std::vector<CommandSpec> &command_catalog(){static const std::vector<Comma
         {"dispatch",CommandGroup::Operation,true},
         {"dispatch_exit",CommandGroup::Operation,true},
         {"dispatch_status",CommandGroup::Operation,true},
+        {"endurance",CommandGroup::Maintenance,false},
         {"grasp_belt",CommandGroup::Retired,false},
         {"grasp_belt1",CommandGroup::Retired,false},
         {"grasp_ready",CommandGroup::Maintenance,false},

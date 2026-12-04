@@ -266,6 +266,12 @@ static int run_dispatch_mode_body()
     auto consume_operator = [&](int code) -> int {
         if (code == kDispatchTaskSkip)
         {
+            if (g_hw != nullptr && g_hw->g != nullptr)
+            {
+                g_hw->g->openBoth();
+                clear_last_grasped(true, true);
+                std::cout << "[dispatch] 跳过此次任务，夹爪松开\n";
+            }
             g_dispatch_stay_at_tray2 = false;
             if (g_hw != nullptr && !g_hw->last_chassis_station.empty())
                 wait_station = g_hw->last_chassis_station;

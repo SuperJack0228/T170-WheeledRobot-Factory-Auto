@@ -977,7 +977,8 @@ PoseRunResult SegPoseBridge::run(
     bool show_visualization,
     CameraSlot vis_slot,
     int vis_panel,
-    SegEngineId engine_id)
+    SegEngineId engine_id,
+    bool use_depth)
 {
     // 两套权重共用这一把锁。头相机和手相机不会同时跑推理，也不会再套第二把锁。
     static std::mutex yolo_mu;
@@ -1003,8 +1004,8 @@ PoseRunResult SegPoseBridge::run(
 
     try
     {
-        // 1=mask 重心，必须有深度。2=检测框中心，没有深度时仍返回框。
-        const bool need_depth = (algorithm_id == 1);
+        // 1=mask 重心，必须有深度。传送带零件不读深度，坐标由像素交到码平面得到。
+        const bool need_depth = use_depth && (algorithm_id == 1);
         py::object depth_arg;
         if (need_depth)
         {
@@ -1015,7 +1016,7 @@ PoseRunResult SegPoseBridge::run(
             }
             depth_arg = depth_vector_to_numpy(frame.height, frame.width, frame.depth_m);
         }
-        else if (!frame.depth_m.empty())
+        else if (use_depth && !frame.depth_m.empty())
         {
             depth_arg = depth_vector_to_numpy(frame.height, frame.width, frame.depth_m);
         }

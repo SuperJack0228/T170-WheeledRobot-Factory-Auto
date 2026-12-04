@@ -43,6 +43,7 @@ set(T170_APPLICATION_SOURCES
     src/app/json_view.cpp
     src/app/local_server.cpp
     src/app/maintenance/body_diagnostics.cpp
+    src/app/maintenance/endurance.cpp
    
     src/app/maintenance/charge.cpp
    

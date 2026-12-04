@@ -114,10 +114,31 @@ const char *belt_yolo_class_zh(int class_id)
 
 
 
-bool cam_to_marker(
-    const BeltDetectResult &det, double cx, double cy, double cz, double &bx, double &by, double &bz)
+/** 检测框中心像素沿光线交到二维码平面，得到码系坐标。不使用深度图。 */
+bool pixel_on_marker_plane(
+    const BeltDetectResult &det, const CameraFrameData &frame,
+    double u, double v, double &bx, double &by, double &bz)
 {
-    if (!det.have_cam_pose)
+    if (!det.have_cam_pose || !frame.ok)
+        return false;
+    const double fx = frame.K[0];
+    const double fy = frame.K[4];
+    if (!(fx > 1e-6) || !(fy > 1e-6) || !std::isfinite(u) || !std::isfinite(v))
+        return false;
+    cv::Mat K = (cv::Mat_<double>(3, 3) << frame.K[0], frame.K[1], frame.K[2],
+                 frame.K[3], frame.K[4], frame.K[5],
+                 frame.K[6], frame.K[7], frame.K[8]);
+    cv::Mat dist = cv::Mat::zeros(1, 5, CV_64F);
+    for (int i = 0; i < 5; ++i)
+    {
+        const double d = frame.dist[static_cast<size_t>(i)];
+        if (std::isfinite(d))
+            dist.at<double>(i) = d;
+    }
+    std::vector<cv::Point2d> src{{u, v}};
+    std::vector<cv::Point2d> norm;
+    cv::undistortPoints(src, norm, K, dist);
+    if (norm.empty() || !std::isfinite(norm[0].x) || !std::isfinite(norm[0].y))
         return false;
     cv::Mat rvec(3, 1, CV_64F);
     cv::Mat tvec(3, 1, CV_64F);
@@ -128,12 +149,23 @@ bool cam_to_marker(
     }
     cv::Mat R;
     cv::Rodrigues(rvec, R);
-    cv::Mat d = (cv::Mat_<double>(3, 1) << cx - tvec.at<double>(0), cy - tvec.at<double>(1),
-                  cz - tvec.at<double>(2));
-    cv::Mat b = R.t() * d;
-    bx = b.at<double>(0);
-    by = b.at<double>(1);
-    bz = b.at<double>(2);
+    const double nx = R.at<double>(0, 2);
+    const double ny = R.at<double>(1, 2);
+    const double nz = R.at<double>(2, 2);
+    const double denom = nx * norm[0].x + ny * norm[0].y + nz;
+    const double numer =
+        nx * tvec.at<double>(0) + ny * tvec.at<double>(1) + nz * tvec.at<double>(2);
+    if (!(std::abs(denom) > 1e-9))
+        return false;
+    const double s = numer / denom;
+    if (!(s > 1e-4) || s > 5.0 || !std::isfinite(s))
+        return false;
+    cv::Mat delta = (cv::Mat_<double>(3, 1) << s * norm[0].x - tvec.at<double>(0),
+                     s * norm[0].y - tvec.at<double>(1), s - tvec.at<double>(2));
+    cv::Mat board = R.t() * delta;
+    bx = board.at<double>(0);
+    by = board.at<double>(1);
+    bz = board.at<double>(2);
     return std::isfinite(bx) && std::isfinite(by) && std::isfinite(bz);
 }
 
@@ -253,6 +285,7 @@ BeltPartList detect_belt_parts_full(
     {
         vision::DlRunOpts opts;
         opts.algorithm_id = 2;
+        opts.use_depth = false;
         vision::BridgeDlEngine dl(bridge);
         const vision::DlResult dl_res = dl.run(frame, "belt_presence", opts);
         if (!dl_res.ok)
@@ -275,7 +308,10 @@ BeltPartList detect_belt_parts_full(
     }
     for (const auto &t : yolo.targets)
     {
-        if (!t.success || static_cast<double>(t.confidence) < c.yolo_min_conf)
+        const bool box_ok = std::isfinite(t.box_x0) && std::isfinite(t.box_y0) &&
+                            std::isfinite(t.box_x1) && std::isfinite(t.box_y1) &&
+                            t.box_x1 > t.box_x0 && t.box_y1 > t.box_y0;
+        if (!box_ok || static_cast<double>(t.confidence) < c.yolo_min_conf)
             continue;
         bool part = false;
         for (int id : part_ids)
@@ -295,8 +331,9 @@ BeltPartList detect_belt_parts_full(
         m.y0 = t.box_y0;
         m.x1 = t.box_x1;
         m.y1 = t.box_y1;
-        m.have_marker = cam_to_marker(
-            det, t.pose_4x4[3], t.pose_4x4[7], t.pose_4x4[11], m.x, m.y, m.z);
+        const double u = 0.5 * (static_cast<double>(m.x0) + static_cast<double>(m.x1));
+        const double v = 0.5 * (static_cast<double>(m.y0) + static_cast<double>(m.y1));
+        m.have_marker = pixel_on_marker_plane(det, frame, u, v, m.x, m.y, m.z);
         if (m.have_marker)
             raw_parts.push_back(m);
         else
@@ -357,7 +394,7 @@ void log_belt_used_box(const char *name, const char *role, int index, const Belt
               << part.x1 << "," << part.y1 << ") 像素中心=(" << cx << "," << cy << ")";
     if (part.have_marker)
     {
-        std::cout << std::setprecision(1) << " 码系 x=" << (part.x * 100.0)
+        std::cout << std::setprecision(1) << " 平面交点 x=" << (part.x * 100.0)
                   << "cm y=" << (part.y * 100.0) << "cm z=" << (part.z * 100.0) << "cm "
                   << (in ? "在抓取窗口内" : "在抓取窗口外");
     }
