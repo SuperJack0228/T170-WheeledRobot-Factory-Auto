@@ -84,6 +84,19 @@ def fill_missing_quick_fields(root, templates, robot):
     target = root / 'config/robots' / robot / 'quick_params.yaml'
     reference = templates / 'robots/TH-T170C-0124/quick_params.yaml'
     local, defaults = yaml.safe_load(target.read_text()), yaml.safe_load(reference.read_text())
+    # Newly introduced row3/6 controls must inherit the receiving robot's own
+    # ordinary placement pose, not the reference robot's tuned orientation.
+    if 'near_rpy_deg' not in local.get('tray2_place', {}) and 'near_rpy_deg' in defaults.get('tray2_place', {}):
+        manifest = root / 'config/deployments' / (robot + '.yaml')
+        if manifest.is_file():
+            for name in yaml.safe_load(manifest.read_text())['layers']:
+                layer_path = (root / name).resolve()
+                if not layer_path.is_relative_to(root.resolve()):
+                    raise ValueError('档案参数路径超出工作区')
+                layer = yaml.safe_load(layer_path.read_text()) or {}
+                rpy = layer.get('tray2_place', {}).get('rpy_deg')
+                if isinstance(rpy, dict) and all(side in rpy for side in ('left', 'right')):
+                    defaults['tray2_place']['near_rpy_deg'] = deepcopy(rpy)
     def add(dst, src):
         for key, value in src.items():
             if key not in dst:

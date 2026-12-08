@@ -8,7 +8,7 @@ MoveBoxConfig g_move_cfg;
 namespace {
 bool aborted=false,io_fault=false,grasp_empty=false,opened=true;
 int approach_code=0,lift_code=0,return_code=0,moves=0,closes=0,opens=0;
-double used_approach=0,used_descent=0,used_hover=0;
+double used_approach=0,used_descent=0,used_hover=0,used_open_ratio=-1;
 Eigen::Matrix<double,1,7> returned_joints=Eigen::Matrix<double,1,7>::Zero();
 void require(bool ok,const char *message){if(!ok)throw std::runtime_error(message);}
 void reset(){aborted=io_fault=grasp_empty=false;opened=true;approach_code=lift_code=return_code=0;moves=closes=opens=0;}
@@ -45,7 +45,7 @@ struct Gripper::SideImpl {};
 Gripper::Gripper(const Config &c):config_(c){}
 Gripper::~Gripper()=default;
 GraspFeedback Gripper::graspAndWait(Side,double,std::chrono::milliseconds){++closes;return {grasp_empty?GraspResult::PositionReached:GraspResult::TorqueLimit,grasp_empty?0.:1.,0};}
-bool Gripper::closeAndWait(Side,double,double,std::chrono::milliseconds){++opens;return opened;}
+bool Gripper::closeAndWait(Side,double ratio,double,std::chrono::milliseconds){++opens;used_open_ratio=ratio;return opened;}
 }
 namespace move_box {
 bool gripper_grasp_empty(gripper::Gripper &,gripper::Side,const gripper::GraspFeedback &f,const char *){return f.result==gripper::GraspResult::PositionReached;}
@@ -80,8 +80,13 @@ int main() {
         result=execute_conveyor_place(context,place);
         require(result.ok() && result.hands[1].part==PartState::Empty && released==1 && opens==1,
                 "place result did not preserve legacy open behavior");
+        require(std::abs(used_open_ratio-.35)<1e-12,"place did not use reduced default opening");
+        reset();station.place_release_close_ratio=.42;
+        result=execute_conveyor_place(context,place);
+        require(result.ok() && std::abs(used_open_ratio-.42)<1e-12,"station release ratio ignored");
+        station.place_release_close_ratio=.35;
         reset();opened=false;result=execute_conveyor_place(context,place);
-        require(result.error==Error::ReleaseUnconfirmed && result.native_code==-38 && released==1 &&
+        require(result.error==Error::ReleaseUnconfirmed && result.native_code==-38 && released==2 &&
                 result.hands[1].part==PartState::Unknown && !result.hands[1].action_completed,
                 "unconfirmed release was marked complete");
         reset();ConveyorRetreatRequest retreat;retreat.initial_part=PartState::Holding;lift_code=-16;

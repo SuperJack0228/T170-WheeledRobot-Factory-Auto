@@ -144,11 +144,11 @@ int contact(ConveyorContext &context,const ConveyorPlaceRequest &request,detail:
         if (g_hw->g != nullptr)
         {
             std::cout << "[orch] belt " << (is_right ? "右手" : "左手")
-                      << " 放置点松爪到 0.2（0全开 1全合）\n";
+                      << " 放置点松爪到 " << c.place_release_close_ratio << "（0全开 1全合）\n";
             log_gripper_qs("放置松爪前");
             const bool opened = g_hw->g->closeAndWait(
                 is_right ? gripper::Side::Right : gripper::Side::Left,
-                0.2, 0.2, std::chrono::milliseconds(800));
+                c.place_release_close_ratio, 0.2, std::chrono::milliseconds(800));
             log_gripper_qs(opened ? "放置松爪到位" : "放置松爪已下发，不等开到位");
             detail::report_action(is_right,opened?PartState::Empty:PartState::Unknown,Evidence::LegacyPolicy,opened);
             if(!opened) {

@@ -4,6 +4,7 @@
 
 - **[V1.2.1 构建发布与部署](deployment/V1_2_1_RELEASE.md)**：冻结标签、120 构建、GitHub Release 和多机接收。
 - **[新机首次部署](deployment/FIRST_ROBOT_SETUP.md)**：公司源与 SDK、相机 SN、终端建档及低位首次动腰。
+- **[放置参数与快速更新](deployment/PLACE_PARAMETER_UPDATE_20261208.md)**：第3/6排独立姿态、传送带松爪，以及不改版本号的内部更新分发。
 - **[V1.2.1 快速入口](deployment/V1_QUICK_START.md)**：快捷参数、统一应用、新机理论手眼、安装包与维护/生产启动。
 - **[运行包升级与 No.120 迁移](deployment/PACKAGE_UPGRADE.md)**：自动备份、保留本机参数、相机方向迁移及抓放参考更新。
 - **[机床信息码与高度绑定](deployment/CONVEYOR_HEIGHT_BINDINGS.md)**：五组十台机床的二维码、测量高度、参考基准及统一抓放高度计算。

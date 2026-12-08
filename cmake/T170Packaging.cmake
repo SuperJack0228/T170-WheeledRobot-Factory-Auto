@@ -38,7 +38,8 @@ function(t170_install_resources root)
     install(DIRECTORY "${root}/deploy/" DESTINATION deploy USE_SOURCE_PERMISSIONS)
     install(PROGRAMS "${root}/tools/resolve_deployment.py" "${root}/tools/active_runtime.py"
         "${root}/tools/apply_config.py" "${root}/tools/setup_robot.py" "${root}/tools/upgrade_robot.py"
-        "${root}/tools/verify_runtime.py" "${root}/tools/bootstrap_robot.py" DESTINATION tools)
+        "${root}/tools/verify_runtime.py" "${root}/tools/bootstrap_robot.py"
+        "${root}/tools/apply_place_update.py" DESTINATION tools)
     install(FILES "${root}/packaging/runtime_requirements.json" DESTINATION .)
     install(FILES "${root}/docs/deployment/V1_QUICK_START.md" "${root}/docs/deployment/PACKAGE_UPGRADE.md"
         "${root}/docs/deployment/CONVEYOR_HEIGHT_BINDINGS.md"
@@ -52,6 +53,7 @@ function(t170_install_resources root)
         "${root}/docs/deployment/V1_2_0_RELEASE.md"
         "${root}/docs/deployment/V1_2_1_RELEASE.md"
         "${root}/docs/deployment/FIRST_ROBOT_SETUP.md"
+        "${root}/docs/deployment/PLACE_PARAMETER_UPDATE_20261208.md"
         "${root}/docs/deployment/DISPATCH_DIGITAL_TWIN_20261203.md"
         "${root}/docs/PRODUCTION_RECOVERY_AND_MOTION_20261203.md"
         "${root}/packaging/RELEASE_NOTES_${resource_version}.md" DESTINATION docs)

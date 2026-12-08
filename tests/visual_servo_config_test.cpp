@@ -5,6 +5,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <fstream>
+#include <limits>
 
 MoveBoxConfig g_move_cfg;
 
@@ -26,6 +27,37 @@ int main(int argc,char **argv) {
                 full.retract_motion.stable_samples==root["retract_motion"]["stable_samples"].as<int>(),
                 "joint motion limits not loaded");
         const auto retract_config=(std::filesystem::temp_directory_path()/"t170_retract_config_test.yaml").string();
+        auto placement=YAML::Clone(root);
+        placement["tray2_place"]["near_rpy_deg"]["left"]=std::vector<double>{2,49,-32};
+        placement["tray2_place"]["near_rpy_deg"]["right"]=std::vector<double>{-1,51,34};
+        placement["conveyor"]["place_release_close_ratio"]=.37;
+        placement["conveyor2"]["place_release_close_ratio"]=.39;
+        {std::ofstream out(retract_config);out<<placement;}
+        require(load_move_box_config(retract_config,full,config_error),"new placement parameters rejected");
+        require(full.tray2_place.left_row_rpy_deg[0].ry==49 &&
+                full.tray2_place.right_row_rpy_deg[0].ry==51 &&
+                full.tray2_place.left_row_rpy_deg[1].ry==root["tray2_place"]["rpy_deg"]["left"][1].as<double>() &&
+                full.tray2_place.right_row6_rpy_deg.ry==root["tray2_place"]["row1_rpy_deg"]["right"][1].as<double>(),
+                "near-row override leaked into ordinary or farthest rows");
+        require(full.conveyor.place_release_close_ratio==.37 && full.conveyor2.place_release_close_ratio==.39,
+                "independent belt release settings ignored");
+        for(double invalid:{-.1,1.1,std::numeric_limits<double>::quiet_NaN()}) {
+            placement["conveyor"]["place_release_close_ratio"]=invalid;
+            {std::ofstream out(retract_config);out<<placement;}
+            require(!load_move_box_config(retract_config,full,config_error),"invalid release ratio accepted");
+            require(full.conveyor.place_release_close_ratio==.37,"invalid ratio changed live config");
+        }
+        placement=YAML::Clone(root);
+        placement["tray2_place"]["near_rpy_deg"]["left"]=std::vector<double>{1,2};
+        {std::ofstream out(retract_config);out<<placement;}
+        require(!load_move_box_config(retract_config,full,config_error),"short near-row RPY accepted");
+        placement["tray2_place"].remove("near_rpy_deg");
+        placement["conveyor"].remove("place_release_close_ratio");
+        placement["conveyor2"].remove("place_release_close_ratio");
+        {std::ofstream out(retract_config);out<<placement;}
+        require(load_move_box_config(retract_config,full,config_error) &&
+                full.tray2_place.left_row_rpy_deg[0].ry==full.tray2_place.left_row_rpy_deg[1].ry &&
+                full.conveyor.place_release_close_ratio==.35,"legacy profile fallback changed");
         auto changed=YAML::Clone(root);
         changed["retract_motion"]["ready_left_deg"]=std::vector<double>{1,2,3};
         { std::ofstream out(retract_config);out<<changed; }

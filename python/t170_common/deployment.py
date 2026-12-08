@@ -6,7 +6,7 @@ import hashlib,json,os,shutil,tempfile
 import yaml
 from .arm_model import prepare_arm_model
 from .camera_nominal import hand_eye_for_servo, image_rotations
-from .parameter_catalog import QUICK_FIELDS, quick_key_allowed
+from .parameter_catalog import REQUIRED_QUICK_FIELDS, quick_key_allowed
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -55,7 +55,7 @@ def resolve(root, manifest, output):
                         return {k for i,v in enumerate(value) for k in keys(v,prefix+'.'+str(i))}
                     return {prefix}
                 present=keys(layer)
-                if not QUICK_FIELDS<=present:raise ValueError('quick_params.yaml missing required fields: '+', '.join(sorted(QUICK_FIELDS-present)))
+                if not REQUIRED_QUICK_FIELDS<=present:raise ValueError('quick_params.yaml missing required fields: '+', '.join(sorted(REQUIRED_QUICK_FIELDS-present)))
                 valid=isinstance(layer,dict) and all(quick_key_allowed(key) for key in present)
             else:valid=False
             if not valid:raise ValueError('Invalid robot identity/calibration ownership; never bind workcells/stations to a robot')

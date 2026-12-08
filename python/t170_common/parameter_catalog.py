@@ -58,6 +58,16 @@ FIELD_GROUPS = {
             ("tray2_place.offset.right.y", "左右，向左为正", "米"),
             ("tray2_place.offset.right.z", "上下，向上为正", "米"),
         ]),
+        ("料盘二第3/6排放置姿态，左手（ready1）", [
+            ("tray2_place.near_rpy_deg.left.0", "翻滚", "度"),
+            ("tray2_place.near_rpy_deg.left.1", "俯仰", "度"),
+            ("tray2_place.near_rpy_deg.left.2", "偏航", "度"),
+        ]),
+        ("料盘二第3/6排放置姿态，右手（ready1）", [
+            ("tray2_place.near_rpy_deg.right.0", "翻滚", "度"),
+            ("tray2_place.near_rpy_deg.right.1", "俯仰", "度"),
+            ("tray2_place.near_rpy_deg.right.2", "偏航", "度"),
+        ]),
         ("传送带一", [
             ("conveyor.waist_x", "拍照时腰向前", "米"),
             ("conveyor.waist_z", "拍照时腰的高度", "米"),
@@ -66,6 +76,7 @@ FIELD_GROUPS = {
             ("conveyor.place_hover_above_m", "放置时先停在上方", "米"),
             ("conveyor.place_approach_vel_m_s", "放置伸手速度", "米/秒"),
             ("conveyor.place_retract_vel_m_s", "放置收手速度", "米/秒"),
+            ("conveyor.place_release_close_ratio", "放置松爪闭合比例，0 全开 1 全合", ""),
             ("conveyor.grasp_approach_vel_m_s", "抓取伸手速度", "米/秒"),
             ("conveyor.grasp_retract_vel_m_s", "抓取收手速度", "米/秒"),
             ("conveyor.grasp_ready_close_ratio", "下去前夹爪合上的程度，0 全开 1 全合", ""),
@@ -94,6 +105,7 @@ FIELD_GROUPS = {
             ("conveyor2.place_hover_above_m", "放置时先停在上方", "米"),
             ("conveyor2.place_approach_vel_m_s", "放置伸手速度", "米/秒"),
             ("conveyor2.place_retract_vel_m_s", "放置收手速度", "米/秒"),
+            ("conveyor2.place_release_close_ratio", "放置松爪闭合比例，0 全开 1 全合", ""),
             ("conveyor2.grasp_approach_vel_m_s", "抓取伸手速度", "米/秒"),
             ("conveyor2.grasp_retract_vel_m_s", "抓取收手速度", "米/秒"),
             ("conveyor2.fixed_origin_z_m", "参考机床1.2在参考腰高时的码平面基座Z；其他机床自动叠加高度差", "米"),
@@ -164,6 +176,11 @@ FIELD_GROUPS = {
 
 
 QUICK_FIELDS = frozenset(key for _, rows in FIELD_GROUPS["motion"] for key, _, _ in rows)
+# Introduced after V1.2.1. Old profiles remain valid until explicitly extended.
+OPTIONAL_QUICK_FIELDS = frozenset(
+    [f'tray2_place.near_rpy_deg.{side}.{axis}' for side in ('left', 'right') for axis in range(3)] +
+    ['conveyor.place_release_close_ratio', 'conveyor2.place_release_close_ratio'])
+REQUIRED_QUICK_FIELDS = QUICK_FIELDS - OPTIONAL_QUICK_FIELDS
 QUICK_VECTORS = frozenset(key.rsplit('.', 1)[0] for key in QUICK_FIELDS if key.rsplit('.', 1)[-1].isdigit())
 
 

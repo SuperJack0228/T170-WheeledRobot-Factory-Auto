@@ -53,6 +53,8 @@
     add_test(NAME config_reload_test COMMAND config_reload_test ${T170_TEST_RUNTIME})
     add_test(NAME config_workspace_test COMMAND ${Python3_EXECUTABLE}
         ${PROJECT_SOURCE_DIR}/tests/config_workspace_test.py $<TARGET_FILE:t170_config_dump>)
+    add_test(NAME place_parameter_update_test COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/tests/place_parameter_update_test.py $<TARGET_FILE:t170_config_dump>)
     add_test(NAME release_layout_test COMMAND ${Python3_EXECUTABLE}
         ${PROJECT_SOURCE_DIR}/tests/release_layout_test.py $<TARGET_FILE:t170_config_dump>)
     add_executable(image_orientation_test tests/image_orientation_test.cpp)

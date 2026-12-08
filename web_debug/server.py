@@ -151,7 +151,7 @@ MANUAL_TASKS = {
 MANUAL_LABELS = {"load": "上料", "transfer": "转运", "unload": "下料"}
 
 # 只暴露平时会改的数。path 用点号，列表用下标。保存时按行替换，注释保留。
-from t170_common.parameter_catalog import FIELD_GROUPS
+from t170_common.parameter_catalog import FIELD_GROUPS, OPTIONAL_QUICK_FIELDS
 
 
 def _yaml_lookup(node: Any, parts: list[str]) -> Any:
@@ -213,6 +213,8 @@ def read_field_groups(file_id: str) -> list[dict[str, Any]]:
                 value = vec[{"tx": 0, "ty": 1, "tz": 2}[key]]
             else:
                 value = _yaml_lookup(data, key.split("."))
+            if file_id == 'motion' and value is None and key in OPTIONAL_QUICK_FIELDS:
+                continue # Older profiles can be extended by apply_place_update.sh.
             rows.append({"key": key, "label": label, "unit": unit, "value": value})
         groups.append({"title": title, "fields": rows})
     return groups

@@ -133,6 +133,21 @@ int main(int argc,char **argv) {
     }
     check(grasp_rpy_deg_for_row(1,true).ry==base.head_grasp.right_row6_rpy_deg.ry &&
           grasp_rpy_deg_for_row(5,true).rx==base.head_grasp.right_row_rpy_deg[1].rx,"grasp poses changed");
+    g_move_cfg.tray2_place.left_row_rpy_deg[0]={2,49,-32};
+    g_move_cfg.tray2_place.right_row_rpy_deg[0]={-1,51,34};
+    for(bool right:{false,true}) {
+        const auto &near=right?g_move_cfg.tray2_place.right_row_rpy_deg[0]:g_move_cfg.tray2_place.left_row_rpy_deg[0];
+        for(int row:{3,6}) {
+            const auto &pose=tray2_place_rpy_deg_for_row(row,right);
+            check(pose.rx==near.rx && pose.ry==near.ry && pose.rz==near.rz,"row3/6 did not select near placement pose");
+        }
+        check(tray2_place_rpy_deg_for_ready(1,right).ry==near.ry,"ready1 did not match row3/6 pose");
+        check(tray2_place_rpy_deg_for_row(5,right).ry==(right?expected_r:expected_l).ry,
+              "calibration row5 changed with near-row override");
+        check(tray2_place_rpy_deg_for_row(1,right).ry==(right?far_r:far_l).ry,
+              "farthest row changed with near-row override");
+    }
+    g_move_cfg=base;
     for(bool rotated:{false,true}) {
         std::vector<TrayAnchor> grid;
         for(int r=1;r<=6;++r) for(int c=1;c<=6;++c)

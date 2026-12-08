@@ -227,6 +227,7 @@ YAML::Node encode(const ConveyorStationConfig &v) {
  n["place_hover_above_m"] = encode(v.place_hover_above_m);
  n["place_approach_vel_m_s"] = encode(v.place_approach_vel_m_s);
  n["place_retract_vel_m_s"] = encode(v.place_retract_vel_m_s);
+ n["place_release_close_ratio"] = encode(v.place_release_close_ratio);
  n["grasp_approach_vel_m_s"] = encode(v.grasp_approach_vel_m_s);
  n["grasp_retract_vel_m_s"] = encode(v.grasp_retract_vel_m_s);
  n["grasp_descend_vel_m_s"] = encode(v.grasp_descend_vel_m_s);

@@ -127,6 +127,10 @@ void load_conveyor_station(const YAML::Node &node, ConveyorStationConfig &dst, c
     read_value(node, "place_hover_above_m", dst.place_hover_above_m);
     read_value(node, "place_approach_vel_m_s", dst.place_approach_vel_m_s);
     read_value(node, "place_retract_vel_m_s", dst.place_retract_vel_m_s);
+    read_value(node, "place_release_close_ratio", dst.place_release_close_ratio);
+    if (!std::isfinite(dst.place_release_close_ratio) || dst.place_release_close_ratio < 0 ||
+        dst.place_release_close_ratio > 1)
+        throw std::runtime_error(std::string(name) + ".place_release_close_ratio 必须在 [0,1] 内");
     read_value(node, "grasp_approach_vel_m_s", dst.grasp_approach_vel_m_s);
     read_value(node, "grasp_retract_vel_m_s", dst.grasp_retract_vel_m_s);
     read_value(node, "grasp_descend_vel_m_s", dst.grasp_descend_vel_m_s);
@@ -528,6 +532,22 @@ bool parse_move_box_config(const std::string &path, MoveBoxConfig &cfg, std::str
             const bool keep_far=t2["row1_rpy_deg"] && (t2["row1_rpy_deg"]["left"] || t2["row1_rpy_deg"].IsSequence());
             if(!keep_far) {
                 cfg.tray2_place.left_row6_rpy_deg=left;cfg.tray2_place.right_row6_rpy_deg=right;
+            }
+            // ready1 is shared by robot-facing rows 3 and 6. Override only
+            // that group after normalizing ordinary rows; row1 stays separate.
+            if (t2["near_rpy_deg"]) {
+                GraspRpyDeg near_left, near_right;
+                if (!t2["near_rpy_deg"].IsMap() ||
+                    !t2["near_rpy_deg"]["left"].IsSequence() || t2["near_rpy_deg"]["left"].size()!=3 ||
+                    !t2["near_rpy_deg"]["right"].IsSequence() || t2["near_rpy_deg"]["right"].size()!=3 ||
+                    !read_one_rpy(t2["near_rpy_deg"]["left"], near_left) ||
+                    !read_one_rpy(t2["near_rpy_deg"]["right"], near_right))
+                    throw std::runtime_error("tray2_place.near_rpy_deg requires left/right three-angle lists");
+                for (const auto &r : {near_left, near_right})
+                    if (!std::isfinite(r.rx) || !std::isfinite(r.ry) || !std::isfinite(r.rz))
+                        throw std::runtime_error("tray2_place.near_rpy_deg must be finite");
+                cfg.tray2_place.left_row_rpy_deg[0] = near_left;
+                cfg.tray2_place.right_row_rpy_deg[0] = near_right;
             }
             if (t2["offset"])
             {

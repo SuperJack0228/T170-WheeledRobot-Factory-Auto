@@ -179,7 +179,7 @@ struct ChassisConfig
     int nav_timeout_ms = 600000;
 };
 
-/** 料盘2空孔放置统一 TCP 姿态（左右手独立）。旧数组在加载时归一为第五行姿态。 */
+/** 料盘2放置姿态：普通排、row3/6（ready1）和最远row1分别配置，左右手独立。 */
 struct Tray2PlaceConfig
 {
     double retract_lift_m = 0.08;
@@ -240,6 +240,8 @@ struct ConveyorStationConfig
     double place_approach_vel_m_s = 0.25;
     /** 放置：松爪后轻抬再回准备的线速度（米/秒）。 */
     double place_retract_vel_m_s = 0.25;
+    /** 放置松爪后的闭合比例，0 全开、1 全合；0.35 比旧 0.2 少张开。 */
+    double place_release_close_ratio = 0.35;
     /** 抓取：上方接近再落到抓取点的线速度（米/秒）。 */
     double grasp_approach_vel_m_s = 0.25;
     /** 抓取：抬起再回准备的竖直速度（米/秒）。 */
