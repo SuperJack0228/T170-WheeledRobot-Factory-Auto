@@ -23,7 +23,17 @@ conveyor2:
 
 旧档案没有新字段也能启动：第3/6排沿用普通姿态，传送带使用 0.35 默认值。补齐字段后网页参数页显示对应调节项。直接编辑 YAML 后执行 `./deploy/apply_config.sh`；主程序空闲可热更新，忙碌时保存为下次启动生效。
 
-## 最快统一更新：120 编译一次，其余机器人不编译
+## 当前五台机器的更新分工
+
+| 机器人 | 当前部署方式 | 本次更新入口 |
+| --- | --- | --- |
+| 120 | 源码 | 拉取后执行 build_update.sh，更新本机程序并生成通用更新目录 |
+| 124 | 源码 | update_dev.sh，再执行 apply_place_update.sh |
+| 168、173、170 | 发布包 | 接收同一份通用更新目录，分别导入各自本机配置 |
+
+120 和 124 都可以作为构建机；以下沿用 120 举例。不需要把源码部署改成包部署。120 的工作是一次编译同时服务本机和三台包部署机器人，124 保持自己的源码更新流程。
+
+## 包部署机器人：构建一次，再分发
 
 Mac 提交并推送本轮代码后，在 120 的源码目录执行：
 
@@ -41,25 +51,25 @@ git pull --ff-only
 build_robot/updates/t170-update-20261208-143000-abcd/
 ```
 
-目录名由本次构建生成，以终端实际输出为准；`release.json` 记录 Git 提交、更新时间标识和源码是否存在未提交修改。保持该目录未建档。其他机器人收到的都是同一份程序，本机配置通过现有接收流程导入。
+目录名由本次构建生成，以终端实际输出为准；`release.json` 记录 Git 提交、更新时间标识和源码是否存在未提交修改。保持该目录未建档。168、173、170 收到的都是同一份程序，本机配置通过现有接收流程导入。120 源码本机在构建后执行 `./deploy/apply_place_update.sh`，随后从源码目录启动维护；不要在通用更新目录里给 120 建档。
 
-以 124 为例，先停止 124 的主程序和网页。以下在 120 执行，将两个路径改为本次输出和 124 的实际目录：
+以 168 为例，先停止 168 的主程序和网页。以下在 120 执行，将路径改为本次输出和 168 的实际目录：
 
 ```bash
 T170_UPDATE="$HOME/T170-dev/build_robot/updates/t170-update-20261208-143000-abcd"
-ssh ti5robot@192.168.113.124 'mkdir -p "$HOME/t170/releases/place-update"'
+ssh ti5robot@192.168.113.168 'mkdir -p "$HOME/t170/releases/place-update"'
 rsync -a --partial --progress "$T170_UPDATE/" \
-  ti5robot@192.168.113.124:t170/releases/place-update/
+  ti5robot@192.168.113.168:t170/releases/place-update/
 ```
 
-若 124 的旧运行包在 `/home/ti5robot/t170/releases/t170-factory-1.2.1`，可在 rsync 中增加 `--checksum --copy-dest=/home/ti5robot/t170/releases/t170-factory-1.2.1`，利用接收机已有文件减少传输。不要直接覆盖正在运行的目录；下次更新换一个新的目标目录。
+若 168 的旧运行包在 `/home/ti5robot/t170/releases/t170-factory-1.2.1`，可在 rsync 中增加 `--checksum --copy-dest=/home/ti5robot/t170/releases/t170-factory-1.2.1`，利用接收机已有文件减少传输。不要直接覆盖正在运行的目录；下次更新换一个新的目标目录。
 
-在 124 执行：
+在 168 执行：
 
 ```bash
 conda activate human_interaction_env
 cd "$HOME/t170/releases/place-update"
-./deploy/receive_update.sh --robot-id 124 \
+./deploy/receive_update.sh --robot-id 168 \
   --from-workspace /home/ti5robot/t170/releases/t170-factory-1.2.1
 ./deploy/run_maintenance.sh
 ```
@@ -68,9 +78,9 @@ cd "$HOME/t170/releases/place-update"
 
 这次首次同步后，再调姿态或松爪比例就不涉及编译，仅需修改本机 YAML 或网页保存并应用。
 
-## 仍使用源码运行的机器人
+## 124：保持源码更新
 
-停止主程序和网页后，在该机器人源码目录执行 `./deploy/update_dev.sh`，再执行：
+停止 124 的主程序和网页后，在它的源码目录执行 `./deploy/update_dev.sh`，再执行：
 
 ```bash
 ./deploy/apply_place_update.sh

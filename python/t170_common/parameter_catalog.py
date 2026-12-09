@@ -72,6 +72,14 @@ FIELD_GROUPS = {
             ("conveyor.waist_x", "拍照时腰向前", "米"),
             ("conveyor.waist_z", "拍照时腰的高度", "米"),
             ("conveyor.head_pitch_deg", "头低头角度", "度"),
+            ("conveyor.grasp_window.x_m.0", "抓取计数X下限（码平面坐标）", "米"),
+            ("conveyor.grasp_window.x_m.1", "抓取计数X上限（码平面坐标）", "米"),
+            ("conveyor.grasp_window.y_m.0", "抓取计数Y下限（码平面坐标）", "米"),
+            ("conveyor.grasp_window.y_m.1", "抓取计数Y上限（码平面坐标）", "米"),
+            ("conveyor.place_check_window.x_m.0", "放置前占位检查X下限（码平面坐标）", "米"),
+            ("conveyor.place_check_window.x_m.1", "放置前占位检查X上限（码平面坐标）", "米"),
+            ("conveyor.place_check_window.y_m.0", "放置前占位检查Y下限（码平面坐标）", "米"),
+            ("conveyor.place_check_window.y_m.1", "放置前占位检查Y上限（码平面坐标）", "米"),
             ("conveyor.grasp_hover_above_m", "抓取时先停在上方", "米"),
             ("conveyor.place_hover_above_m", "放置时先停在上方", "米"),
             ("conveyor.place_approach_vel_m_s", "放置伸手速度", "米/秒"),
@@ -101,6 +109,14 @@ FIELD_GROUPS = {
             ("conveyor2.waist_x", "拍照时腰向前", "米"),
             ("conveyor2.waist_z", "拍照时腰的高度", "米"),
             ("conveyor2.head_pitch_deg", "头低头角度", "度"),
+            ("conveyor2.grasp_window.x_m.0", "抓取计数X下限（码平面坐标）", "米"),
+            ("conveyor2.grasp_window.x_m.1", "抓取计数X上限（码平面坐标）", "米"),
+            ("conveyor2.grasp_window.y_m.0", "抓取计数Y下限（码平面坐标）", "米"),
+            ("conveyor2.grasp_window.y_m.1", "抓取计数Y上限（码平面坐标）", "米"),
+            ("conveyor2.place_check_window.x_m.0", "放置前占位检查X下限（码平面坐标）", "米"),
+            ("conveyor2.place_check_window.x_m.1", "放置前占位检查X上限（码平面坐标）", "米"),
+            ("conveyor2.place_check_window.y_m.0", "放置前占位检查Y下限（码平面坐标）", "米"),
+            ("conveyor2.place_check_window.y_m.1", "放置前占位检查Y上限（码平面坐标）", "米"),
             ("conveyor2.grasp_hover_above_m", "抓取时先停在上方", "米"),
             ("conveyor2.place_hover_above_m", "放置时先停在上方", "米"),
             ("conveyor2.place_approach_vel_m_s", "放置伸手速度", "米/秒"),
@@ -179,7 +195,9 @@ QUICK_FIELDS = frozenset(key for _, rows in FIELD_GROUPS["motion"] for key, _, _
 # Introduced after V1.2.1. Old profiles remain valid until explicitly extended.
 OPTIONAL_QUICK_FIELDS = frozenset(
     [f'tray2_place.near_rpy_deg.{side}.{axis}' for side in ('left', 'right') for axis in range(3)] +
-    ['conveyor.place_release_close_ratio', 'conveyor2.place_release_close_ratio'])
+    ['conveyor.place_release_close_ratio', 'conveyor2.place_release_close_ratio'] +
+    [f'{station}.{window}.{axis}_m.{index}' for station in ('conveyor', 'conveyor2')
+     for window in ('grasp_window', 'place_check_window') for axis in ('x', 'y') for index in range(2)])
 REQUIRED_QUICK_FIELDS = QUICK_FIELDS - OPTIONAL_QUICK_FIELDS
 QUICK_VECTORS = frozenset(key.rsplit('.', 1)[0] for key in QUICK_FIELDS if key.rsplit('.', 1)[-1].isdigit())
 

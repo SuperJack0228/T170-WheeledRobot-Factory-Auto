@@ -32,6 +32,15 @@ button:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--line);
 }
+.connected-identity {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 20px;
+  margin:18px 28px 0; padding:16px 22px; border:2px solid var(--line);
+  border-radius:12px; background:var(--panel, #fff); color:var(--sub);
+}
+.connected-identity strong { font-size:clamp(30px, 4vw, 44px); font-weight:850; color:var(--ink); }
+.dispatch-workcell { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; margin:16px 0 22px; }
+.dispatch-workcell strong { font-size:28px; font-weight:800; color:var(--ink); }
+.dispatch-workcell small { color:var(--sub); }
 .brand {
   flex: 0 1 auto; max-width: min(480px, 42vw);
   display: flex; align-items: center; gap: 12px;

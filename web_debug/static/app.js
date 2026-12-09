@@ -9,7 +9,7 @@ if (queryToken && history.replaceState) history.replaceState(null, "", location.
 const $ = (id) => document.getElementById(id);
 /** 与 server.py 的 WEB_API_VERSION 对齐；小改页面时同时 bump UI_VERSION。 */
 const WEB_API = 10;
-const UI_VERSION = "2.3.0";
+const UI_VERSION = "2.4.0";
 const robotPrefix = location.pathname.match(/^\/robots\/(TH-T170C-\d{4,8})(?=\/)/);
 const targetRobot = robotPrefix?.[1] || "";
 const apiPrefix = robotPrefix?.[0] || "";
@@ -39,6 +39,22 @@ let remoteBusy = false;
 let readyGroup = "1";
 let workcellData = null;
 let workcellPending = false;
+function renderConnectedIdentity(active) {
+  const id = active?.robot_id;
+  $("connectedRobotNumber").textContent = id ? `${Number(id.split("-").at(-1))} 号` : "连接未确认";
+  $("connectedRobotDetail").textContent = id ? `${id} · ${modelLabel(active.robot_model)}` : "等待机器人服务确认";
+  $("connectedRobot").textContent = id ? `${robotLabel(id)} · ${modelLabel(active.robot_model)}` : "身份未确认";
+  $("activeRobot").textContent = id || "机器人服务离线";
+  $("activeModel").textContent = id ? modelLabel(active.robot_model) : "";
+}
+function renderDispatchWorkcell(d) {
+  const workcell = d?.active ? d.workcell : null;
+  $("dispatchWorkcell").textContent = Number.isInteger(workcell?.group)
+    ? `第 ${workcell.group} 组` : d?.active ? "尚未确认" : "未进入调度";
+  const points = Object.values(workcell?.points || {}).join(" · ");
+  $("dispatchWorkcellDetail").textContent = [workcell?.message, points].filter(Boolean).join(" · ")
+    || "由调度下发的工作站点确定";
+}
 const stationCommands = new Set(["vision_grasp", "vision_grasp_once", "vision_servo_dual_once",
   "tray2_auto", "belt_ready", "belt2_ready", "belt_grasp", "belt2_grasp", "belt", "belt2"]);
 function workcellConfirmed() {
@@ -62,7 +78,8 @@ async function refreshCapabilities() {
   capabilitiesCheckedAt = Date.now();
   try {
     const data = await api("/api/capabilities");
-    if (!Array.isArray(data.commands)) return;
+    if (!Array.isArray(data.commands) || !data.robot_id) throw new Error("机器人身份未确认");
+    renderConnectedIdentity(data);
     commandCapabilities = data;
     dispatchActive = data.dispatch_active === true;
     const production = data.mode === "production";
@@ -81,7 +98,7 @@ async function refreshCapabilities() {
       renderActions(catalog);
       actionsMode = signature;
     }
-  } catch (_) { commandCapabilities = null; updateCommandAvailability(); }
+  } catch (_) { commandCapabilities = null; renderConnectedIdentity(null); updateCommandAvailability(); }
 }
 
 function applyMode(mode) {
@@ -249,6 +266,9 @@ async function refreshStatus() {
     $("metricService").textContent = health.robot_online ? "在线" : "离线";
     if (!health.robot_online) {
       commandCapabilities = null; actionsMode = null;
+      capabilitiesCheckedAt = 0;
+      renderConnectedIdentity(null);
+      renderDispatchWorkcell(null);
       document.querySelectorAll(".cmd").forEach((button) => { button.disabled = true; });
       $("activeRobot").textContent = "机器人服务离线";
       $("modeChip").textContent = "离线";
@@ -289,6 +309,9 @@ async function refreshStatus() {
       : (job.error ? `上次失败：${job.error}` : (job.step === "完成" ? "上次执行完成。" : "当前没有编排在跑。"));
   } catch (error) {
     commandCapabilities = null; actionsMode = null;
+    capabilitiesCheckedAt = 0;
+    renderConnectedIdentity(null);
+    renderDispatchWorkcell(null);
     updateCommandAvailability();
     $("serviceChip").textContent = "未连接";
     $("serviceChip").className = "pill bad";
@@ -473,12 +496,15 @@ async function refreshDispatch() {
     const d = await api("/api/dispatch");
     if (!d.ok) throw new Error(d.error || "读取调度状态失败");
     dispatchActive = d.active === true;
+    renderDispatchWorkcell(d);
     if (commandCapabilities) applyMode(commandCapabilities.mode);
     updateCommandAvailability();
     $("dmError").hidden = true;
     $("dmBody").innerHTML = renderDispatch(d);
     $("dmUpdated").textContent = `刷新于 ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`;
   } catch (error) {
+    $("dispatchWorkcell").textContent = "状态读取失败";
+    $("dispatchWorkcellDetail").textContent = "当前机床组未确认";
     $("dmError").hidden = false;
     $("dmError").textContent = /API 不存在|资源不存在|HTTP 404/.test(error.message)
       ? "server.py 是旧版本，没有调度监控。重启 server.py 后按 Ctrl+F5 刷新。"
@@ -690,9 +716,6 @@ async function loadProfiles(refreshForm = true) {
   const active = data.active;
   const current = active ? `${active.robot_id || "当前服务"} · ${modelLabel(active.robot_model)}` : "主服务未运行";
   $("profileActive").textContent = current;
-  $("activeRobot").textContent = active?.robot_id || (active ? "当前服务" : "机器人服务离线");
-  $("activeModel").textContent = active ? modelLabel(active.robot_model) : "";
-  $("connectedRobot").textContent = active ? `${robotLabel(active.robot_id)} · ${modelLabel(active.robot_model)}` : "机器人离线";
   const selected = data.profiles.find((entry) => entry.manifest === data.selected_manifest);
   $("profileSelected").textContent = selected ? `${selected.robot_id} · ${modelLabel(selected.robot_model)}` : "未选择";
   // Model edits are staged until restart. Compare runtime identity/model rather

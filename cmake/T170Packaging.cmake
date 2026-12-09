@@ -54,6 +54,7 @@ function(t170_install_resources root)
         "${root}/docs/deployment/V1_2_1_RELEASE.md"
         "${root}/docs/deployment/FIRST_ROBOT_SETUP.md"
         "${root}/docs/deployment/PLACE_PARAMETER_UPDATE_20261208.md"
+        "${root}/docs/deployment/WEB_CONVEYOR_UPDATE_20261208.md"
         "${root}/docs/deployment/DISPATCH_DIGITAL_TWIN_20261203.md"
         "${root}/docs/PRODUCTION_RECOVERY_AND_MOTION_20261203.md"
         "${root}/packaging/RELEASE_NOTES_${resource_version}.md" DESTINATION docs)

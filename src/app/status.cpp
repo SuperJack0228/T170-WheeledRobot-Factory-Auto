@@ -1,6 +1,7 @@
 #include "internal/state.h"
 #include "t170/hardware/device_bus.h"
 #include "t170/vision/debug.h"
+#include "t170/tasks/context.h"
 #include <cmath>
 #include <cstdlib>
 #include <exception>
@@ -52,6 +53,21 @@ Json::Value dispatch_status_json()
 
     out["station"] = b.station;
     out["target_station"] = b.target_station;
+    // Only expose live dispatch-assigned points; maintenance station selection
+    // and the chassis' last location are not a production assignment.
+    Json::Value points(Json::objectValue);
+    if (b.active)
+    {
+        const auto assigned = t170::tasks::services().dispatch.snapshot();
+        points["raw_material_point"] = assigned.raw_material_point;
+        points["well_done_point"] = assigned.well_done_point;
+        points["sequence_one_port_one"] = assigned.sequence_one_port_one;
+        points["sequence_one_port_two"] = assigned.sequence_one_port_two;
+        points["sequence_two_port_one"] = assigned.sequence_two_port_one;
+        points["sequence_two_port_two"] = assigned.sequence_two_port_two;
+        points["standby_point"] = assigned.standby_point;
+    }
+    out["assignment_points"] = points;
     // 界面持件：实时夹爪 q；闩锁仅作流程用，附带上报便于对照。
     out["holding_right"] = orch::live_gripper_holding(true);
     out["holding_left"] = orch::live_gripper_holding(false);

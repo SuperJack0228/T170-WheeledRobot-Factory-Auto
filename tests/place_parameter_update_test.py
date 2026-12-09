@@ -70,4 +70,18 @@ class PlaceParameterUpdateTest(unittest.TestCase):
         self.assertEqual(saved['tray2_place']['near_rpy_deg'],self.pose)
         self.assertEqual(saved['conveyor2']['place_release_close_ratio'],.35)
 
+    def test_package_upgrade_fills_missing_windows_and_preserves_local_tuning(self):
+        data=yaml.safe_load(self.quick.read_text())
+        data['conveyor']['grasp_window']['x_m']=[-.07,.13]
+        data['conveyor'].pop('place_check_window')
+        data['conveyor2'].pop('grasp_window')
+        data['conveyor2'].pop('place_check_window')
+        self.quick.write_text(yaml.safe_dump(data,sort_keys=False))
+        self.assertTrue(fill_missing_quick_fields(self.root,ROOT/'config',self.doc['robot_id']))
+        saved=yaml.safe_load(self.quick.read_text())
+        self.assertEqual(saved['conveyor']['grasp_window']['x_m'],[-.07,.13])
+        self.assertEqual(saved['conveyor']['place_check_window'],dict(x_m=[-.12,0],y_m=[-.03,.03]))
+        self.assertEqual(saved['conveyor2']['grasp_window'],dict(x_m=[-.08,.10],y_m=[.09,.14]))
+        resolve(self.root,self.manifest,self.root/'verified-runtime')
+
 if __name__=='__main__':unittest.main()

@@ -41,6 +41,29 @@ int main(int argc,char **argv) {
                 "near-row override leaked into ordinary or farthest rows");
         require(full.conveyor.place_release_close_ratio==.37 && full.conveyor2.place_release_close_ratio==.39,
                 "independent belt release settings ignored");
+        auto windows=YAML::Clone(root);
+        windows["conveyor"]["grasp_window"]["x_m"]=std::vector<double>{-.09,.11};
+        windows["conveyor2"]["place_check_window"]["y_m"]=std::vector<double>{-.04,.02};
+        {std::ofstream out(retract_config);out<<windows;}
+        require(load_move_box_config(retract_config,full,config_error),"belt windows rejected");
+        require(full.conveyor.grasp_window.contains(-.09,.09) &&
+                !full.conveyor2.grasp_window.contains(-.09,.09),"per-station grasp windows not independent");
+        require(full.conveyor.place_check_window.contains(-.12,-.03) &&
+                full.conveyor.place_check_window.contains(0,.03) &&
+                !full.conveyor.place_check_window.contains(.00001,0) &&
+                !full.conveyor.place_check_window.contains(-.06,.03001) &&
+                !full.conveyor.place_check_window.contains(std::numeric_limits<double>::quiet_NaN(),0) &&
+                full.conveyor2.place_check_window.contains(-.06,-.04),"belt occupancy window boundary wrong");
+        for(const auto bad: {std::vector<double>{1,0},std::vector<double>{0,0},
+                            std::vector<double>{0},std::vector<double>{0,1,2},
+                            std::vector<double>{0,std::numeric_limits<double>::infinity()}}) {
+            windows["conveyor"]["grasp_window"]["x_m"]=bad;
+            {std::ofstream out(retract_config);out<<windows;}
+            require(!load_move_box_config(retract_config,full,config_error),"invalid belt window accepted");
+            require(full.conveyor.grasp_window.x_m[0]==-.09,"invalid window changed live config");
+        }
+        {std::ofstream out(retract_config);out<<placement;}
+        require(load_move_box_config(retract_config,full,config_error),"restore placement config failed");
         for(double invalid:{-.1,1.1,std::numeric_limits<double>::quiet_NaN()}) {
             placement["conveyor"]["place_release_close_ratio"]=invalid;
             {std::ofstream out(retract_config);out<<placement;}
@@ -54,10 +77,17 @@ int main(int argc,char **argv) {
         placement["tray2_place"].remove("near_rpy_deg");
         placement["conveyor"].remove("place_release_close_ratio");
         placement["conveyor2"].remove("place_release_close_ratio");
+        for (const char *station : {"conveyor", "conveyor2"}) {
+            placement[station].remove("grasp_window");
+            placement[station].remove("place_check_window");
+        }
         {std::ofstream out(retract_config);out<<placement;}
         require(load_move_box_config(retract_config,full,config_error) &&
                 full.tray2_place.left_row_rpy_deg[0].ry==full.tray2_place.left_row_rpy_deg[1].ry &&
                 full.conveyor.place_release_close_ratio==.35,"legacy profile fallback changed");
+        require(full.conveyor.grasp_window.x_m[0]==-.08 && full.conveyor.grasp_window.x_m[1]==.10 &&
+                full.conveyor2.place_check_window.x_m[0]==-.12 && full.conveyor2.place_check_window.y_m[1]==.03,
+                "old profiles without windows cannot use safe defaults");
         auto changed=YAML::Clone(root);
         changed["retract_motion"]["ready_left_deg"]=std::vector<double>{1,2,3};
         { std::ofstream out(retract_config);out<<changed; }

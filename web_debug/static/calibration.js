@@ -98,10 +98,10 @@ async function run(action,extra={}) {
 }
 async function refresh() {
  const previousMaintenance=maintenance;
- try {const [next,caps]=await Promise.all([api("/api/calibration"),api("/api/capabilities")]);identityRobot=caps.robot_id||robotRoute?.[1]||"";maintenance=caps.mode==="maintenance"&&!caps.dispatch_active;$("calibrationRobot").textContent=identityRobot;if(!next.ok)throw Error(next.error||"请重新编译并启动支持料盘标定的机器人程序");
+ try {const [next,caps]=await Promise.all([api("/api/calibration"),api("/api/capabilities")]);identityRobot=caps.robot_id||robotRoute?.[1]||"";maintenance=caps.mode==="maintenance"&&!caps.dispatch_active;$("calibrationRobot").textContent=caps.robot_id?`${Number(caps.robot_id.split("-").at(-1))} 号`:"身份待核对";$("calibrationRobot").title=caps.robot_id||"";if(!next.ok)throw Error(next.error||"请重新编译并启动支持料盘标定的机器人程序");
   $("connection").textContent=maintenance?`维护模式 · ${next.active?"标定会话有效":"空闲"}`:"生产模式：请使用维护入口进行标定";$("connection").className="connection";
   if(!busy){const changed=maintenance!==previousMaintenance||next.head_image_revision!==state.head_image_revision||next.image_revision!==state.image_revision||next.phase!==state.phase||next.session!==state.session||next.interrupted!==state.interrupted||next.software_stopped!==state.software_stopped;state=next;if(changed||!uiConnected){selected=null;uiConnected=true;render();}}
- }catch(e){maintenance=false;uiConnected=false;$("connection").textContent=e.message;$("connection").className="connection bad";if(previousMaintenance)render();}
+ }catch(e){$("calibrationRobot").textContent="连接未确认";$("calibrationRobot").title="";maintenance=false;uiConnected=false;$("connection").textContent=e.message;$("connection").className="connection bad";if(previousMaintenance)render();}
 }
 $("stop").onclick=async()=>{try{await api("/api/command",{cmd:"abort"});error("已请求停止；不会自动松爪或回位。等待动作结束后退出会话。");await refresh();}catch(e){error(e.message);}};
 $("back").onclick=()=>{viewStep=Math.max(0,(viewStep??state.step)-1);render();};

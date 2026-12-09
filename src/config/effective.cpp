@@ -236,6 +236,11 @@ YAML::Node encode(const ConveyorStationConfig &v) {
  n["grasp_waist_yaw_deg"] = encode(v.grasp_waist_yaw_deg);
  n["grasp_ready_close_ratio"] = encode(v.grasp_ready_close_ratio);
  n["yolo_roi_enable"] = encode(v.yolo_roi_enable);
+ for (const auto &entry : {std::make_pair("grasp_window", v.grasp_window),
+                           std::make_pair("place_check_window", v.place_check_window)}) {
+   for (double x : entry.second.x_m) n[entry.first]["x_m"].push_back(x);
+   for (double y : entry.second.y_m) n[entry.first]["y_m"].push_back(y);
+ }
  n["yolo_min_conf"] = encode(v.yolo_min_conf);
  n["yolo_part_class_ids"] = encode(v.yolo_part_class_ids);
  n["use_fixed_origin_z"] = encode(v.use_fixed_origin_z);

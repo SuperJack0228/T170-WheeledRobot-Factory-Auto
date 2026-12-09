@@ -142,6 +142,24 @@ void load_conveyor_station(const YAML::Node &node, ConveyorStationConfig &dst, c
     read_value(node, "grasp_waist_yaw_deg", dst.grasp_waist_yaw_deg);
     read_value(node, "grasp_ready_close_ratio", dst.grasp_ready_close_ratio);
     read_value(node, "yolo_roi_enable", dst.yolo_roi_enable);
+    const auto read_window = [&](const char *key, ConveyorMarkerWindow &window) {
+        const auto n = node[key];
+        if (!n) return;
+        if (!n.IsMap()) throw std::runtime_error(std::string(name) + "." + key + " 必须是对象");
+        const auto range = [&](const char *axis, std::array<double, 2> &values) {
+            const auto v = n[axis];
+            if (!v || !v.IsSequence() || v.size() != 2)
+                throw std::runtime_error(std::string(name) + "." + key + "." + axis + " 必须为 [最小值,最大值]（米）");
+            const double lo = v[0].as<double>(), hi = v[1].as<double>();
+            if (!std::isfinite(lo) || !std::isfinite(hi) || lo >= hi)
+                throw std::runtime_error(std::string(name) + "." + key + "." + axis + " 范围无效");
+            values = {lo, hi};
+        };
+        range("x_m", window.x_m);
+        range("y_m", window.y_m);
+    };
+    read_window("grasp_window", dst.grasp_window);
+    read_window("place_check_window", dst.place_check_window);
     read_value(node, "yolo_min_conf", dst.yolo_min_conf);
     if (node["yolo_part_class_ids"] && node["yolo_part_class_ids"].IsSequence())
     {
