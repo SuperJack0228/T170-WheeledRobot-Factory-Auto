@@ -3,6 +3,7 @@ import argparse
 import concurrent.futures
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -31,14 +32,19 @@ class Agent:
         self.started = threading.Event()
         self.release = threading.Event()
         self.calibration_active = False
+        self.assignment_points = {}
         (root / 'config/deployments').mkdir(parents=True)
         directory = root / 'config/robots' / self.robot_id
         directory.mkdir(parents=True)
         (directory / 'identity.yaml').write_text('chassis: {host: 192.168.192.5}\n')
         (root / 'config/deployment.yaml').write_text(f'manifest: deployments/{self.robot_id}.yaml\n')
         (root / 'config/deployments' / (self.robot_id + '.yaml')).write_text(yaml.safe_dump({
-            'robot_id': self.robot_id, 'robot_model': 't170c_v2_3kg', 'files': {},
+            'robot_id': self.robot_id, 'robot_model': 't170c_v2_3kg',
+            'files': {'config/maintenance_workcells.yaml': 'config/sites/current_factory/maintenance_workcells.yaml'},
             'calibration_directory': f'config/calibration/{self.robot_id}/tasks'}))
+        catalog = root / 'config/sites/current_factory/maintenance_workcells.yaml'
+        catalog.parent.mkdir(parents=True)
+        shutil.copy2(ROOT / 'config/sites/current_factory/maintenance_workcells.yaml', catalog)
         self.config = root / 'config/example.yaml'
         self.config.write_text(f'owner: {number}\n')
         image = root / 'debug_picture/calibration/test/frame.jpg'
@@ -82,7 +88,8 @@ class Agent:
         if command == 'dispatch_exit':
             self.release.set()
         if command == 'dispatch_status':
-            return dict(ok=True, active=self.started.is_set() and not self.release.is_set())
+            return dict(ok=True, active=self.started.is_set() and not self.release.is_set(),
+                        assignment_points=self.assignment_points)
         if command == 'capabilities':
             return dict(ok=True,mode='maintenance',robot_id=self.robot_id,robot_model='t170c_v2_3kg',
                 dispatch_active=self.started.is_set() and not self.release.is_set(),
@@ -139,6 +146,21 @@ class FleetHTTPTest(unittest.TestCase):
         self.assertIn(b'id="fleetRobot"', page)
         self.assertIn(b'src="app.js?v=', page)
         self.assertEqual(self.http(prefix + '/app.js')[0], 200)
+
+    def test_dispatch_group_comes_from_target_robot_not_maintenance_selection(self):
+        self.local.started.set(); self.remote.started.set()
+        self.local.assignment_points = dict(raw_material_point='AP1', sequence_one_port_one='AP2')
+        self.remote.assignment_points = dict(raw_material_point='AP6', sequence_two_port_one='AP8')
+        local = json.loads(self.http('/api/dispatch')[1])
+        remote = json.loads(self.http('/robots/TH-T170C-0124/api/dispatch')[1])
+        self.assertEqual(local['workcell']['group'], 1)
+        self.assertEqual(remote['workcell']['group'], 2)
+        self.remote.assignment_points = dict(raw_material_point='AP418', well_done_point='AP421')
+        remote = json.loads(self.http('/robots/TH-T170C-0124/api/dispatch')[1])
+        self.assertEqual(remote['workcell']['group'], 5)
+        self.remote.release.set()
+        remote = json.loads(self.http('/robots/TH-T170C-0124/api/dispatch')[1])
+        self.assertIsNone(remote['workcell']['group'])
 
     def test_identity_mismatch_and_bad_portal_token_never_send_motion(self):
         self.local.web.FLEET.save(dict(robot_id='125', host='127.0.0.1', port=self.remote.port,

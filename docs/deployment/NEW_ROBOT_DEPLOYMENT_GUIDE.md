@@ -4,6 +4,8 @@
 
 ## 建档
 
+首次部署优先执行 `./deploy/bootstrap_robot.sh`，合并公司源/SDK 安装、相机 SN 扫描和终端交互建档。出厂腰部处于低位时，再执行独立的 `./deploy/first_waist.sh`。完整步骤见 [新机首次部署](FIRST_ROBOT_SETUP.md)。以下保留已知型号及 SN 时的手动入口。
+
 进入仓库或解压后的包目录，用当前视觉环境执行；将示例编号、相机 SN 替换为实际信息：
 
 ```bash

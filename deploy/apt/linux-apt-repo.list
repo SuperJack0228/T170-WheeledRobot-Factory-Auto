@@ -1,0 +1,1 @@
+deb [signed-by=/usr/share/keyrings/linux-apt-repo.gpg arch=arm64] https://ti5-lhk-0262.github.io/apt-repo jammy main

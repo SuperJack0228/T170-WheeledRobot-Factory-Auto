@@ -59,7 +59,6 @@ using std::thread;
 
 
 namespace orch {
-void log_belt_used_box(const char *name,const char *role,int index,const BeltPartMark &part);
 bool apply_fixed_belt_origin_z(BeltDetectResult &det, const ConveyorStationConfig &c, const char *tag)
 {
     const auto &catalog=g_move_cfg.conveyor_heights;
@@ -337,7 +336,7 @@ BeltPartList detect_belt_parts_full(
         if (m.have_marker)
             raw_parts.push_back(m);
         else
-            log_belt_used_box(name, "夹取", static_cast<int>(raw_parts.size()), m);
+            log_belt_used_box(name, "夹取", static_cast<int>(raw_parts.size()), m, c);
         if (!vis.empty() && m.x0 >= 0.f && m.y0 >= 0.f)
         {
             cv::rectangle(
@@ -376,15 +375,16 @@ BeltPartList detect_belt_parts_full(
     return out;
 }
 
-bool belt_part_in_grasp_window(const BeltPartMark &part)
+bool belt_part_in_grasp_window(const BeltPartMark &part, const ConveyorStationConfig &c)
 {
-    return part.x >= kBeltGraspWinXMinM && part.x <= kBeltGraspWinXMaxM &&
-           part.y >= kBeltGraspWinYMinM && part.y <= kBeltGraspWinYMaxM;
+    return part.have_marker && c.grasp_window.contains(part.x, part.y);
 }
 
-void log_belt_used_box(const char *name, const char *role, int index, const BeltPartMark &part)
+void log_belt_used_box(const char *name, const char *role, int index, const BeltPartMark &part,
+                       const ConveyorStationConfig &c, bool placement)
 {
-    const bool in = part.have_marker && belt_part_in_grasp_window(part);
+    const auto &window = placement ? c.place_check_window : c.grasp_window;
+    const bool in = part.have_marker && window.contains(part.x, part.y);
     const double cx = 0.5 * (static_cast<double>(part.x0) + static_cast<double>(part.x1));
     const double cy = 0.5 * (static_cast<double>(part.y0) + static_cast<double>(part.y1));
     std::cout << std::fixed << "[orch] " << name << " " << role << " 检测框" << index
@@ -396,7 +396,7 @@ void log_belt_used_box(const char *name, const char *role, int index, const Belt
     {
         std::cout << std::setprecision(1) << " 平面交点 x=" << (part.x * 100.0)
                   << "cm y=" << (part.y * 100.0) << "cm z=" << (part.z * 100.0) << "cm "
-                  << (in ? "在抓取窗口内" : "在抓取窗口外");
+                  << (placement ? "放置检查窗口" : "抓取窗口") << (in ? "内" : "外");
     }
     else
         std::cout << " 码系转换失败";
@@ -404,15 +404,15 @@ void log_belt_used_box(const char *name, const char *role, int index, const Belt
 }
 
 BeltGraspWindow classify_belt_grasp_window(
-    const std::vector<BeltPartMark> &parts, const char *tag)
+    const std::vector<BeltPartMark> &parts, const char *tag, const ConveyorStationConfig &c)
 {
     BeltGraspWindow out;
     const char *name = (tag && tag[0]) ? tag : "belt";
     for (int i = 0; i < static_cast<int>(parts.size()); ++i)
     {
         const BeltPartMark &part = parts[static_cast<size_t>(i)];
-        log_belt_used_box(name, "夹取", i, part);
-        if (!belt_part_in_grasp_window(part))
+        log_belt_used_box(name, "夹取", i, part, c);
+        if (!belt_part_in_grasp_window(part, c))
             continue;
         ++out.count;
     }
@@ -427,89 +427,13 @@ BeltGraspWindow classify_belt_grasp_window(
         out.left = true;
     }
     std::ostringstream line;
-    line << std::fixed << std::setprecision(2) << "抓取窗口 x[" << kBeltGraspWinXMinM << ","
-         << kBeltGraspWinXMaxM << "] y[" << kBeltGraspWinYMinM << "," << kBeltGraspWinYMaxM
+    line << std::fixed << std::setprecision(2) << "抓取窗口 x[" << c.grasp_window.x_m[0] << ","
+         << c.grasp_window.x_m[1] << "] y[" << c.grasp_window.y_m[0] << "," << c.grasp_window.y_m[1]
          << "] 内 " << out.count << " 个";
     const std::string text = line.str();
     std::cout << "[orch] " << name << " " << text << "\n";
     board_note("info", text);
     return out;
-}
-
-std::vector<int> match_parts_to_queries(
-    const std::vector<MarkerQuery> &queries,
-    const std::vector<BeltPartMark> &parts,
-    double tol_m)
-{
-    struct Cand
-    {
-        int q = 0;
-        int p = 0;
-        double d = 0;
-    };
-    std::vector<Cand> cands;
-    for (int qi = 0; qi < static_cast<int>(queries.size()); ++qi)
-    {
-        for (int pi = 0; pi < static_cast<int>(parts.size()); ++pi)
-        {
-            const double dx = parts[static_cast<size_t>(pi)].x - queries[static_cast<size_t>(qi)].x;
-            const double dy = parts[static_cast<size_t>(pi)].y - queries[static_cast<size_t>(qi)].y;
-            if (std::abs(dx) > tol_m || std::abs(dy) > tol_m)
-                continue;
-            cands.push_back(Cand{qi, pi, std::hypot(dx, dy)});
-        }
-    }
-    std::cout << std::fixed << std::setprecision(1);
-    for (int qi = 0; qi < static_cast<int>(queries.size()); ++qi)
-    {
-        const MarkerQuery &q = queries[static_cast<size_t>(qi)];
-        int best = -1;
-        double best_d = 0;
-        double best_dx = 0;
-        double best_dy = 0;
-        for (int pi = 0; pi < static_cast<int>(parts.size()); ++pi)
-        {
-            const double dx = parts[static_cast<size_t>(pi)].x - q.x;
-            const double dy = parts[static_cast<size_t>(pi)].y - q.y;
-            const double d = std::hypot(dx, dy);
-            if (best >= 0 && d >= best_d)
-                continue;
-            best = pi;
-            best_d = d;
-            best_dx = dx;
-            best_dy = dy;
-        }
-        std::ostringstream dev;
-        dev << std::fixed << std::setprecision(1) << "最小偏差 " << q.name;
-        if (best < 0)
-            dev << " 无零件";
-        else
-        {
-            const bool in_tol = std::abs(best_dx) <= tol_m && std::abs(best_dy) <= tol_m;
-            dev << " ↔ 零件" << best << std::showpos
-                << " dx=" << (best_dx * 100.0) << "cm"
-                << " dy=" << (best_dy * 100.0) << "cm" << std::noshowpos
-                << " 距离=" << (best_d * 100.0) << "cm"
-                << (in_tol ? "" : " 超出门限");
-        }
-        const std::string line = dev.str();
-        std::cout << "[orch] " << line << std::endl;
-        board_note("info", line);
-    }
-    std::sort(cands.begin(), cands.end(), [](const Cand &a, const Cand &b) { return a.d < b.d; });
-    std::vector<int> assigned(queries.size(), -1);
-    std::vector<char> used(parts.size(), 0);
-    for (const auto &cnd : cands)
-    {
-        if (assigned[static_cast<size_t>(cnd.q)] >= 0 || used[static_cast<size_t>(cnd.p)])
-            continue;
-        assigned[static_cast<size_t>(cnd.q)] = cnd.p;
-        used[static_cast<size_t>(cnd.p)] = 1;
-        std::cout << std::fixed << std::setprecision(3) << "[orch] 匹配 "
-                  << queries[static_cast<size_t>(cnd.q)].name << " ↔ 零件" << cnd.p
-                  << " 距离=" << cnd.d << " m\n";
-    }
-    return assigned;
 }
 
 namespace {

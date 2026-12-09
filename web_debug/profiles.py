@@ -128,6 +128,20 @@ class ProfileStore:
         # common nominal model. Task image references remain robot-specific.
         try:
             shutil.copytree(inside(self.root, "config/robots/" + old_id), destination)
+            # New-robot defaults are copied into its sole runtime quick_params
+            # file once; existing profiles and upgrade imports are untouched.
+            defaults_path = self.root / 'config/defaults/new_robot_quick_params.yaml'
+            if defaults_path.is_file():
+                quick_path = destination / 'quick_params.yaml'
+                quick = read(quick_path)
+                for belt, settings in read(defaults_path).items():
+                    if belt not in ('conveyor', 'conveyor2'):
+                        raise ValueError('新机快捷参数只允许传送带偏置')
+                    for field, offsets in settings.items():
+                        if field not in ('offset', 'grasp_offset'):
+                            raise ValueError('新机快捷参数字段无效')
+                        quick[belt][field] = offsets
+                atomic_yaml(quick_path, quick)
             identity = read(destination / "identity.yaml")
             identity["chassis"].update(sequence_number=robot_id, host=host)
             atomic_yaml(destination / "identity.yaml", identity)

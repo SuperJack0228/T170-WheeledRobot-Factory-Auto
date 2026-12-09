@@ -127,6 +127,10 @@ void load_conveyor_station(const YAML::Node &node, ConveyorStationConfig &dst, c
     read_value(node, "place_hover_above_m", dst.place_hover_above_m);
     read_value(node, "place_approach_vel_m_s", dst.place_approach_vel_m_s);
     read_value(node, "place_retract_vel_m_s", dst.place_retract_vel_m_s);
+    read_value(node, "place_release_close_ratio", dst.place_release_close_ratio);
+    if (!std::isfinite(dst.place_release_close_ratio) || dst.place_release_close_ratio < 0 ||
+        dst.place_release_close_ratio > 1)
+        throw std::runtime_error(std::string(name) + ".place_release_close_ratio 必须在 [0,1] 内");
     read_value(node, "grasp_approach_vel_m_s", dst.grasp_approach_vel_m_s);
     read_value(node, "grasp_retract_vel_m_s", dst.grasp_retract_vel_m_s);
     read_value(node, "grasp_descend_vel_m_s", dst.grasp_descend_vel_m_s);
@@ -138,6 +142,24 @@ void load_conveyor_station(const YAML::Node &node, ConveyorStationConfig &dst, c
     read_value(node, "grasp_waist_yaw_deg", dst.grasp_waist_yaw_deg);
     read_value(node, "grasp_ready_close_ratio", dst.grasp_ready_close_ratio);
     read_value(node, "yolo_roi_enable", dst.yolo_roi_enable);
+    const auto read_window = [&](const char *key, ConveyorMarkerWindow &window) {
+        const auto n = node[key];
+        if (!n) return;
+        if (!n.IsMap()) throw std::runtime_error(std::string(name) + "." + key + " 必须是对象");
+        const auto range = [&](const char *axis, std::array<double, 2> &values) {
+            const auto v = n[axis];
+            if (!v || !v.IsSequence() || v.size() != 2)
+                throw std::runtime_error(std::string(name) + "." + key + "." + axis + " 必须为 [最小值,最大值]（米）");
+            const double lo = v[0].as<double>(), hi = v[1].as<double>();
+            if (!std::isfinite(lo) || !std::isfinite(hi) || lo >= hi)
+                throw std::runtime_error(std::string(name) + "." + key + "." + axis + " 范围无效");
+            values = {lo, hi};
+        };
+        range("x_m", window.x_m);
+        range("y_m", window.y_m);
+    };
+    read_window("grasp_window", dst.grasp_window);
+    read_window("place_check_window", dst.place_check_window);
     read_value(node, "yolo_min_conf", dst.yolo_min_conf);
     if (node["yolo_part_class_ids"] && node["yolo_part_class_ids"].IsSequence())
     {
@@ -528,6 +550,22 @@ bool parse_move_box_config(const std::string &path, MoveBoxConfig &cfg, std::str
             const bool keep_far=t2["row1_rpy_deg"] && (t2["row1_rpy_deg"]["left"] || t2["row1_rpy_deg"].IsSequence());
             if(!keep_far) {
                 cfg.tray2_place.left_row6_rpy_deg=left;cfg.tray2_place.right_row6_rpy_deg=right;
+            }
+            // ready1 is shared by robot-facing rows 3 and 6. Override only
+            // that group after normalizing ordinary rows; row1 stays separate.
+            if (t2["near_rpy_deg"]) {
+                GraspRpyDeg near_left, near_right;
+                if (!t2["near_rpy_deg"].IsMap() ||
+                    !t2["near_rpy_deg"]["left"].IsSequence() || t2["near_rpy_deg"]["left"].size()!=3 ||
+                    !t2["near_rpy_deg"]["right"].IsSequence() || t2["near_rpy_deg"]["right"].size()!=3 ||
+                    !read_one_rpy(t2["near_rpy_deg"]["left"], near_left) ||
+                    !read_one_rpy(t2["near_rpy_deg"]["right"], near_right))
+                    throw std::runtime_error("tray2_place.near_rpy_deg requires left/right three-angle lists");
+                for (const auto &r : {near_left, near_right})
+                    if (!std::isfinite(r.rx) || !std::isfinite(r.ry) || !std::isfinite(r.rz))
+                        throw std::runtime_error("tray2_place.near_rpy_deg must be finite");
+                cfg.tray2_place.left_row_rpy_deg[0] = near_left;
+                cfg.tray2_place.right_row_rpy_deg[0] = near_right;
             }
             if (t2["offset"])
             {

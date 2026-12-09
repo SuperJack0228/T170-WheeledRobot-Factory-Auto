@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>T170C工厂自动上下料控制器</title>
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
   <header class="nav">
@@ -30,6 +30,12 @@
       <button id="stopButton" class="stop">停止</button>
     </div>
   </header>
+
+  <section class="connected-identity" aria-label="当前连接的机器人" aria-live="polite">
+    <span>当前连接机器人</span>
+    <strong id="connectedRobotNumber">身份待核对</strong>
+    <span id="connectedRobotDetail">等待机器人服务确认</span>
+  </section>
 
   <div id="versionBanner" class="banner" hidden></div>
   <p id="modeNotice" class="hint" role="status" hidden></p>
@@ -98,6 +104,10 @@
       <p class="kicker">Dispatch</p>
       <h1 id="taskHeading">任务联调</h1>
       <p class="lead" id="taskLead">维护模式下手动验证任务，不自动进入调度。</p>
+      <p class="dispatch-workcell" role="status"><span>调度工作机床组</span>
+        <strong id="dispatchWorkcell">未进入调度</strong>
+        <small id="dispatchWorkcellDetail">由调度下发的工作站点确定</small>
+      </p>
       <div class="monitor" id="dispatchMonitor">
         <div class="monitor-head">
           <h2>自动调度监控</h2>
@@ -181,6 +191,6 @@
   </footer>
 
   <div id="toast" class="toast" role="status"></div>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

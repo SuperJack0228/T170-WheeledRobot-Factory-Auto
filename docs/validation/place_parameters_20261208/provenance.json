@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-08",
+  "base_commit": "2d7d88ff4402ba79521810f8cf2f82f01814204e",
+  "local_uncommitted": true,
+  "release_tag_unchanged": "v1.2.1",
+  "native_build": false,
+  "physical_validation": false,
+  "ctest": {
+    "passed": 66,
+    "total": 66,
+    "seconds": 28.0
+  },
+  "files": {
+    "cmake/T170OfflineTests.cmake": "c2e3fd4ba60d26c66043e1ffe74c3d8a4dbbb21bac3fd84fb6c4356a5f4db01e",
+    "cmake/T170Packaging.cmake": "cac45e6dc4101160241d9ceb2654efcf0046fd880702e05d5b95d10db6857fe3",
+    "config/robots/TH-T170C-0120/quick_params.yaml": "a3eae9801331f6c6b7cd599caad6f86fc87bc311ca30e846cf5c0ef4d7e8dfa9",
+    "config/robots/TH-T170C-0124/quick_params.yaml": "d0f60de104e95aa7d650275a22953914e4e19ccdfd005eb6bbfe7685fecf1ee6",
+    "deploy/apply_place_update.sh": "2bd861a0c0b9d59713aa6446b108e8a714cc08f6471c9eeced3cdcb5eadbf074",
+    "deploy/build_update.sh": "727c1520b74459aab637be924506805f88917d71686d46ea2a2deab9e6ab5552",
+    "docs/README.md": "561c14310b6336427cc3e1b3a19bfff01632ea41a43906cbc11f853a19861ce0",
+    "docs/deployment/PLACE_PARAMETER_UPDATE_20261208.md": "979762625ad917128330d386c1e407f7029da56a31a5d698dc7d155e3cf91354",
+    "include/t170/common/config.h": "eabd8d1da8025c441709c7d1e5be5a1b8de301fa4f5501cf0b455da322238d01",
+    "python/t170_common/config_upgrade.py": "e27565f7b54a40bc1f95057d0aa7ac0e32daecd9a135cd41057d02d69040f42c",
+    "python/t170_common/deployment.py": "7e146a5711ded30d3ab2f3055bc9f0040214c22ccf75d4cfdc6a6a2a69a71346",
+    "python/t170_common/parameter_catalog.py": "84c38175703a1b3ef695a56e463c0550faedf2588ccf3c146be613086ddb7943",
+    "src/common/config.cpp": "16eb754d66413d472bbe6cb1a918c1086b74be5255e7f86b582a3206ce2ef0d9",
+    "src/config/effective.cpp": "ccffc276b6394f6fda3cd7d2670cc5f6bee24003990e256f32707f1f86f3cffa",
+    "src/skills/conveyor/execution.cpp": "1fae3120f17f18b5efdb548d7698fdc60eeed5ced9d7cd93a4743cc0ab654598",
+    "tests/config_workspace_test.py": "351147cae2210014a39b980e517c07deae156f21878adc6a8c035c3c69d7846f",
+    "tests/conveyor_skill_test.cpp": "23b61d5f173231dbde9ebd4da841a76ff2198820c24ed1a8d503be93611538db",
+    "tests/place_parameter_update_test.py": "d63980ab5fb9807d415e96a623d00dc7ed5a4f17963cb305b39e32ef756b9cb8",
+    "tests/placement_calibration_math_test.cpp": "a026e78dbbc52b83504e8939b02b62b519c0d96d286a7b1eda16923321201493",
+    "tests/release_layout_test.py": "9d78eeba75e72fa9eb7d7c374df79d485fa3cd75b04de73081e53523870dc946",
+    "tests/visual_servo_config_test.cpp": "24d71f0f73ff95db256bd87ac62bad66fb3d87c81a0f250a92f450b3e5663803",
+    "tools/apply_place_update.py": "d40890933f565c56c1a8d442ba5161a14d00ee6873dc439276cfd3b07e4f2a91",
+    "web_debug/server.py": "6e33ba24262b5f5bb9a201793b48c97a561de5c7589eaf1e98defe300247c8e7"
+  }
+}

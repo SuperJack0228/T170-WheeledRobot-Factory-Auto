@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-04",
+  "base_commit": "9660a76e09eea489767db8b4f6f596eb558223c0",
+  "original_v120_tag": "b6137e9acd1236f6faee83ca6ddf1378c020cf83",
+  "native_build": false,
+  "physical_motion_test": false,
+  "system_install_performed": false,
+  "ctest": {
+    "passed": 65,
+    "total": 65,
+    "seconds": 11.65
+  },
+  "local_uncommitted": true,
+  "files": {
+    "CMakeLists.txt": "772f13d7146de0e36cae9564f9d75b9ae6b98e379c2e1917df094e17b878b027",
+    "cmake/T170Motion.cmake": "451617def0e6587e3e599dce726e636efb152b04b6836e3e3c1eb1bbcb8f46f6",
+    "cmake/T170OfflineTests.cmake": "a83e4822221eeff0b43011555b269c68ce5638d48e41812f0110d2d67fc80ed2",
+    "cmake/T170Packaging.cmake": "599e22119841198668b12a9a52d16cfc06bc4154842da52ebc9a43dd9d666c48",
+    "config/defaults/new_robot_quick_params.yaml": "c779dd67aef0fd2b4a8e4cdf267402bc14b1141b6235c3906a0b90c31975f818",
+    "deploy/apt/sdk_packages.txt": "4d7c0ee216b2215fed34fb671d10e08e246f55f2532b70d63f8606c4c427aeac",
+    "deploy/bootstrap_robot.sh": "f2c96ff5715595d6ed60ef734c09118a189ee926cbd70aa4b17472927ec21d71",
+    "deploy/first_waist.sh": "416bef7dfae6fd09612c5b658668be59614a7f06d3ab13b3ccb2946dae902161",
+    "docs/README.md": "fc26b6824cf676448816bd8f8b9ba1ae922714e4abb0e4c11925c5b36dfad232",
+    "docs/deployment/FIRST_ROBOT_SETUP.md": "2bde499794b92fd1f6b6db0e2526666a847ed84eb63e30e63cb4cada55f21377",
+    "docs/deployment/NEW_ROBOT_DEPLOYMENT_GUIDE.md": "43300f762ffce630d97752d85617da9de16b8bbd7b90770988d67499862c919b",
+    "docs/deployment/V1_QUICK_START.md": "172236a5500b71d0e94ab03a13d89cf39daa52a0e2e2b9bd710e7ea8fc5649cb",
+    "include/t170/motion/waist_bootstrap.h": "6496728c46e4b08569d0bcc6f8b78466ae16e635bc5f570e7ba64c1f2e805e76",
+    "packaging/check_runtime.py": "4692bf369474670e377cca7a816f0032e5804857e840e17d03fc8598a7e3b57a",
+    "python/t170_common/runtime_package.py": "96d4d4ac11e5cf3b1ad276faa1f230f71abcf6fda6f869933e688fc38f1f864b",
+    "src/motion/waist_bootstrap.cpp": "0a66c13ff76e19333eab32e215caf090a0024c9b2fe8bc6afc391b4193acc45a",
+    "tests/bootstrap_robot_test.py": "e53c11d59d503dafbc3143e5418548a42159645384ee8fa3bc05adf274a54cb8",
+    "tests/release_layout_test.py": "87efb1828f17bf80908e8cc88613759b7548ed42af9e4d069830752712d19a0f",
+    "tests/vendor_doubles/Ti5_Device_SDK.hpp": "e2e117a4c8b778615547508decf809af689326273b64a583bf566decce3bc232",
+    "tests/waist_bootstrap_test.cpp": "fbad8e5120fc823e5f387a3baf9a812101dc4ce843155a347c89fdff62a2304d",
+    "tools/bootstrap_robot.py": "9e371249c505d27ea0f40e28542c369a0b5d1ae8022b6cce0e66f72bed887a1f",
+    "tools/waist_bootstrap.cpp": "01a689d975b80ed8c44fb1ee9d2cda2f1d780337539705216d98bcdc8ca82555",
+    "web_debug/profiles.py": "6a3cab4ecb4bac1cfb20704a10f949b77c901384263be293fdbd7c3e46d7b1a7"
+  }
+}

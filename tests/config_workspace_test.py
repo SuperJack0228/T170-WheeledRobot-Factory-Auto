@@ -273,15 +273,31 @@ class PersistentHTTPTest(unittest.TestCase):
 
     def test_save_all_quick_fields_with_block_arrays_and_restart(self):
         fields={field['key']:str(field['value']) for group in self.web.read_field_groups('motion') for field in group['fields']}
-        self.assertEqual(len(fields),94)
+        self.assertEqual(len(fields),118)
         fields['waist.layer3_home.2']='0.61'
         fields['head_grasp.row1_rpy_deg.left.1']='42'
+        fields['tray2_place.near_rpy_deg.left.1']='52'
+        fields['conveyor.place_release_close_ratio']='0.37'
+        fields['conveyor.grasp_window.x_m.1']='0.13'
+        fields['conveyor2.place_check_window.y_m.0']='-0.04'
         status,result=self.save_fields(fields)
         self.assertEqual(status,200,result);self.assertTrue(result['applied'])
         run=self.fixture.base/'after-web-save';resolve(self.fixture.root,self.fixture.manifest,run)
         data=yaml.safe_load((run/'config/effective_params.yaml').read_text())
         self.assertEqual(data['waist']['layer3_home'][2],.61)
         self.assertEqual(data['head_grasp']['row1_rpy_deg']['left'],[0,42,-30])
+        self.assertEqual(data['tray2_place']['near_rpy_deg']['left'],[0,52,-40])
+        self.assertEqual(data['conveyor']['place_release_close_ratio'],.37)
+        self.assertEqual(data['conveyor']['grasp_window']['x_m'],[-.08,.13])
+        self.assertEqual(data['conveyor2']['place_check_window']['y_m'],[-.04,.03])
+
+    def test_invalid_belt_window_rolls_back_source_and_runtime(self):
+        path=self.fixture.workspace.source_file('motion');before=path.read_bytes()
+        live=self.fixture.runtime/'config/effective_params.yaml';snapshot=live.read_bytes()
+        status,_=self.save_fields({'conveyor.grasp_window.x_m.0':'0.3'})
+        self.assertEqual(status,400)
+        self.assertEqual(path.read_bytes(),before)
+        self.assertEqual(live.read_bytes(),snapshot)
 
     def test_scalar_spans_preserve_comments_and_support_flow_and_block(self):
         for text in ['a: [1, 2, 3] # keep\n','a:\n  - 1 # first\n  - 2 # second\n  - 3\n']:

@@ -241,7 +241,7 @@ static int go_belt_grasp_attempt(
             std::cerr << "[orch] " << name << " 抓取前检测失败: " << parts.message << "\n";
             return kVisionQrFail;
         }
-        const BeltGraspWindow win = classify_belt_grasp_window(parts.parts, name);
+        const BeltGraspWindow win = classify_belt_grasp_window(parts.parts, name, c);
         const bool grasp_right = win.right;
         const bool grasp_left = win.left;
         if (!grasp_right && !grasp_left)
@@ -643,8 +643,8 @@ static int belt_recheck_after_empty(const ConveyorStationConfig &c, const char *
     for (int i = 0; i < static_cast<int>(parts.parts.size()); ++i)
     {
         const BeltPartMark &part = parts.parts[static_cast<size_t>(i)];
-        log_belt_used_box(name, "二次拍照", i, part);
-        if (!belt_part_in_grasp_window(part))
+        log_belt_used_box(name, "二次拍照", i, part, c);
+        if (!belt_part_in_grasp_window(part, c))
             continue;
         if (part.class_id == kFallenClassId)
             fallen = true;

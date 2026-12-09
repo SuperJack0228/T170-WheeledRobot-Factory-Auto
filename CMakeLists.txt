@@ -108,6 +108,11 @@ endforeach()
 
 
 add_subdirectory(dependencies/sdk/lower_body)
+t170_add_waist_bootstrap()
+add_executable(t170_waist_bootstrap tools/waist_bootstrap.cpp)
+target_include_directories(t170_waist_bootstrap PRIVATE ${TI5_DEVICE_SDK_ROOT}/include)
+target_link_libraries(t170_waist_bootstrap PRIVATE t170_waist_bootstrap_plan
+    ${TI5_DEVICE_SDK_LIB} ${TI5_MOTOR_CODEC_LIB} Threads::Threads ${CMAKE_DL_LIBS})
 t170_add_configuration()
 t170_add_observation_support()
 add_dependencies(t170_configuration servo_build_identity)
@@ -132,6 +137,10 @@ target_compile_definitions(t170_robot_platform INTERFACE
 )
 set(TI5_DEVICE_RPATH
     "${TI5_DEVICE_SDK_ROOT}/lib:${TI5_MOTOR_CODEC_ROOT}/lib:${TI5_SERIAL_ROOT}/lib:${TI5_CAN_MINI_ROOT}/lib:${TI5_ROHAND_CODEC_ROOT}/lib:${TI5_DEX1_CODEC_ROOT}/lib:${TI5_AGV_SEER_ROOT}/lib:${TI5_JINDI_CLIENT_ROOT}/lib")
+set_target_properties(t170_waist_bootstrap PROPERTIES
+    BUILD_RPATH "${TI5_DEVICE_RPATH}"
+    INSTALL_RPATH "$ORIGIN/../lib:${TI5_DEVICE_RPATH}")
+target_link_options(t170_waist_bootstrap PRIVATE "-Wl,--disable-new-dtags")
 
 target_link_directories(t170_robot_platform INTERFACE
     ${T170_ARM_LIBRARY_DIR}
@@ -243,4 +252,5 @@ endfunction()
 
 t170_add_robot_app(t170_factory apps/t170_factory_main.cpp)
 add_dependencies(t170_factory t170_config_dump)
+add_dependencies(t170_factory t170_waist_bootstrap)
 include(cmake/T170Packaging.cmake)

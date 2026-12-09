@@ -53,6 +53,8 @@
     add_test(NAME config_reload_test COMMAND config_reload_test ${T170_TEST_RUNTIME})
     add_test(NAME config_workspace_test COMMAND ${Python3_EXECUTABLE}
         ${PROJECT_SOURCE_DIR}/tests/config_workspace_test.py $<TARGET_FILE:t170_config_dump>)
+    add_test(NAME place_parameter_update_test COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/tests/place_parameter_update_test.py $<TARGET_FILE:t170_config_dump>)
     add_test(NAME release_layout_test COMMAND ${Python3_EXECUTABLE}
         ${PROJECT_SOURCE_DIR}/tests/release_layout_test.py $<TARGET_FILE:t170_config_dump>)
     add_executable(image_orientation_test tests/image_orientation_test.cpp)
@@ -78,6 +80,14 @@
     add_test(NAME tray_descent_state_test COMMAND tray_descent_state_test)
     set(LOWER_BODY_BUILD_EXAMPLES ON CACHE BOOL "Offline lower-body validation")
     add_subdirectory(dependencies/sdk/lower_body)
+    t170_add_waist_bootstrap()
+    add_executable(waist_bootstrap_test tests/waist_bootstrap_test.cpp)
+    target_link_libraries(waist_bootstrap_test PRIVATE t170_waist_bootstrap_plan)
+    add_library(waist_bootstrap_compilecheck OBJECT tools/waist_bootstrap.cpp)
+    target_include_directories(waist_bootstrap_compilecheck PRIVATE tests/vendor_doubles)
+    target_link_libraries(waist_bootstrap_compilecheck PRIVATE t170_waist_bootstrap_plan)
+    add_test(NAME waist_bootstrap_test COMMAND waist_bootstrap_test)
+    add_test(NAME bootstrap_robot_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/bootstrap_robot_test.py)
     enable_testing()
     add_executable(common_paths_test tests/common_paths_test.cpp)
     target_link_libraries(common_paths_test PRIVATE t170::common)
@@ -153,6 +163,7 @@
     add_test(NAME placement_calibration_web_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/placement_calibration_web_test.py)
     add_test(NAME web_profiles_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/web_profiles_test.py)
     add_test(NAME fleet_web_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/fleet_web_test.py)
+    add_test(NAME dispatch_workcells_test COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/dispatch_workcells_test.py)
 
     find_package(jsoncpp CONFIG REQUIRED)
     add_executable(task_result_test tests/task_result_test.cpp src/app/task_result.cpp)

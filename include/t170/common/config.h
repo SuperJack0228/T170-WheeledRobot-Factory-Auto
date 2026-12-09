@@ -3,6 +3,8 @@
 #include <Eigen/Dense>
 #include <string>
 #include <vector>
+#include <array>
+#include <cmath>
 #include "t170/control/visual_servo.h"
 #include "t170/config/conveyor_heights.h"
 
@@ -26,6 +28,18 @@ struct XyzOffsetM
     double x = 0.0;
     double y = 0.0;
     double z = 0.0;
+};
+
+/** 二维码平面坐标中的矩形窗口，单位米，边界包含在内。 */
+struct ConveyorMarkerWindow
+{
+    std::array<double, 2> x_m{};
+    std::array<double, 2> y_m{};
+    bool contains(double x, double y) const
+    {
+        return std::isfinite(x) && std::isfinite(y) &&
+               x >= x_m[0] && x <= x_m[1] && y >= y_m[0] && y <= y_m[1];
+    }
 };
 
 struct TrayHeightConfig
@@ -179,7 +193,7 @@ struct ChassisConfig
     int nav_timeout_ms = 600000;
 };
 
-/** 料盘2空孔放置统一 TCP 姿态（左右手独立）。旧数组在加载时归一为第五行姿态。 */
+/** 料盘2放置姿态：普通排、row3/6（ready1）和最远row1分别配置，左右手独立。 */
 struct Tray2PlaceConfig
 {
     double retract_lift_m = 0.08;
@@ -240,6 +254,8 @@ struct ConveyorStationConfig
     double place_approach_vel_m_s = 0.25;
     /** 放置：松爪后轻抬再回准备的线速度（米/秒）。 */
     double place_retract_vel_m_s = 0.25;
+    /** 放置松爪后的闭合比例，0 全开、1 全合；0.35 比旧 0.2 少张开。 */
+    double place_release_close_ratio = 0.35;
     /** 抓取：上方接近再落到抓取点的线速度（米/秒）。 */
     double grasp_approach_vel_m_s = 0.25;
     /** 抓取：抬起再回准备的竖直速度（米/秒）。 */
@@ -254,6 +270,10 @@ struct ConveyorStationConfig
     double grasp_ready_close_ratio = 0.30;
     /** 传送带：整图 YOLO，框中心转到码系后再做抓放门禁。false=不跑。 */
     bool yolo_roi_enable = false;
+    /** 头相机检测框中心投影到码平面后计数；不随左右手偏置移动。 */
+    ConveyorMarkerWindow grasp_window{{-0.08, 0.10}, {0.09, 0.14}};
+    /** 放置前占位检查窗口，与抓取窗口独立。 */
+    ConveyorMarkerWindow place_check_window{{-0.12, 0.0}, {-0.03, 0.03}};
     /** 计入「零件」的最低置信度。 */
     double yolo_min_conf = 0.25;
     /** 计入零件的 class_id；空则默认 0 和 2（立件、倒件），不含空孔 1。 */

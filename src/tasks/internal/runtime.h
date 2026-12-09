@@ -27,10 +27,6 @@ inline constexpr int kVisionQrFail = 10;
 inline constexpr int kBeltPlaceOccupied = 16;
 inline constexpr float kBeltPartMergeIou = 0.5f;
 inline constexpr float kFallenClearlyHigher = 0.10f;
-inline constexpr double kBeltGraspWinXMinM = -0.08;
-inline constexpr double kBeltGraspWinXMaxM = 0.10;
-inline constexpr double kBeltGraspWinYMinM = 0.09;
-inline constexpr double kBeltGraspWinYMaxM = 0.14;
 inline constexpr int kBeltGraspEmpty = 11;
 inline constexpr int kBeltNoPartVision = 12;
 inline constexpr int kBeltFallen = 13;
@@ -128,12 +124,6 @@ struct BeltPartList
     std::string message;
     std::vector<BeltPartMark> parts;
 };
-struct MarkerQuery
-{
-    double x = 0;
-    double y = 0;
-    const char *name = "";
-};
 struct BeltGraspWindow
 {
     int count = 0;
@@ -188,14 +178,11 @@ BeltPartList detect_belt_parts_full(
     const BeltDetectResult &det,
     const char *tag,
     const PoseRunResult *precomputed = nullptr);
-bool belt_part_in_grasp_window(const BeltPartMark &part);
-void log_belt_used_box(const char *name, const char *role, int index, const BeltPartMark &part);
+bool belt_part_in_grasp_window(const BeltPartMark &part, const ConveyorStationConfig &c);
+void log_belt_used_box(const char *name, const char *role, int index, const BeltPartMark &part,
+                       const ConveyorStationConfig &c, bool placement = false);
 BeltGraspWindow classify_belt_grasp_window(
-    const std::vector<BeltPartMark> &parts, const char *tag);
-std::vector<int> match_parts_to_queries(
-    const std::vector<MarkerQuery> &queries,
-    const std::vector<BeltPartMark> &parts,
-    double tol_m);
+    const std::vector<BeltPartMark> &parts, const char *tag, const ConveyorStationConfig &c);
 int skill_legacy_code(const t170::skills::Result &result);
 int vision_grasp_with_engine(SegEngineId engine_id, bool adaptive_approach_rpy = false,
                             bool depart_after_grasp = true, bool clear_tray_when_stay = true);

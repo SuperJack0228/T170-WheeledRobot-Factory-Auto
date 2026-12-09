@@ -35,7 +35,7 @@ import yaml
 
 # 前端 app.js 里有同一个数，对不上时页面提示重启 server.py 并强制刷新。
 WEB_API_VERSION = 10
-UI_VERSION = "2.3.0"
+UI_VERSION = "2.4.0"
 LIVE_SHM = Path("/dev/shm/t170-hand-live")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -46,6 +46,7 @@ from web_debug.actions import catalog as action_catalog
 from t170_common.web_access import persistent_token
 from t170_common.fleet import FleetStore
 from t170_common.maintenance_workcells import load_catalog as load_workcells, validate_catalog, STATION_FIELDS
+from t170_common.dispatch_workcells import assigned_workcell
 
 RUNTIME_PATHS = load_paths()
 PROJECT_ROOT = RUNTIME_PATHS.root
@@ -151,7 +152,7 @@ MANUAL_TASKS = {
 MANUAL_LABELS = {"load": "上料", "transfer": "转运", "unload": "下料"}
 
 # 只暴露平时会改的数。path 用点号，列表用下标。保存时按行替换，注释保留。
-from t170_common.parameter_catalog import FIELD_GROUPS
+from t170_common.parameter_catalog import FIELD_GROUPS, OPTIONAL_QUICK_FIELDS
 
 
 def _yaml_lookup(node: Any, parts: list[str]) -> Any:
@@ -213,6 +214,8 @@ def read_field_groups(file_id: str) -> list[dict[str, Any]]:
                 value = vec[{"tx": 0, "ty": 1, "tz": 2}[key]]
             else:
                 value = _yaml_lookup(data, key.split("."))
+            if file_id == 'motion' and value is None and key in OPTIONAL_QUICK_FIELDS:
+                continue # Older profiles can be extended by apply_place_update.sh.
             rows.append({"key": key, "label": label, "unit": unit, "value": value})
         groups.append({"title": title, "fields": rows})
     return groups
@@ -851,6 +854,14 @@ class DebugHandler(BaseHTTPRequestHandler):
                 result = self.state.robot_request({"cmd": "dispatch_status"}, timeout=3.0)
                 if not result.get("ok") and "未知命令" in str(result.get("error", "")):
                     result["error"] = "t170_factory 是旧版本，重启它之后才有调度面板"
+                if result.get('ok'):
+                    try:
+                        catalog = load_workcells(WORKSPACE.source_file('maintenance_workcells'))
+                        result['workcell'] = assigned_workcell(result, catalog)
+                    except (OSError, ValueError, KeyError, yaml.YAMLError) as error:
+                        # Display metadata must never block dispatch execution.
+                        result['workcell'] = dict(group=None, state='unavailable', points={},
+                                                  message='机床组配置读取失败：' + str(error))
                 result["job"] = self.state.job_view()
                 self._json(HTTPStatus.OK, result)
                 return

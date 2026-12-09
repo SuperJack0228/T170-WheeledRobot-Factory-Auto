@@ -5,6 +5,14 @@ chassis:
   charge_wait_station: AP12
   dispatch_wait_station: AP14
 conveyor:
+  # 检测框中心投影到二维码平面后的范围（米），不叠加左右手偏置。
+  grasp_window:
+    x_m: [-0.08, 0.10]
+    y_m: [0.09, 0.14]
+  place_check_window:
+    x_m: [-0.12, 0.0]
+    y_m: [-0.03, 0.03]
+  place_release_close_ratio: 0.35
   fixed_origin_ref_waist_z_m: 0.63
   fixed_origin_z_m: -0.29
   grasp_approach_vel_m_s: 0.3
@@ -38,6 +46,14 @@ conveyor:
   waist_x: 0.15
   waist_z: 0.63
 conveyor2:
+  # 检测框中心投影到二维码平面后的范围（米），不叠加左右手偏置。
+  grasp_window:
+    x_m: [-0.08, 0.10]
+    y_m: [0.09, 0.14]
+  place_check_window:
+    x_m: [-0.12, 0.0]
+    y_m: [-0.03, 0.03]
+  place_release_close_ratio: 0.35
   fixed_origin_ref_waist_z_m: 0.63
   fixed_origin_z_m: -0.29
   grasp_approach_vel_m_s: 0.3
@@ -104,6 +120,10 @@ head_grasp:
 tray:
   z_ref_m: -0.623
 tray2_place:
+  # Applies to robot-facing rows 3 and 6 (ready1), degrees.
+  near_rpy_deg:
+    left: [0, 55, -40]
+    right: [0, 55, 40]
   far_row_forward_m: 0.22
   offset:
     left:

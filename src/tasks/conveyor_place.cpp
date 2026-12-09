@@ -213,27 +213,26 @@ static int go_belt_station_once(
             std::cerr << "[orch] " << name << " 放置前检测失败: " << parts.message << "\n";
             return kVisionQrFail;
         }
-        std::vector<MarkerQuery> queries;
-        if (do_right)
-            queries.push_back(MarkerQuery{c.offset_right.x, c.offset_right.y, "右手放置点"});
-        if (do_left)
-            queries.push_back(MarkerQuery{c.offset_left.x, c.offset_left.y, "左手放置点"});
-        const std::vector<int> hit = match_parts_to_queries(queries, parts.parts, 0.03);
-        int near = 0;
-        for (int a : hit)
+        int occupied = 0;
+        for (int i = 0; i < static_cast<int>(parts.parts.size()); ++i)
         {
-            if (a >= 0)
-                ++near;
+            const auto &part = parts.parts[static_cast<size_t>(i)];
+            log_belt_used_box(name, "放置前占位", i, part, c, true);
+            if (part.have_marker && c.place_check_window.contains(part.x, part.y))
+                ++occupied;
         }
-        if (near > 0)
+        const auto &window = c.place_check_window;
+        std::cout << std::fixed << std::setprecision(3) << "[orch] " << name << " 放置检查窗口（码系，米）x["
+                  << window.x_m[0] << "," << window.x_m[1] << "] y["
+                  << window.y_m[0] << "," << window.y_m[1] << "] 内 " << occupied << " 个零件\n";
+        if (occupied > 0)
         {
             g_hw->last_belt_ok = false;
-            g_hw->last_belt_message = "放置点附近有零件";
-            std::cerr << "[orch] " << name << " 放置门禁：±3cm 内配到 " << near
-                      << " 个零件，左右手都不放\n";
+            g_hw->last_belt_message = "放置检查窗口内有零件";
+            std::cerr << "[orch] " << name << " 放置门禁：区域已占用，左右手都不放\n";
             return kBeltPlaceOccupied;
         }
-        std::cout << "[orch] " << name << " 放置门禁通过：放置点 ±3cm 内没有零件\n";
+        std::cout << "[orch] " << name << " 放置门禁通过：检查窗口内没有零件\n";
     }
 
     const auto &off_r = c.offset_right;

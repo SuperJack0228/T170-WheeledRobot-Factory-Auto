@@ -1,0 +1,12 @@
+{
+  "base_commit": "c3ad7bc8d6a2ab993de1493ad12dcbc9d2b861e4",
+  "branch": "deployment1117",
+  "platform": "macOS offline",
+  "build_directory": "/tmp/t170-place-params-20261208/build",
+  "sdk_unchanged_sha256": {
+    "dependencies/sdk/arm/include/Ti5_Robotics.h": "0e60e8da89ceda3035c3a234806d9911edab2909c677d1de3a0aad32a78f5d35",
+    "dependencies/sdk/arm/lib/aarch64-glibc227/libti5_robot.so": "825a3fca445b52da37295e0d08cb9c45fffa288eb76ae2c087e043b42f13c383",
+    "dependencies/sdk/arm/lib/x86_64-glibc227/libti5_robot.so": "3e4bbe302ec825689611c7478bf95577f181eebed85b654578209f40b71d7dd2"
+  },
+  "hardware_executed": false
+}

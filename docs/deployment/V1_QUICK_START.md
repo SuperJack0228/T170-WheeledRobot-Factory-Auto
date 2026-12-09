@@ -1,6 +1,6 @@
-# T170 V1.2.0 部署与参数操作
+# T170 V1.2.1 部署与参数操作
 
-版本 1.2.0。程序和持久配置同目录，运行包日志及快照独立保存，源码调试日志按日期保存到 field_logs。`move_box_params.yaml` 已退出当前运行链路。120 构建、GitHub 发布与 124 升级见 [V1.2.0 发布部署](V1_2_0_RELEASE.md)，十台机床高度配置见 [信息码与高度绑定](CONVEYOR_HEIGHT_BINDINGS.md)。旧机升级默认保留本机参数，不再自动执行历史偏置清零。
+版本 1.2.1。程序和持久配置同目录，运行包日志及快照独立保存，源码调试日志按日期保存到 field_logs。`move_box_params.yaml` 已退出当前运行链路。120 构建、GitHub 发布与 124 升级见 [V1.2.1 发布部署](V1_2_1_RELEASE.md)，十台机床高度配置见 [信息码与高度绑定](CONVEYOR_HEIGHT_BINDINGS.md)。旧机升级默认保留本机参数，不再自动执行历史偏置清零。
 
 ## 现场开发迭代
 
@@ -116,6 +116,8 @@ conda activate human_interaction_env
 `[arm_plan]`、`[arm_path]`、`[motion_timing]` 打印请求 TCP 速度、规划峰值、限制来源、计划时间及实际时间。`limited_by` 区分 `tcp_speed`、`joint_velocity`、`joint_acceleration`、`joint_jerk` 和短行程/路径限制；`measured_peak_tcp_m_s` 来自关节反馈 FK 的差分估计，仅用于诊断。
 
 ## 新机器人
+
+V1.2.1 新增终端入口 `./deploy/bootstrap_robot.sh`：安装随包公司源和 SDK，扫描相机 SN，输入型号、编号后建档。出厂低位先停止主程序，再单独执行 `./deploy/first_waist.sh`，先升至约 0.35 m 再回 X=0。[首次部署步骤与新机默认偏置](FIRST_ROBOT_SETUP.md)。
 
 安装包解压后，进入包目录，使用与构建时匹配的 Python 和设备/调度 SDK 环境：
 

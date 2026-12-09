@@ -18,7 +18,7 @@ def check(stage, source):
     environment = dict(os.environ, LD_LIBRARY_PATH=str(stage / 'lib') +
                        (':' + os.environ['LD_LIBRARY_PATH'] if os.environ.get('LD_LIBRARY_PATH') else ''))
     records = {}
-    binaries = [stage / 'bin/t170_factory', stage / 'bin/t170_config_dump']
+    binaries = [stage / ('bin/' + name) for name in ('t170_factory', 't170_config_dump', 't170_waist_bootstrap')]
     binaries += sorted((stage / 'lib').glob('*.so*'))
     for binary in binaries:
         result = subprocess.run(['ldd', str(binary)], env=environment, capture_output=True, text=True)
