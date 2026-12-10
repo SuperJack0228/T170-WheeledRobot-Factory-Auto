@@ -95,6 +95,10 @@ class CalibrationHTTPTest(unittest.TestCase):
     def test_unknown_action_never_reaches_robot(self):
         self.assertEqual(self.request('/api/calibration',{'action':'shell'})[0],400)
         self.assertEqual(self.state.requests,[])
+    def test_reselect_reference_is_forwarded_without_motion_request(self):
+        body={'action':'reselect_reference','session':'session-1','request_id':'reselect-1'}
+        self.assertEqual(self.request('/api/calibration',body)[0],200)
+        self.assertEqual(self.state.requests,[dict(body,cmd='placement_calibration')])
     def test_busy_action_is_not_queued(self):
         self.state.running=True
         self.assertEqual(self.request('/api/calibration',{'action':'prepare'})[0],409)

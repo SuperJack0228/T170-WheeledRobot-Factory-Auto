@@ -123,6 +123,13 @@ bool fit_partial_rim(const std::vector<cv::Point> &contour,const cv::Mat &mask,d
     center={x.x()*scale,x.y()*scale};return true;
 }
 
+cv::Mat rim_color_mask(const cv::Mat &hsv) {
+    cv::Mat mask;
+    // OpenCV hue: 0..179. Retain orange and pale orange/yellow after wear;
+    // exclude achromatic white glare. Circle/grid geometry remains mandatory.
+    cv::inRange(hsv,cv::Scalar(0,30,65),cv::Scalar(40,255,255),mask);
+    return mask;
+}
 Scene discover(const cv::Mat &bgr,const Eigen::Matrix3d &seed,const TrayBoardGeometry &board,const TrayPlaceVisionConfig &cfg) {
     Scene out;out.seed=seed;cv::cvtColor(bgr,out.hsv,cv::COLOR_BGR2HSV);
     cv::Mat dark;cv::inRange(out.hsv,cv::Scalar(0,0,0),cv::Scalar(180,255,180),dark);
@@ -141,7 +148,7 @@ Scene discover(const cv::Mat &bgr,const Eigen::Matrix3d &seed,const TrayBoardGeo
     plane_from_patch(0,0)=plane_from_patch(1,1)=1/scale;plane_from_patch.block<2,1>(0,2)=low;
     cv::Mat rectified,hsv,mask;
     cv::warpPerspective(bgr,rectified,matrix(seed*plane_from_patch),{width,height},cv::INTER_LINEAR|cv::WARP_INVERSE_MAP,cv::BORDER_CONSTANT,cv::Scalar(127,127,127));
-    cv::cvtColor(rectified,hsv,cv::COLOR_BGR2HSV);cv::inRange(hsv,cv::Scalar(0,85,65),cv::Scalar(28,255,255),mask);
+    cv::cvtColor(rectified,hsv,cv::COLOR_BGR2HSV);mask=rim_color_mask(hsv);
     cv::morphologyEx(mask,mask,cv::MORPH_CLOSE,cv::getStructuringElement(cv::MORPH_ELLIPSE,{3,3}));
     std::vector<std::vector<cv::Point>> contours;cv::findContours(mask,contours,cv::RETR_EXTERNAL,cv::CHAIN_APPROX_NONE);
     // Complete rims first, so a duplicate partial fit cannot replace a complete one.

@@ -270,6 +270,18 @@ int main(int argc,char **argv) {
         const auto occupied=localizer.locate(orange,camera);
         require(occupied.valid && occupied.skipped_occupied==1,
                 "reliable orange tray rim at an occupied location was discarded");
+        // Faded yellow, low-saturation annuli must retain neighbor localization.
+        auto faded=orange;
+        cv::Mat faded_bgr(faded.height,faded.width,CV_8UC3,faded.color_bgr.data()),faded_hsv;
+        cv::cvtColor(faded_bgr,faded_hsv,cv::COLOR_BGR2HSV);
+        for(int y=0;y<faded_hsv.rows;++y)for(int x=0;x<faded_hsv.cols;++x) {
+            auto &p=faded_hsv.at<cv::Vec3b>(y,x);
+            if(p[1]>85 && p[2]>65)p=cv::Vec3b(32,45,205);
+        }
+        cv::cvtColor(faded_hsv,faded_bgr,cv::COLOR_HSV2BGR);
+        localizer.reset(seed,cfg);const auto worn=localizer.locate(faded,camera);
+        require(worn.valid && worn.neighbors==2 && (worn.pixel-Eigen::Vector2d(want.x,want.y)).norm()<2,
+                "pale yellow neighbor rings failed tracking");
         localizer.reset(seed,cfg);
         const auto metal_only=localizer.locate(render(target,actual,camera,false,{303,404}),camera);
         require(!metal_only.valid,"gray metal/part edge at an occupied location became a tray landmark");

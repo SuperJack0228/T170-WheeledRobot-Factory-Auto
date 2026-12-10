@@ -44,6 +44,25 @@ int main() {
         std::cout<<"large bias: "<<out.reason<<" "<<out.detail<<'\n';
         const auto truth=pixel(target.board.hole(3,3),camera);
         check(out.valid && out.neighbors>=4 && (out.pixel-truth).norm()<2,"50mm bootstrap or absolute grid identity failed");
+        auto faded=f;
+        cv::Mat faded_bgr(faded.height,faded.width,CV_8UC3,faded.color_bgr.data()),hsv;
+        cv::cvtColor(faded_bgr,hsv,cv::COLOR_BGR2HSV);
+        for(int y=0;y<hsv.rows;++y)for(int x=0;x<hsv.cols;++x) {
+            auto &p=hsv.at<cv::Vec3b>(y,x);
+            if(p[1]>85 && p[2]>65)p=cv::Vec3b(32,45,205);
+        }
+        cv::cvtColor(hsv,faded_bgr,cv::COLOR_HSV2BGR);
+        TrayLocalizer worn;worn.reset(seed,cfg);const auto faded_result=worn.locate(faded,camera);
+        check(faded_result.valid && faded_result.neighbors>=4 && (faded_result.pixel-truth).norm()<2,
+              "pale yellow rings failed absolute acquisition");
+        cv::Mat color_samples(1,4,CV_8UC3);
+        color_samples.at<cv::Vec3b>(0,0)={32,45,205}; // worn yellow
+        color_samples.at<cv::Vec3b>(0,1)={0,0,240}; // white glare
+        color_samples.at<cv::Vec3b>(0,2)={60,200,200}; // green background
+        color_samples.at<cv::Vec3b>(0,3)={20,200,20}; // dark noise
+        const auto mask=tray_registration::rim_color_mask(color_samples);
+        check(mask.at<uchar>(0,0) && !mask.at<uchar>(0,1) && !mask.at<uchar>(0,2) && !mask.at<uchar>(0,3),
+              "faded-rim mask admitted achromatic glare, green or dark noise");
         check(out.neighbors<=cfg.tracking_max_neighbors && out.rois<=cfg.tracking_scan_limit,
               "normal tracking ignored the bounded feature budget");
         check(out.partial_calls==0,"complete rings still paid for partial-arc RANSAC");

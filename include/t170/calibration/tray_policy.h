@@ -7,6 +7,12 @@
 #include <vector>
 
 namespace t170::calibration {
+// A taught reference is the operator's pixel, not a color-dependent estimate.
+inline Eigen::Vector2d manual_reference_pixel(double u,double v,int width,int height) {
+    if(!std::isfinite(u) || !std::isfinite(v) || u<0 || v<0 || u>=width || v>=height)
+        throw std::runtime_error("参考点超出当前图像");
+    return {u,v};
+}
 // Physical order, independent of the printed ArUco row/column numbering.
 // Robot base: +X forward, +Y left. Row 1 is farthest; column 1 is leftmost.
 inline wrist_servo::TrayAnchor teaching_hole(const std::vector<wrist_servo::TrayAnchor> &holes,int hand) {

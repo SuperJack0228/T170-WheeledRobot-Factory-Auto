@@ -389,7 +389,7 @@ TrayLocalization TrayLocalizer::locate(const CameraFrameData &frame,const Eigen:
     Eigen::Vector2d rectified_origin=Eigen::Vector2d::Zero();
     if(cfg.orange_rim_enabled) {
         cv::Mat hsv;cv::cvtColor(color,hsv,cv::COLOR_BGR2HSV);
-        cv::inRange(hsv,cv::Scalar(0,85,65),cv::Scalar(28,255,255),orange_source);
+        orange_source=tray_registration::rim_color_mask(hsv);
         cv::morphologyEx(orange_source,orange_source,cv::MORPH_CLOSE,cv::getStructuringElement(cv::MORPH_ELLIPSE,{3,3}));
         if(fast && !candidates.empty()) {
             Eigen::Vector2d low=candidates[0].xy,high=low;
