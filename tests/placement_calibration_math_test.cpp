@@ -12,6 +12,14 @@ MoveBoxConfig g_move_cfg;
 void check(bool v,const char *s){if(!v)throw std::runtime_error(s);}
 int main(int argc,char **argv) {
  try {
+    const auto clicked=t170::calibration::manual_reference_pixel(718.858625162127,462.807708091853,1280,720);
+    check(clicked.x()==718.858625162127 && clicked.y()==462.807708091853,"manual click was shifted/rounded");
+    for(const auto &p:std::vector<Eigen::Vector2d>{{-1,30},{1280,30},{30,720},{NAN,30},{30,INFINITY}}) {
+        bool rejected=false;
+        try {t170::calibration::manual_reference_pixel(p.x(),p.y(),1280,720);}
+        catch(const std::runtime_error &) {rejected=true;}
+        check(rejected,"invalid manual reference pixel accepted");
+    }
     using namespace wrist_servo;
     ImageProfile p;p.reference_px={700,430};p.plane_relative_reference=true;p.reference_tcp_above_plane_m=.04;
     PixelObservation o;o.pixel={650,420};o.fx=o.fy=650;o.cx=640;o.cy=360;o.width=1280;o.height=720;

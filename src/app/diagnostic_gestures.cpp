@@ -1,6 +1,7 @@
 #include "t170/app/diagnostic_gestures.h"
 // Historical gesture waypoints are explicitly DEVICE radians. This maintenance
-// module reads/writes device coordinates and converts to MODEL for all SDK checks.
+// module converts to MODEL for checks and the common trajectory player. Only the
+// synchronized head/waist loops below write DEVICE coordinates directly.
 #include "../motion/internal/arm_internal.h"
 #include "t170/motion/pose_solver.h"
 #include "t170/motion/joint_motion.h"
@@ -99,10 +100,11 @@ Eigen::MatrixXd gesture_read_device_joints(int hand) {
 int wave_log_over_limit(Arm &arm,int hand,const WaveQ &device,const char *tag) {
     const WaveQ model=arm.to_model(device);
     if(!arm.Check_Joint_Limit(model)) return 0;
-    const auto &d=arm.definition();
-    for(int j=0;j<7;++j) if(model(j)<d.minimum(j)||model(j)>d.maximum(j))
+    const auto bounds=arm.effective_limits();
+    for(int j=0;j<7;++j) if(!std::isfinite(model(j)) || model(j)<bounds.minimum(j)||model(j)>bounds.maximum(j))
         std::cerr<<"[gesture] hand="<<hand<<" J"<<j+1<<" model_deg="<<model(j)*180/M_PI
-                 <<" limits_deg=["<<d.minimum(j)*180/M_PI<<","<<d.maximum(j)*180/M_PI<<"] "<<(tag?tag:"")<<'\n';
+                 <<" device_deg="<<device(j)*180/M_PI
+                 <<" effective_limits_deg=["<<bounds.minimum(j)*180/M_PI<<","<<bounds.maximum(j)*180/M_PI<<"] "<<(tag?tag:"")<<'\n';
     return -1;
 }
 }
@@ -207,7 +209,10 @@ Eigen::MatrixXd wave_via(const WaveQ &q0, const WaveQ &q1, const WaveQ &q2, doub
     {
         const double v_in = (q1(j) - q0(j)) / t1;
         const double v_out = (q2(j) - q1(j)) / t2;
-        v_mid(j) = 0.5 * (v_in + v_out);
+        // At a direction reversal the via point is an extremum. A nonzero
+        // averaged velocity would overshoot it and can cross a joint bound.
+        v_mid(j) = v_in*v_out<=0 ? 0.0 : std::copysign(
+            std::min({.5*std::abs(v_in+v_out),2*std::abs(v_in),2*std::abs(v_out)}),v_in);
     }
     for (int i = 0; i < n1; ++i)
     {
@@ -353,8 +358,12 @@ int wave_play(int hand, const Eigen::MatrixXd &traj, bool nod,
         return -2;
     if (traj.rows() < 2)
         return 0;
-    if (!nod && yaw_deg == nullptr)
-        return execute_arm_trajectory(traj, hand, k_arm_traj_dt);
+    if (!nod && yaw_deg == nullptr) {
+        Eigen::MatrixXd model(traj.rows(),7);
+        for(int i=0;i<traj.rows();++i)
+            model.row(i)=t170::motion::device_to_model(hand,WaveQ(traj.row(i)));
+        return execute_arm_trajectory(model, hand, k_arm_traj_dt);
+    }
 
     if (hand == 1 && right_arm_motors_locked())
         return 0;

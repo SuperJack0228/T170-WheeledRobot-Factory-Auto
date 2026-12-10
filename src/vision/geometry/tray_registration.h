@@ -3,6 +3,8 @@
 #include <opencv2/core.hpp>
 
 namespace wrist_servo::tray_registration {
+// Shared by grid acquisition and neighbor tracking; includes faded yellow rims.
+cv::Mat rim_color_mask(const cv::Mat &hsv);
 struct Rim {
     Eigen::Vector2d point=Eigen::Vector2d::Zero(); // coarse, rectified plane coordinates
     bool partial=false;

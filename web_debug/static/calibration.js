@@ -22,14 +22,14 @@ async function api(path,body) {
 function error(message="") {$("error").hidden=!message;$("error").textContent=message;}
 function button(action,text,primary=false,disabled=false) {return `<button data-action="${action}" class="${primary?"primary":""}" ${disabled?"disabled":""}>${text}</button>`;}
 function confirm(id,text) {return `<label class="checks"><input type="checkbox" id="${id}">${text}</label>`;}
-function image(interactive=true) {return `<div class="image-wrap"><img id="frame" style="cursor:${interactive?"crosshair":"default"}" alt="当前位姿的固定手相机标定图"><canvas id="cross"></canvas></div>${interactive?'<p class="muted">移动鼠标查看局部放大；点击中心。抓取记录人工点击的顶面圆心，放置自动精定位所选孔环。</p><canvas id="zoom" width="320" height="240" style="max-width:100%;border:1px solid #ccd5dd"></canvas>':""}`;}
+function image(interactive=true) {return `<div class="image-wrap"><img id="frame" style="cursor:${interactive?"crosshair":"default"}" alt="当前位姿的固定手相机标定图"><canvas id="cross"></canvas></div>${interactive?'<p class="muted">移动鼠标查看局部放大；点击中心。抓取点选零件顶面圆心，放置点选目标孔中心；直接采用点击位置，不自动吸附或精定位。</p><canvas id="zoom" width="320" height="240" style="max-width:100%;border:1px solid #ccd5dd"></canvas>':""}`;}
 function jog() {return `<div class="field"><label for="stepSize">保持TCP姿态与Z，只平移基座XY</label><select id="stepSize">${["0.2","1","2","5"].map(v=>`<option value="${v}" ${jogSize===v?"selected":""}>${v} mm</option>`).join("")}</select></div><div class="jog"><span></span><button data-jog="x,1">前 +X</button><span></span><button data-jog="y,1">左 +Y</button><span class="space">TCP</span><button data-jog="y,-1">右 −Y</button><span></span><button data-jog="x,-1">后 −X</button><span></span></div><p class="muted">每次点击只执行一步，完成后再接受下一步。5mm粗调，0.2/1mm精调。</p>`;}
 function metrics() {return `<p>料盘引导补偿 X / Y：<b>${(state.compensation_xy_mm||[]).map(v=>fmt(v)).join(" / ")} mm</b></p><p>参考像素：<b>${(state.reference_px||[]).map(v=>fmt(v)).join(", ")}</b>；参考TCP距${grasp()?"零件顶面":"孔口平面"}：${fmt(state.reference_tcp_above_plane_mm)} mm。</p>`;}
 function render() {
  const page=viewStep??state.step??0,readonly=!!state.active&&page!==state.step,phase=state.phase;
  $("steps").innerHTML=labels.map((s,i)=>`<li class="${i===page?"active":i<(state.step||0)?"done":""}"><i>${i<(state.step||0)?"✓":i+1}</i><span>${s}</span></li>`).join("");
  $("sessionBar").innerHTML=state.active?`<span>${taskName()} · ${state.hand?"右手":"左手"} · 第五行 / 从左数第${state.hand?5:2}孔 · ${busy?"动作执行中":"等待操作"}</span><button id="exit" class="quiet">退出标定</button>`:"<span>仅用于料盘 · 抓取与放置独立保存 · 不修改传送带参数</span>";
- $("progress").textContent=`${page+1} / ${labels.length}`;$("back").disabled=page===0;$("resume").hidden=viewStep===null;
+ $("progress").textContent=`${page+1} / ${labels.length}`;$("back").disabled=page===0;$("back").textContent=phase==="reference"&&viewStep===null?"返回重选参考点":"查看上一步";$("resume").hidden=viewStep===null;
  let body=`<div class="eyebrow">STEP ${String(page+1).padStart(2,"0")}</div><h2>${labels[page]}</h2>`;
  if(readonly)body+='<div class="readOnly">正在查看步骤说明。动作以机器人当前步骤为准，请返回当前步骤操作。</div>';
  if(state.active&&state.interrupted)body+='<div class="readOnly">本会话已停止。不会自动回位或松爪。请退出会话后检查现场。</div>';
@@ -45,10 +45,10 @@ function render() {
  } else if(page===3) {
   body+=`<p class="lead">${grasp()?"保持手臂不动，原地张爪，再将一个零件居中放入刚才的目标孔。宽松孔中零件可能偏心，优先使用居中套。":"保持手臂不动，张开夹爪，人工取走刚才夹着的零件，露出同一个目标孔。"}</p><div class="card">${phase==="aligned"?button("release","保持手臂，原地张爪",true):`${confirm("scene",grasp()?"零件已居中放入同一目标孔，顶面清晰，未碰动手臂或相机。":"零件已取走，同一目标孔清晰可见，未碰动手臂或相机。")}${button("capture","拍摄固定参考图",true)}`}</div>`;
  } else if(page===4) {
-  body+=`<p class="lead">点击${grasp()?"零件顶面真正的圆心（不是孔心，也不是检测框中心）":"刚才对准的目标孔中心附近，程序将拟合橙色孔环"}。图像和实际TCP位姿一起记录。</p><div class="card">${image()}<p id="selection" class="muted">请选择正确目标中心。</p>${button("reference",grasp()?"记录零件顶面圆心参考":"精定位并记录孔心参考",true,!selected)}${confirm("scene","参考物仍在原位，未碰动手臂或相机。")}${button("capture","重新拍摄固定参考图")}</div>`;
+  body+=`<p class="lead">点击${grasp()?"零件顶面真正的圆心（不是孔心，也不是检测框中心）":"刚才对准的目标孔中心，不要求孔环呈橙色"}。图像和实际TCP位姿一起记录。</p><div class="card">${image()}<p id="selection" class="muted">请选择正确目标中心。</p>${button("reference",grasp()?"记录零件顶面圆心参考":"记录点击的孔心参考",true,!selected)}${confirm("scene","参考物仍在原位，未碰动手臂或相机。")}${button("capture","重新拍摄固定参考图")}</div>`;
  } else {
   body+=`<div class="card">${metrics()}${state.image_revision?image(false):""}<p>单份数据用于本只手的全部料盘行；不会修改传送带偏置或参考。</p>`;
-  if(phase==="reference")body+=`${confirm("reference_ok","已确认D点对准、参考对象及中心点正确。")}${button("save","保存并应用料盘标定",true)}`;
+  if(phase==="reference")body+=`${confirm("reference_ok","已确认D点对准、参考对象及中心点正确。")}${button("save","保存并应用料盘标定",true)}${button("reselect_reference","返回重选参考点")}`;
   else if(phase==="saved"||phase==="returned")body+=`<div class="success">${taskName()}标定已保存并加载；已完成人工标定，尚未验证实际作业精度。</div><p>文件：<code>${esc(state.saved_file)}</code></p><p>日志：<code>${esc(state.log_directory)}</code></p>${phase==="saved"?button("return_ready","抬离并返回准备位（可选）"):""}${button("end","结束本次标定",true)}`;
   body+='</div><div class="note">无强制C点精调或重新装件回放。保存后用实际料盘抓放验证效果。相机、工具或夹持方式改变后重新标定。</div>';
  }
@@ -67,7 +67,7 @@ function render() {
   img.onload=draw;
   const point=e=>{const box=img.getBoundingClientRect();return {u:(e.clientX-box.left)*state.width/box.width,v:(e.clientY-box.top)*state.height/box.height,revision:state.image_revision};};
   img.onmousemove=e=>zoom(point(e));
-  img.onclick=e=>{if(!maintenance||busy||readonly||!img.complete||!img.naturalWidth||(state.active&&state.interrupted)||phase!=="captured")return;selected=point(e);draw();$("selection").textContent=`已选 ${fmt(selected.u,1)}, ${fmt(selected.v,1)}。${grasp()?"将记录此顶面圆心。":"将精定位附近孔环。"}`;document.querySelector('[data-action="reference"]').disabled=false;};
+  img.onclick=e=>{if(!maintenance||busy||readonly||!img.complete||!img.naturalWidth||(state.active&&state.interrupted)||phase!=="captured")return;selected=point(e);draw();$("selection").textContent=`已选 ${fmt(selected.u,1)}, ${fmt(selected.v,1)}。${grasp()?"将记录此顶面圆心。":"直接记录此孔心，不自动移动参考点。"}`;document.querySelector('[data-action="reference"]').disabled=false;};
  }
 }
 function zoom(p) {
@@ -93,7 +93,7 @@ async function run(action,extra={}) {
   const request={action,session:state.session,request_id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`,...extra};
   busy=true;render();const result=await api("/api/calibration",request);
   if(result.session)state=result;if(!result.ok)throw Error(result.error||"动作未完成");
-  viewStep=null;if(action==="capture")selected=null;
+  viewStep=null;if(action==="capture"||action==="reselect_reference")selected=null;
  } catch(e){error(e.message);}finally{busy=false;render();}
 }
 async function refresh() {
@@ -104,7 +104,7 @@ async function refresh() {
  }catch(e){$("calibrationRobot").textContent="连接未确认";$("calibrationRobot").title="";maintenance=false;uiConnected=false;$("connection").textContent=e.message;$("connection").className="connection bad";if(previousMaintenance)render();}
 }
 $("stop").onclick=async()=>{try{await api("/api/command",{cmd:"abort"});error("已请求停止；不会自动松爪或回位。等待动作结束后退出会话。");await refresh();}catch(e){error(e.message);}};
-$("back").onclick=()=>{viewStep=Math.max(0,(viewStep??state.step)-1);render();};
+$("back").onclick=()=>{if(viewStep===null&&state.phase==="reference"){run("reselect_reference");return;}viewStep=Math.max(0,(viewStep??state.step)-1);render();};
 $("resume").onclick=()=>{viewStep=null;render();};
 $("cancelExit").onclick=()=>$("exitDialog").close();
 $("confirmExit").onclick=()=>{$("exitDialog").close();run("end");};

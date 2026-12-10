@@ -1078,7 +1078,7 @@ class DebugHandler(BaseHTTPRequestHandler):
                 return
             if parsed.path == "/api/calibration":
                 allowed = {"reset_stop", "begin", "prepare", "detect", "move_d", "jog", "observe",
-                           "record_aligned", "release", "capture", "reference", "save", "return_ready", "end"}
+                           "record_aligned", "release", "capture", "reference", "reselect_reference", "save", "return_ready", "end"}
                 action = str(payload.get("action", ""))
                 if action not in allowed:
                     self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "未知标定步骤"})

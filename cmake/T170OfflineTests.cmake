@@ -32,6 +32,10 @@
     add_executable(arm_io_test tests/arm_io_test.cpp src/motion/arm_io.cpp)
     target_link_libraries(arm_io_test PRIVATE t170_arm_configuration t170::control)
     add_test(NAME arm_io_test COMMAND arm_io_test ${T170_TEST_RUNTIME})
+    add_executable(diagnostic_gestures_test tests/diagnostic_gestures_test.cpp src/app/diagnostic_gestures.cpp)
+    target_include_directories(diagnostic_gestures_test PRIVATE ${T170_ARM_INCLUDE_DIR})
+    target_link_libraries(diagnostic_gestures_test PRIVATE t170_arm_core)
+    add_test(NAME diagnostic_gestures_test COMMAND diagnostic_gestures_test ${T170_TEST_RUNTIME})
     add_library(arm_sdk_check_compilecheck OBJECT tools/arm_sdk_check.cpp)
     target_link_libraries(arm_sdk_check_compilecheck PRIVATE t170_arm_core)
     find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs calib3d)
@@ -186,9 +190,6 @@
     target_link_libraries(placement_calibration_session_test PRIVATE t170::configuration t170::motion_math t170::tray_geometry JsonCpp::JsonCpp Threads::Threads)
     add_test(NAME placement_calibration_session_test COMMAND placement_calibration_session_test ${T170_TEST_RUNTIME})
 
-    add_executable(calibration_hole_test tests/calibration_hole_test.cpp)
-    target_link_libraries(calibration_hole_test PRIVATE t170::tray_geometry)
-    add_test(NAME calibration_hole_test COMMAND calibration_hole_test)
 
     add_executable(dispatch_metrics_emitter tests/dispatch_metrics_emitter.cpp)
     target_link_libraries(dispatch_metrics_emitter PRIVATE t170::telemetry)

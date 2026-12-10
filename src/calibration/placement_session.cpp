@@ -26,7 +26,6 @@
 #include "t170/hardware/head.h"
 #include "t170/hardware/device_bus.h"
 #include "t170/vision/tray_localizer.h"
-#include "t170/vision/calibration_hole.h"
 #include "t170/vision/pipeline.h"
 #include "t170/vision/image_orientation.h"
 #include "t170/common/abort_query.h"
@@ -296,11 +295,11 @@ struct PlacementSession::Impl {
         frozen=std::move(next);reference_pose=next_pose;base_camera=next_camera;image_revision=revision;have_reference=false;
     }
 
-    Eigen::Vector2d refine(double u,double v) {
-        require(std::isfinite(u) && std::isfinite(v) && u>=0 && v>=0 && u<frozen.width && v<frozen.height,"参考点超出当前图像");
-        if(grasp) {reference_method="manual_part_top_center";reference_fit_residual=0;reference_coverage=0;return {u,v};}
-        const auto fit=vision::refine_calibration_hole(frozen,base_camera,target.base_from_tray,target.board.radius_m,u,v);
-        require(fit.valid,fit.reason);reference_method="rectified_orange_hole_center";reference_fit_residual=fit.residual_rectified_px;reference_coverage=fit.coverage_bins;return fit.pixel;
+    Eigen::Vector2d manual_reference(double u,double v) {
+        const auto pixel=manual_reference_pixel(u,v,frozen.width,frozen.height);
+        reference_method=grasp?"manual_part_top_center":"manual_hole_center";
+        reference_fit_residual=0;reference_coverage=0;
+        return pixel;
     }
     Json::Value record(bool validated) {
         Json::Value r;r["schema_version"]=2;r["validated"]=validated;
@@ -407,9 +406,15 @@ Json::Value PlacementSession::execute(const Json::Value &request,orch::HwSession
                 require((now.head<3>()-s.reference_pose.head<3>()).norm()<=.001 &&
                     Eigen::AngleAxisd(TR(now).block<3,3>(0,0)*TR(s.reference_pose).block<3,3>(0,0).transpose()).angle()<=.01,
                     "拍照后位姿发生变化，请重新拍摄或对准");
-                s.reference=s.refine(request["u"].asDouble(),request["v"].asDouble());
+                s.reference=s.manual_reference(request["u"].asDouble(),request["v"].asDouble());
                 s.reference_above_plane=s.reference_pose(2)-s.feature_plane;s.have_reference=true;
                 atomic_json(s.directory/"draft.yaml",s.record(false));s.state("reference",5);
+            } else if(action=="reselect_reference") {
+                require(s.phase=="reference","只能在保存前返回重选参考点");
+                // Reuse the frozen frame/pose pair. No camera or robot command.
+                s.have_reference=false;s.reference.setZero();s.reference_method.clear();
+                s.reference_fit_residual=0;s.reference_coverage=0;
+                s.state("captured",4);
             } else if(action=="return_ready") {
                 require(s.phase=="saved","请先保存标定；退出本身不会运动");s.retract();s.state("returned",5);
             } else if(action=="save") {
